@@ -4,6 +4,7 @@
   'use strict';
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isArabic = (document.documentElement.lang || '').toLowerCase().indexOf('ar') === 0;
 
   /* ── Scroll progress hairline ── */
   var bar = document.getElementById('progressBar');
@@ -51,6 +52,13 @@
     work: '04 Selected Work', craft: '05 Craft', beyond: '06 Beyond the Code',
     next: '07 Next Chapter'
   };
+  var namesAr = {
+    intro: '01 الافتتاحية', origin: '02 البداية', mindset: '03 العقلية',
+    work: '04 أعمال مختارة', craft: '05 الحرفية', beyond: '06 ما وراء الكود',
+    next: '07 الخطوة القادمة'
+  };
+  if (isArabic) names = namesAr;
+  var herePrefix = isArabic ? 'أنت الآن في · ' : "You're here · ";
   var currentId = '';
 
   function setActive(id) {
@@ -68,7 +76,7 @@
       else if (!reached) a.classList.add('visited');
       else a.classList.remove('visited');
     });
-    if (sheetHere) sheetHere.textContent = "You're here · " + (names[id] || id);
+    if (sheetHere) sheetHere.textContent = herePrefix + (names[id] || id);
   }
 
   var sectionTicking = false;
@@ -92,6 +100,8 @@
   var btn = document.getElementById('menuBtn');
   var sheet = document.getElementById('chapterSheet');
   var lastFocus = null;
+  var openLabel = btn ? (btn.getAttribute('data-label-open') || 'Open chapter menu') : 'Open chapter menu';
+  var closeLabel = btn ? (btn.getAttribute('data-label-close') || 'Close chapter menu') : 'Close chapter menu';
 
   function openSheet() {
     lastFocus = document.activeElement;
@@ -99,7 +109,7 @@
     sheet.classList.add('open');
     void sheet.offsetHeight; // flush styles so the sheet is focusable before we move focus
     btn.setAttribute('aria-expanded', 'true');
-    btn.setAttribute('aria-label', 'Close chapter menu');
+    btn.setAttribute('aria-label', closeLabel);
     document.body.style.overflow = 'hidden';
     var first = sheet.querySelector('a');
     if (first) first.focus();
@@ -108,7 +118,7 @@
   function closeSheet() {
     sheet.classList.remove('open');
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', 'Open chapter menu');
+    btn.setAttribute('aria-label', openLabel);
     document.body.style.overflow = '';
     window.setTimeout(function () { sheet.hidden = true; }, reduceMotion ? 0 : 350);
     var target = (lastFocus && lastFocus !== document.body) ? lastFocus : btn;

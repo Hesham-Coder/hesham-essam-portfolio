@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>هشام عصام — مطوّر Full-Stack، الإسكندرية</title>
+  <meta name="description" content="هشام عصام، مطوّر Full-Stack من الإسكندرية في مصر، أبني تطبيقات ويب ثنائية اللغة (عربي/إنجليزي) تعمل في بيئات إنتاجية باستخدام React وNext.js وNode.js وDjango وPostgreSQL. أربع دراسات حالة إنتاجية.">
+  <meta name="author" content="Hesham Essam">
+  <link rel="canonical" href="https://hesham-coder.github.io/hesham-essam-portfolio/ar/">
+  <link rel="alternate" hreflang="en" href="https://hesham-coder.github.io/hesham-essam-portfolio/">
+  <link rel="alternate" hreflang="ar" href="https://hesham-coder.github.io/hesham-essam-portfolio/ar/">
+  <link rel="alternate" hreflang="x-default" href="https://hesham-coder.github.io/hesham-essam-portfolio/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hesham-coder.github.io/hesham-essam-portfolio/ar/">
+  <meta property="og:title" content="هشام عصام — مطوّر Full-Stack، الإسكندرية">
+  <meta property="og:description" content="من المشكلات المعقدة إلى حلول رقمية مدروسة. منصّات إنتاجية ثنائية اللغة، أربع دراسات حالة، ومجلّد ميداني واحد.">
+  <meta property="og:image" content="https://hesham-coder.github.io/hesham-essam-portfolio/portrait.jpg">
+  <meta property="og:locale" content="ar_EG">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="هشام عصام — مطوّر Full-Stack">
+  <meta name="twitter:description" content="تطبيقات إنتاجية ثنائية اللغة — React وNext.js وNode.js وDjango وPostgreSQL. أربع دراسات حالة.">
+  <meta name="twitter:image" content="https://hesham-coder.github.io/hesham-essam-portfolio/portrait.jpg">
+
+  <meta name="theme-color" content="#F2EFE6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2EFE6'/%3E%3Crect x='1' y='1' width='30' height='30' fill='none' stroke='%2316150F' stroke-width='2'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-style='italic' fill='%23B8431F' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Hesham Essam",
+    "alternateName": "هشام عصام",
+    "jobTitle": "Full-Stack Developer",
+    "email": "mailto:hesham1essam@gmail.com",
+    "telephone": "+201556766477",
+    "address": { "@type": "PostalAddress", "addressLocality": "Alexandria", "addressCountry": "EG" },
+    "url": "https://hesham-coder.github.io/hesham-essam-portfolio/",
+    "knowsLanguage": ["ar", "en"],
+    "sameAs": [
+      "https://github.com/Hesham-Coder",
+      "https://www.linkedin.com/in/hesham-essam-dev/"
+    ],
+    "knowsAbout": ["React", "Next.js", "Angular", "TypeScript", "Node.js", "Django", "PostgreSQL", "Supabase", "Web Accessibility"]
+  }
+  </script>
+
+  <link rel="preload" href="../assets/fonts/amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../style.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+<!-- Scroll progress -->
+<div class="progress" role="progressbar" aria-label="تقدّم القراءة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="progress__bar" id="progressBar"></div>
+</div>
+
+<!-- Masthead -->
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__logo" href="#intro">هشام <em>عصام</em></a>
+    <p class="masthead__meta">ملاحظات ميدانية · الإسكندرية، مصر · 2026</p>
+    <nav aria-label="الفصول">
+      <ul class="chapter-nav">
+        <li><a href="#origin">البداية</a></li>
+        <li><a href="#mindset">العقلية</a></li>
+        <li><a href="#work">الأعمال</a></li>
+        <li><a href="#craft">الحرفية</a></li>
+        <li><a href="#beyond">ما وراء الكود</a></li>
+        <li><a href="#next">تواصل</a></li>
+      </ul>
+    </nav>
+    <a class="lang-switch" href="../" hreflang="en" lang="en" aria-label="Switch to the English edition">EN</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="chapterSheet"
+            aria-label="فتح قائمة الفصول" data-label-open="فتح قائمة الفصول" data-label-close="إغلاق قائمة الفصول">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile chapter sheet -->
+<div class="sheet" id="chapterSheet" role="dialog" aria-modal="true" aria-label="الفصول" hidden>
+  <div>
+    <p class="sheet__here" id="sheetHere">أنت الآن في · 01 الافتتاحية</p>
+    <ul class="sheet__list">
+      <li><a href="#intro"><span>01</span> الافتتاحية</a></li>
+      <li><a href="#origin"><span>02</span> البداية</a></li>
+      <li><a href="#mindset"><span>03</span> العقلية</a></li>
+      <li><a href="#work"><span>04</span> أعمال مختارة</a></li>
+      <li><a href="#craft"><span>05</span> الحرفية</a></li>
+      <li><a href="#beyond"><span>06</span> ما وراء الكود</a></li>
+      <li><a href="#next"><span>07</span> الخطوة القادمة</a></li>
+    </ul>
+  </div>
+  <p class="sheet__foot">هشام عصام · مطوّر Full-Stack · hesham1essam@gmail.com</p>
+</div>
+
+<!-- Chapter rail (large desktop) -->
+<nav class="rail" aria-label="شريط الفصول">
+  <ol>
+    <li><a href="#intro" data-rail="intro">01 الافتتاحية</a></li>
+    <li><a href="#origin" data-rail="origin">02 البداية</a></li>
+    <li><a href="#mindset" data-rail="mindset">03 العقلية</a></li>
+    <li><a href="#work" data-rail="work">04 الأعمال</a></li>
+    <li><a href="#craft" data-rail="craft">05 الحرفية</a></li>
+    <li><a href="#beyond" data-rail="beyond">06 ما وراء الكود</a></li>
+    <li><a href="#next" data-rail="next">07 الخطوة القادمة</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+<!-- ═══════════ 01 — الافتتاحية ═══════════ -->
+<section id="intro" aria-labelledby="intro-title">
+  <div class="wrap opening">
+    <div class="opening__masthead-rule reveal">
+      <span>هشام عصام · ملاحظات ميدانية</span>
+      <span>مطوّر Full-Stack</span>
+      <span>الإسكندرية، مصر · منذ 2023</span>
+    </div>
+
+    <div class="spread">
+      <div>
+        <h1 id="intro-title" class="reveal">أحوّل المشكلات المعقّدة إلى <em>حلولٍ رقمية مدروسة.</em></h1>
+        <p class="opening__statement reveal">
+          أنا <strong>هشام عصام</strong>، مطوّر Full-Stack من الإسكندرية، مصر. أبني
+          <strong>تطبيقات ويب ثنائية اللغة تعمل في الإنتاج</strong>: React وNext.js في الواجهة،
+          وNode.js وPostgreSQL وأمانٌ منضبط في الأعماق. لا أكتفي بكتابة الكود:
+          أفهم المشكلة، وأصمّم النظام، وأُسلّم حلًّا يصمد في الإنتاج.
+        </p>
+        <div class="opening__actions reveal">
+          <a class="btn" href="#work">استكشف أعمالي ←</a>
+          <a class="btn btn--ghost" href="#next">لنتواصل</a>
+        </div>
+
+        <div class="ledger reveal" role="list" aria-label="لمحة سريعة">
+          <div class="ledger__cell" role="listitem">
+            <div class="ledger__num">2<sup>+</sup></div>
+            <div class="ledger__label">سنوات خبرة مهنية</div>
+          </div>
+          <div class="ledger__cell" role="listitem">
+            <div class="ledger__num">10<sup>+</sup></div>
+            <div class="ledger__label">مشروعًا مُسلَّمًا</div>
+          </div>
+          <div class="ledger__cell" role="listitem">
+            <div class="ledger__num">5<sup>+</sup></div>
+            <div class="ledger__label">تقنية متقنة</div>
+          </div>
+          <div class="ledger__cell" role="listitem">
+            <div class="ledger__num">C1</div>
+            <div class="ledger__label">إتقان اللغة الإنجليزية</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="margin-note reveal" aria-label="مذكرة بالإنجليزية">
+        <span class="margin-note__label">مذكرة على الهامش</span>
+        <p>مهندس واجهات ومطوّر معماري من الإسكندرية، أبني منصّات ثنائية اللغة تعمل في بيئات إنتاجية حقيقية.</p>
+        <p dir="ltr" lang="en" style="margin-top:0.6rem">“A developer who works in two languages builds for two worlds.”</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 02 — البداية ═══════════ -->
+<section id="origin" aria-labelledby="origin-title">
+  <div class="wrap" style="padding-top:clamp(3rem,9vh,6rem)">
+    <div class="chapter-open reveal">
+      <span class="chapter-open__folio">فصل 02 · البداية</span>
+      <span class="chapter-open__note">من الفضول إلى الحرفية</span>
+    </div>
+
+    <div class="spread">
+      <div>
+        <h2 id="origin-title" class="reveal" style="font-size:var(--step-3);max-width:20ch;margin-bottom:2rem">
+          قبل كل تقنية، كان هناك سؤال.
+        </h2>
+
+        <ol class="origins">
+          <li class="reveal">
+            <div class="origins__when">2019 – 2023</div>
+            <div class="origins__what">
+              <div class="origins__where">بكالوريوس نظم المعلومات · الأكاديمية العربية (AAST)</div>
+              <h3>الجسر بين الأعمال والبرمجيات</h3>
+              <p>
+                في الأكاديمية العربية للعلوم والتقنية والنقل البحري درستُ كيف تُدار المؤسسات
+                فعلًا (العمليات، والبيانات، والأشخاص الذين يعتمدون عليها)، وأين تأتي البرمجيات
+                تحتها. هذه الزاوية لا تزال تؤطر كيف أحدّد نطاق المشكلة قبل أن أكتب سطرًا واحدًا.
+              </p>
+            </div>
+          </li>
+          <li class="reveal">
+            <div class="origins__when">2023 – 2024</div>
+            <div class="origins__what">
+              <div class="origins__where">مطوّر ويب متدرب · App-Soft</div>
+              <h3>أتعلّم المتصفّح من الداخل</h3>
+              <p>
+                بناء مواقع ديناميكية وصيانتها بـ HTML وCSS وJavaScript: تصحيح أخطاء الواجهة،
+                وتحسين الأداء وSEO، ودعم المطوّرين المعتمين في المتطلبات والاختبار اليدوي
+                والتوثيق التقني. العمل غير اللامع الذي يجعل كل شيء آخر ممكنًا.
+              </p>
+            </div>
+          </li>
+          <li class="reveal">
+            <div class="origins__when">2024 – 2025</div>
+            <div class="origins__what">
+              <div class="origins__where">مطوّر واجهات أمامية · Geek-Creation</div>
+              <h3>التسليم ضمن فريق</h3>
+              <p>
+                تطبيقات React وAngular متجاوبة لمشاريع العملاء؛ ومكتبة مكوّنات قابلة لإعادة
+                الاستخدام بـ SASS وBootstrap؛ وترجمة تصاميم UI/UX إلى واجهات متوافقة وسهلة
+                الوصول. بنية المكوّنات، وتفرع Git، ومراجعة الكود داخل فرق Agile/Scrum.
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="credentials reveal" aria-label="الشهادات">
+          <span class="tag">Coursera · JavaScript / React</span>
+          <span class="tag">Nile University · Frontend Development (NilePreneurs)</span>
+          <span class="tag">W3Schools · Front-End Web Development</span>
+          <span class="tag tag--key">العربية لغة أم · الإنجليزية C1</span>
+        </div>
+      </div>
+
+      <aside class="margin-note reveal">
+        <span class="margin-note__label">حاشية المحرّر</span>
+        <p>سنتان من التذاكر والتصحيحات والمراجعات علّمتاني ما لا يعلّمه أي درس جاهز: كيف تتّخذ القرار. وهذا هو الفصل التالي.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 03 — العقلية ═══════════ -->
+<section id="mindset" aria-labelledby="mindset-title">
+  <div class="wrap" style="padding-top:clamp(3rem,9vh,6rem)">
+    <div class="chapter-open reveal">
+      <span class="chapter-open__folio">فصل 03 · العقلية</span>
+      <span class="chapter-open__note">كيف تُحسم قرارات العمل</span>
+    </div>
+
+    <div class="spread">
+      <div>
+        <h2 id="mindset-title" class="reveal" style="font-size:var(--step-3);max-width:22ch;margin-bottom:2rem">
+          مبادئ كثيرة تُقال؛ هذه نُختبرت فعليًا.
+        </h2>
+
+        <ol class="canon">
+          <li class="reveal">
+            <div>
+              <h3>افهم المشكلة</h3>
+              <p>لمن هذه المشكلة؟ ماذا يجب أن تفعل؟ وماذا يحدث لو أخطأنا؟ تحديد النطاق قرار تصميم، وليس تفصيلة تأتي لاحقًا.</p>
+            </div>
+            <p class="canon__proof">مثبت في: عمل المتطلبات والتوثيق في App-Soft</p>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>ابحث في القيود</h3>
+              <p>لغتان باتجاهين متعاكسين. ثلاثة أدوار لمستخدم، وقاعدة بيانات واحدة. القيود التي تكتشفها مبكرًا تصمّم معك، لا ضدّك.</p>
+            </div>
+            <p class="canon__proof">مثبت في: توجيه RTL والسِّجلات (SATT)، نماذج الأدوار (CareLink)</p>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>صمّم البنية</h3>
+              <p>الكيانات وواجهات البرمجة والتحقق من الدخول تُحسم قبل التنفيذ: مخطّط يصمد مع النمو، لا يُعاد كتابته تحت الضغط.</p>
+            </div>
+            <p class="canon__proof">مثبت في: مخطّط Prisma بسبعة كيانات (SATT)، 11 ترحيل SQL (CareLink)</p>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>ابنِ الحلّ</h3>
+              <p>TypeScript صارم، ومُدخلات مُتحقَّق منها، ونظام مكوّنات بدل صفحات متفرقة. كود يقرؤه المطوّر التالي دون اجتماع.</p>
+            </div>
+            <p class="canon__proof">مثبت في: Zod وTypeScript الصارم (SATT)، مكتبات مكوّنات (Geek-Creation)</p>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>اختبر وصقل</h3>
+              <p>اختبارات آلية حيث يهمّ السلوك، ومراجعة يدوية حيث يهمّ الحكم. الأمان ميزة لا تُؤجَّل: جلسات، وتجزئة كلمات مرور، وحدود معدّل، وتحكّم في الوصول.</p>
+            </div>
+            <p class="canon__proof">مثبت في: Jest/RTL/Playwright (SATT)، سياسات RLS (CareLink)، تحصين (Cancer Center)</p>
+          </li>
+          <li class="reveal">
+            <div>
+              <h3>سلّم وحسّن</h3>
+              <p>تكامل مستمر، ومراجعة كود، وتوثيق صادق. التسليم عمل جماعي: طلبات سحب مُراجَعة، وفروع مُدمجة، وتسليم يمكن الاستمرار عليه.</p>
+            </div>
+            <p class="canon__proof">مثبت في: تكامل مستمر عبر GitHub Actions (CareLink)، مراجعة PR في Geek-Creation</p>
+          </li>
+        </ol>
+      </div>
+
+      <aside class="margin-note reveal">
+        <span class="margin-note__label">مذكرة على الهامش</span>
+        <p>المبدأ بلا دليل مجرّد ادعاء. كل مبدأ هنا مربوط بمشروع حقيقي.</p>
+        <p dir="ltr" lang="en" style="margin-top:0.6rem">Every principle on this page is tied to shipped work. The next chapter is the evidence.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 04 — أعمال مختارة ═══════════ -->
+<section id="work" aria-labelledby="work-title">
+  <div class="wrap" style="padding-top:clamp(3rem,9vh,6rem)">
+    <div class="chapter-open reveal">
+      <span class="chapter-open__folio">فصل 04 · أعمال مختارة</span>
+      <span class="chapter-open__note">أربعة أنظمة في الإنتاج</span>
+    </div>
+
+    <div class="spread" style="margin-bottom:2.5rem">
+      <div>
+        <h2 id="work-title" class="reveal" style="font-size:var(--step-3);max-width:22ch">
+          أربعة مشاريع، وطريقة عمل واحدة.
+        </h2>
+      </div>
+      <aside class="margin-note reveal">
+        <span class="margin-note__label">المحتويات</span>
+        <p>أ · منصّة مؤسسة SATT<br>ب · المركز الشامل لعلاج السرطان<br>ج · CareLink<br>د · CAPER Egypt</p>
+      </aside>
+    </div>
+
+    <!-- ── الحالة أ: SATT ── -->
+    <article class="case reveal" id="work-satt" aria-labelledby="satt-title">
+      <div class="case__head">
+        <span class="case__index">حالة أ · غير ربحي · في الإنتاج</span>
+        <span class="case__index">2024 – 2025</span>
+      </div>
+      <h3 class="case__title" id="satt-title">منصّة مؤسسة SATT</h3>
+
+      <div class="plate" role="img" aria-label="لوحة تحريرية لمنصّة مؤسسة SATT ثنائية اللغة">
+        <span class="plate__stamp">مباشر</span>
+        <span class="plate__domain">satt-eg.org · عربي / إنجليزي · RTL</span>
+        <span class="plate__word">SATT <em>Foundation</em></span>
+        <div class="plate__stack">
+          <span class="tag">Next.js</span><span class="tag">React Server Components</span>
+          <span class="tag">Prisma</span><span class="tag">PostgreSQL</span>
+          <span class="tag">Zod</span><span class="tag">JWT + bcrypt</span>
+          <span class="tag">Jest · RTL · Playwright</span>
+        </div>
+      </div>
+
+      <div class="dossier">
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">المشكلة</span>
+            <span class="dossier__val">مؤسسة كانت بحاجة إلى منصّة واحدة ثنائية اللغة تخدم القارئ العربي والإنجليزي معًا، ويدير فريقها المحتوى بنفسه، لا موقعًا ثابتًا تُعاد كتابته يدويًا كل مرة.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">دوري</span>
+            <span class="dossier__val">بنيت المنصّة من البداية للنهاية، بما في ذلك نظام إدارة المحتوى.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">البنية</span>
+            <span class="dossier__val">تطبيق Next.js ← مخطّط Prisma بسبعة كيانات على PostgreSQL ← نظام إدارة محمي. المصادقة عبر كوكيز جلسات JWT؛ ومُدخلات server actions تُتحقَّق بـ Zod.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">التحديات</span>
+            <span class="dossier__val">
+              <ul>
+                <li>لغتان باتجاه متعاكس تسلكان بشكل صحيح عبر التوجيه والتصميم والنماذج.</li>
+                <li>واجهة تعديل محتوى آمنة لمن ليسوا مطوّرين.</li>
+                <li>علاقات الكيانات تبقى متماسكة مع نمو المنصّة.</li>
+              </ul>
+            </span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">الحل</span>
+            <span class="dossier__val">توجيه يراعي اللغة مع دعم RTL، وReact Server Components مع Server Actions، ونظام إدارة مُتحقَّق فوق مخطّط الكيانات السبعة، وجلسات JWT مع تجزئة bcrypt: كل ذلك مُختبَر بـ Jest وReact Testing Library وPlaywright، تحت TypeScript وESLint الصارمين.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">النتيجة</span>
+            <span class="dossier__val">يعمل الآن مباشرةً على satt-eg.org باللغتين، خلف مجموعة اختبارات آلية وفحوصات ثابتة.</span>
+          </div>
+        </div>
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">التقنيات</span>
+            <span class="dossier__val">Next.js · React Server Components · Server Actions · TypeScript · Prisma · PostgreSQL · Tailwind CSS · Zod · JWT/bcrypt · Jest · React Testing Library · Playwright · ESLint</span>
+          </div>
+          <div class="case__links">
+            <a class="btn btn--ghost" href="https://satt-eg.org" target="_blank" rel="noopener noreferrer">↖ الموقع المباشر</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── الحالة ب: مركز السرطان ── -->
+    <article class="case reveal" id="work-cancer" aria-labelledby="cancer-title">
+      <div class="case__head">
+        <span class="case__index">حالة ب · رعاية صحية · في الإنتاج</span>
+        <span class="case__index">مطوّر وحيد · 165 commits</span>
+      </div>
+      <h3 class="case__title" id="cancer-title">المركز الشامل لعلاج السرطان</h3>
+
+      <div class="plate" role="img" aria-label="لوحة تحريرية لمنصّة مركز علاج الأورام الشامل">
+        <span class="plate__stamp">مباشر</span>
+        <span class="plate__domain">waleedarafat.org · عربي / إنجليزي · REST API + CMS</span>
+        <span class="plate__word">Cancer <em>Center</em></span>
+        <div class="plate__stack">
+          <span class="tag">Node.js</span><span class="tag">Express</span>
+          <span class="tag">PostgreSQL</span><span class="tag">Redis</span>
+          <span class="tag">Helmet · CSRF · Rate limiting</span>
+          <span class="tag">JSON-LD · Sitemap</span>
+          <span class="tag">Sharp · S3 / Cloudinary</span>
+        </div>
+      </div>
+
+      <div class="dossier">
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">المشكلة</span>
+            <span class="dossier__val">مركز طبي كان بحاجة إلى موقع ثنانية اللغة جدير بالثقة يجده المرضى عبر البحث، ويحدّثه الفريق بنفسه، مع معالجة بيانات حساسة تُدار بحذر.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">دوري</span>
+            <span class="dossier__val">مطوّر وحيد على كامل الواجهة · 165 commits.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">البنية</span>
+            <span class="dossier__val">REST API بـ Node.js/Express على PostgreSQL، وجلسات عبر Redis، ونظام إدارة محتوى فوقها، وتجريد تخزين قابل للتبديل بين القرص المحلي وCloudinary وAmazon S3.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">التحديات</span>
+            <span class="dossier__val">
+              <ul>
+                <li>المحتوى الطبي يجب أن يُكتشف <em>ويُصدَّق</em> معًا: بيانات منظّمة للبحث، وطبقة حماية لإدارة الموقع.</li>
+                <li>معالجة الصور متطابقة تمامًا عبر ثلاثة أهداف تخزين.</li>
+                <li>مطوّر واحد يملك الموقع وAPI والإدارة والأمن دون فريق خلفه.</li>
+              </ul>
+            </span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">الحل</span>
+            <span class="dossier__val">SEO من جانب الخادم مع بيانات JSON-LD منظّمة وخريطة موقع وrobots تُولَّد آليًا؛ تحصين بترويسات Helmet ورموز CSRF وتحديد المعدّل وجلسات Redis وتجزئة bcrypt وسجل تدقيق؛ تجريد تخزين مع معالجة Sharp للصور؛ وأداء محسّن بالضغط وتخزين HTTP.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">النتيجة</span>
+            <span class="dossier__val">يعمل الآن مباشرةً على waleedarafat.org: منصّة ثنائية كاملة سلّمها مطوّر واحد، وأمنها موثّق بأسماء ضوابط لا بوعود.</span>
+          </div>
+        </div>
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">التقنيات</span>
+            <span class="dossier__val">Node.js · Express · Redis · PostgreSQL · Tailwind CSS · JSON-LD / sitemap / robots · Helmet · CSRF · Rate limiting · bcrypt · Sharp · تجريد تخزين (disk / Cloudinary / S3) · Vercel</span>
+          </div>
+          <div class="case__links">
+            <a class="btn btn--ghost" href="https://waleedarafat.org" target="_blank" rel="noopener noreferrer">↖ الموقع المباشر</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── الحالة ج: CareLink ── -->
+    <article class="case reveal" id="work-carelink" aria-labelledby="carelink-title">
+      <div class="case__head">
+        <span class="case__index">حالة ج · رعاية صحية · مشروع فريق</span>
+        <span class="case__index">مساهم رئيسي · 43 من 81 commits</span>
+      </div>
+      <h3 class="case__title" id="carelink-title">CareLink — منصّة المواعيد</h3>
+
+      <div class="plate" role="img" aria-label="لوحة تحريرية لمنصّة مواعيد CareLink الصحية">
+        <span class="plate__stamp">عمل جماعي</span>
+        <span class="plate__domain">مريض · طبيب · مسؤول في تطبيق واحد</span>
+        <span class="plate__word">Care<em>Link</em></span>
+        <div class="plate__stack">
+          <span class="tag">React · Vite</span><span class="tag">Supabase</span>
+          <span class="tag">PostgreSQL · RLS</span><span class="tag">Edge Functions</span>
+          <span class="tag">Docker · Nginx</span><span class="tag">Fly.io</span>
+          <span class="tag">Vitest</span><span class="tag">GitHub Actions</span>
+        </div>
+      </div>
+
+      <div class="dossier">
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">المشكلة</span>
+            <span class="dossier__val">فريق كان بحاجة إلى منصّة مواعيد صحية بثلاث تجارب منفصلة وآمنة: للمريض، وللطبيب، وللمدير، مبنية لتُنشر وتُصان معًا.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">دوري</span>
+            <span class="dossier__val">مساهم رئيسي (43 من 81 commits). توليت backend Supabase ومراجعة طلبات سحب زملائي.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">البنية</span>
+            <span class="dossier__val">واجهة React/Vite ← Supabase (PostgreSQL مع 11 ترحيل SQL، وAuth، وEdge Functions) ← Nginx داخل Docker على Fly.io، مع GitHub Actions يشغّل التكامل المستمر.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">التحديات</span>
+            <span class="dossier__val">
+              <ul>
+                <li>ثلاثة أدوار ترى ثلاث نسخ آمنة ومختلفة من التطبيق نفسه.</li>
+                <li>التحكّم في الوصول يعيش في قاعدة البيانات، لا في الواجهة فقط.</li>
+                <li>عدة مساهمين يحتاجون مسار دمج يُبقي الفرع الرئيسي جاهزًا للنشر.</li>
+              </ul>
+            </span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">الحل</span>
+            <span class="dossier__val">سياسات Row-Level Security مفروضة في Postgres لأدوار المريض والطبيب والمدير؛ مسارات محمية في طبقة التطبيق؛ Edge Function في Supabase لإنشاء حسابات الأطباء من الخادم؛ مكوّنات مصادقة ومواعيد في React بمسارات محمية بالأدوار؛ حاوية Docker + Nginx تُنشر إلى Fly.io عبر GitHub Actions؛ وVitest يغطي الواجهة.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">النتيجة</span>
+            <span class="dossier__val">43 من 81 commits كأهم مساهم؛ 11 ترحيل SQL بسياسات RLS عبر ثلاثة أدوار؛ تكامل مستمر يعمل على GitHub Actions؛ طلبات سحب راجعها الفريق ودمجها.</span>
+          </div>
+        </div>
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">التقنيات</span>
+            <span class="dossier__val">React · Vite · Supabase (PostgreSQL / Auth / Edge Functions) · Row-Level Security · Docker · Nginx · Fly.io · Vitest · GitHub Actions</span>
+          </div>
+          <div class="case__links">
+            <a class="btn btn--ghost" href="https://github.com/Hesham-Coder" target="_blank" rel="noopener noreferrer">↖ GitHub</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── الحالة د: CAPER Egypt ── -->
+    <article class="case reveal" id="work-caper" aria-labelledby="caper-title">
+      <div class="case__head">
+        <span class="case__index">حالة د · صحة عامة · في الإنتاج</span>
+        <span class="case__index">مطوّر وحيد</span>
+      </div>
+      <h3 class="case__title" id="caper-title">CAPER Egypt — منصّة التوعية</h3>
+
+      <div class="plate" role="img" aria-label="لوحة تحريرية لمنصّة CAPER Egypt ثنائية اللغة">
+        <span class="plate__stamp">مباشر</span>
+        <span class="plate__domain">caper-egypt.org · عربي / إنجليزي · موقع + بوابات</span>
+        <span class="plate__word">CAPER <em>Egypt</em></span>
+        <div class="plate__stack">
+          <span class="tag">Django · Wagtail</span><span class="tag">FastAPI</span>
+          <span class="tag">PostgreSQL 16</span><span class="tag">Caddy · Docker</span>
+          <span class="tag">REDCap API</span><span class="tag">pytest</span>
+          <span class="tag">Render</span>
+        </div>
+      </div>
+
+      <div class="dossier">
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">المشكلة</span>
+            <span class="dossier__val">مبادرة توعوية صحية كانت بحاجة إلى موقع واحد ثنائي اللغة يحمل محتوى مبنيًّا على الأدلة عن الوقاية والكشف المبكر، مع بوابات محمية منفصلة للمشاركين والأطباء والمرضى، دون خلط الجمهورين.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">دوري</span>
+            <span class="dossier__val">بنيتُه بمفردي، من طوبولوجيا النشر إلى نموذج المحتوى.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">البنية</span>
+            <span class="dossier__val">ثلاث طبقات خلف نطاق واحد: حافة Caddy داخل Docker تنهي TLS وتوجّه المسار / إلى الموقع و /participant/* إلى بوابة الاستبيانات؛ ومونوليث Django + Wagtail خاص (Gunicorn، WhiteNoise، قوالب تُركَّب من جانب الخادم) يخدم الصفحات ثنائية اللغة وبوابات الطبيب/المريض/المسؤول مع ربط REDCap للقراءة فقط؛ وبوابة FastAPI منفصلة (Jinja2، httpx) بجلسة معزولة لنطاق /participant. وPostgreSQL 16 على Render عبر Blueprint واحد.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">التحديات</span>
+            <span class="dossier__val">
+              <ul>
+                <li>الواجهة العامة وبوابة الاستبيانات المحمية تتشاركان نطاقًا واحدًا.</li>
+                <li>بيانات المريض تعيش في REDCap: الموقع يقرأها ولا يملكها ولا ينسخها.</li>
+                <li>المحتوى الطبي يحتاج مسارات تحرير ثنائية اللغة لمن ليسوا مطوّرين.</li>
+                <li>الأسرار (رموز API، والبريد) تبقى خارج المستودع تمامًا.</li>
+              </ul>
+            </span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">الحل</span>
+            <span class="dossier__val">توجيه الحافة في Caddy يكشف خدمة واحدة فقط بينما يبقى الموقع والبوابة حاويتين خاصتين؛ Wagtail كنظام إدارة فوق قوالب Django خالصة بلا خطوة بناء في الواجهة؛ والبوابة تتحدث إلى REDCap API عبر httpx بجلسة معزولة؛ PostgreSQL مُدار على Render وSQLite محليًا؛ وpytest مع Django test client يغطيان الطبقات.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">النتيجة</span>
+            <span class="dossier__val">يعمل الآن مباشرةً على caper-egypt.org بالعربية والإنجليزية، بالموقع العام وبوابات المشاركين والأطباء والمرضى خلف نطاق واحد، و254 اختبار pytest خلفه.</span>
+          </div>
+        </div>
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">التقنيات</span>
+            <span class="dossier__val">Python · Django · Wagtail · FastAPI · Jinja2 · Gunicorn · WhiteNoise · Caddy · Docker · PostgreSQL 16 · Render · REDCap API · pytest</span>
+          </div>
+          <div class="case__links">
+            <a class="btn btn--ghost" href="https://caper-egypt.org" target="_blank" rel="noopener noreferrer">↖ الموقع المباشر</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ═══════════ 05 — الحرفية ═══════════ -->
+<section id="craft" aria-labelledby="craft-title">
+  <div class="wrap" style="padding-top:clamp(3rem,9vh,6rem)">
+    <div class="chapter-open reveal">
+      <span class="chapter-open__folio">فصل 05 · الحرفية</span>
+      <span class="chapter-open__note">الأدوات حسب الاهتمام</span>
+    </div>
+
+    <div class="spread" style="margin-bottom:2rem">
+      <div>
+        <h2 id="craft-title" class="reveal" style="font-size:var(--step-3);max-width:24ch">
+          أربعة مشاريع، وصندوق أدوات واحد: هذا هو الصندوق.
+        </h2>
+      </div>
+      <aside class="margin-note reveal">
+        <span class="margin-note__label">بلا نِسب مئوية</span>
+        <p>المهارات مذكورة حيث استُخدمت، لا مُقيَّمة حيث تعلّمتها. كل مجموعة أدناه تظهر في دراسات الحالة أعلاه.</p>
+      </aside>
+    </div>
+
+    <div class="craft-group reveal">
+      <h3>اللغات</h3>
+      <div class="craft-group__tags">
+        <span class="tag">JavaScript (ES6+)</span><span class="tag">TypeScript</span>
+        <span class="tag">Python</span><span class="tag">PHP</span><span class="tag">SQL</span>
+        <span class="tag">HTML5</span><span class="tag">CSS3</span>
+      </div>
+      <p class="craft-group__where">تُستخدم عبر دراسات الحالة الأربع كلها.</p>
+    </div>
+
+    <div class="craft-group reveal">
+      <h3>هندسة الواجهات</h3>
+      <div class="craft-group__tags">
+        <span class="tag">React</span><span class="tag">Next.js (App Router)</span>
+        <span class="tag">Angular</span><span class="tag">Vite</span>
+        <span class="tag">Tailwind CSS</span><span class="tag">SASS</span><span class="tag">Bootstrap</span>
+        <span class="tag">Responsive design</span><span class="tag">i18n + RTL</span><span class="tag">WCAG 2.1 AA</span>
+      </div>
+      <p class="craft-group__where">SATT (Next.js مع RTL)، وGeek-Creation (مكتبات مكوّنات React/Angular).</p>
+    </div>
+
+    <div class="craft-group reveal">
+      <h3>الخلفية والبيانات</h3>
+      <div class="craft-group__tags">
+        <span class="tag">Node.js</span><span class="tag">Express.js</span><span class="tag">Laravel</span>
+        <span class="tag">Django</span><span class="tag">Wagtail</span><span class="tag">FastAPI</span>
+        <span class="tag">REST API design</span><span class="tag">Prisma ORM</span>
+        <span class="tag">PostgreSQL</span><span class="tag">MySQL</span>
+        <span class="tag">Supabase</span><span class="tag">Redis</span><span class="tag">Zod validation</span>
+      </div>
+      <p class="craft-group__where">Cancer Center (Express/PostgreSQL/Redis)، وCareLink (Supabase)، وSATT (Prisma)، وCAPER (Django/Wagtail مع بوابة FastAPI على PostgreSQL).</p>
+    </div>
+
+    <div class="craft-group reveal">
+      <h3>الأمن والمصادقة</h3>
+      <div class="craft-group__tags">
+        <span class="tag">JWT</span><span class="tag">bcrypt</span><span class="tag">Role-Based Access Control</span>
+        <span class="tag">Row-Level Security</span><span class="tag">CSRF protection</span><span class="tag">Rate limiting</span>
+      </div>
+      <p class="craft-group__where">تحصين واجهة الإدارة في Cancer Center؛ سياسات RLS لأدوار ثلاثة في CareLink؛ وجلسات JWT في SATT.</p>
+    </div>
+
+    <div class="craft-group reveal">
+      <h3>الاختبار والجودة</h3>
+      <div class="craft-group__tags">
+        <span class="tag">Jest</span><span class="tag">React Testing Library</span>
+        <span class="tag">Vitest</span><span class="tag">Playwright</span><span class="tag">Pest</span>
+        <span class="tag">pytest</span>
+        <span class="tag">ESLint</span><span class="tag">Prettier</span>
+      </div>
+      <p class="craft-group__where">مجموعة اختبارات من البداية للنهاية في SATT؛ وVitest في CareLink؛ و254 اختبار pytest في CAPER.</p>
+    </div>
+
+    <div class="craft-group reveal">
+      <h3>النشر والبنية التحتية</h3>
+      <div class="craft-group__tags">
+        <span class="tag">Git</span><span class="tag">GitHub Actions (CI/CD)</span>
+        <span class="tag">Docker</span><span class="tag">Nginx</span><span class="tag">Caddy</span>
+        <span class="tag">Vercel</span><span class="tag">Fly.io</span><span class="tag">Render</span>
+      </div>
+      <p class="craft-group__where">خط نشر مُحاذاة بالحاويات في CareLink؛ واستضافة Vercel لمركز السرطان؛ وحافة Caddy + Docker على Render لـ CAPER.</p>
+    </div>
+
+    <div class="craft-group reveal">
+      <h3>التعاون</h3>
+      <div class="craft-group__tags">
+        <span class="tag">Agile / Scrum</span><span class="tag">Code review & pull requests</span>
+        <span class="tag">Technical documentation</span><span class="tag">IT support & troubleshooting</span>
+        <span class="tag">Networking fundamentals</span>
+      </div>
+      <p class="craft-group__where">عمل سبرنت في Geek-Creation؛ ومراجعة طلبات سحب في CareLink؛ ودعم وتوثيق في App-Soft.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 06 — ما وراء الكود ═══════════ -->
+<section id="beyond" aria-labelledby="beyond-title">
+  <div class="wrap" style="padding-top:clamp(3rem,9vh,6rem)">
+    <div class="chapter-open reveal">
+      <span class="chapter-open__folio">فصل 06 · ما وراء الكود</span>
+      <span class="chapter-open__note">الشخص الذي يدير الصندوق</span>
+    </div>
+
+    <div class="spread">
+      <div class="beyond-text">
+        <h2 id="beyond-title" class="reveal" style="font-size:var(--step-3);max-width:20ch;margin-bottom:2rem">
+          لغتان، وطريقة تفكير واحدة.
+        </h2>
+        <p class="reveal">
+          أعمل بالعربية والإنجليزية، لا كتمرين ترجمة، بل كشرط تشغيل يومي. المنتجات ثنائية
+          اللغة ليست ميزة أضيفها في نهاية المشروع؛ بل البيئة التي نشأ فيها وأنا أبني.
+        </p>
+        <p class="reveal">
+          شهادة نظم المعلومات تركتني بعادة: أفهم العملية قبل أن أُطبّقها آليًا. وبداياتي في
+          دعم تقنية المعلومات (إصلاح العتاد والبرمجيات والشبكات لأناس أرادوا فقط أن يستمر
+          عملهم) علّمتني أن أفضل هندسة هي التي لا يلاحظها من تخدمه.
+        </p>
+        <p class="reveal">
+          أقرأ التوثيق بدقّة، وأكتبه بصدق، وأتعامل مع مراجعة الكود بوصفها حوارًا لا حكمًا.
+          وأُعمّق عملي حاليًا في هندسة الـFull-Stack والذكاء الاصطناعي التطبيقي، لأن
+          المشكلات المثيرة لا تتوقف عن الحركة.
+        </p>
+      </div>
+      <aside class="margin-note reveal">
+        <span class="margin-note__label">مذكرة على الهامش</span>
+        <p>أكتب الوثائق كما أود أن أقرأها، وأراجع الكود كما أود أن يُراجع كودي.</p>
+        <p dir="ltr" lang="en" style="margin-top:0.6rem">“Write documentation as you'd want to read it; review code as you'd want yours reviewed.”</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 07 — الخطوة القادمة ═══════════ -->
+<section id="next" class="colophon" aria-labelledby="next-title">
+  <div class="wrap">
+    <div class="chapter-open reveal">
+      <span class="chapter-open__folio">فصل 07 · الخطوة القادمة</span>
+      <span class="chapter-open__note">يُكتب تاليًا</span>
+    </div>
+
+    <div class="spread">
+      <div>
+        <h2 id="next-title" class="reveal">كل حلٍّ جيد يبدأ بـ<em>حوار.</em></h2>
+        <p class="colophon__lead reveal">
+          متاح لأدوار بدوام كامل عن بُعد، ومشاريع العملاء، وشراكات تقنية.
+          إن كنت تحلّ مشكلة معقدة (ثنائية اللغة، أو Full-Stack، أو الاثنين معًا) فاكتب لي.
+        </p>
+        <div class="opening__actions reveal">
+          <a class="btn" href="mailto:hesham1essam@gmail.com">✉ راسلني</a>
+          <a class="btn btn--ghost" href="../resume.pdf" download>↓ السيرة الذاتية PDF</a>
+        </div>
+
+        <ul class="channels reveal">
+          <li>
+            <a href="mailto:hesham1essam@gmail.com">
+              <span class="channels__label">البريد</span>
+              <span class="channels__value">hesham1essam@gmail.com</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/hesham-essam-dev/" target="_blank" rel="noopener noreferrer">
+              <span class="channels__label">LinkedIn</span>
+              <span class="channels__value">in/hesham-essam-dev</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/Hesham-Coder" target="_blank" rel="noopener noreferrer">
+              <span class="channels__label">GitHub</span>
+              <span class="channels__value">Hesham-Coder</span>
+            </a>
+          </li>
+          <li>
+            <a href="tel:+201556766477">
+              <span class="channels__label">هاتف / واتساب</span>
+              <span class="channels__value">+20 155 676 6477</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="margin-note reveal" style="border-top-color:var(--ink-soft);color:var(--rule)">
+        <span class="margin-note__label">بيان النشر</span>
+        <p>صُفّت هذه المقالة بخطَّي أميري وIBM Plex العربيين، وبُنيت بـHTML وCSS وJavaScript ثابتة: بلا إطار عمل، ولا تتبّع. هكذا يجب أن يكون البورتفوليو.</p>
+      </aside>
+    </div>
+
+    <div class="closing-rule reveal">
+      <span>© 2026 هشام عصام · الإسكندرية، مصر</span>
+      <span><a href="#intro">العودة إلى الفصل 01 ↑</a></span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../script.js" defer></script>
+</body>
+</html>
