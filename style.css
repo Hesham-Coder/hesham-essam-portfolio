@@ -255,7 +255,7 @@ a { color: inherit; }
 .measure { max-width: var(--measure); }
 
 /* Anchor targets clear the fixed masthead (scroll-margin must be CSS, not an attribute) */
-main > section[id] { scroll-margin-top: calc(var(--header-h) + 0.75rem); }
+main > section[id], main .case[id] { scroll-margin-top: calc(var(--header-h) + 0.75rem); }
 
 /* Chapter divider — the journal's folio band */
 .chapter-open {
@@ -495,6 +495,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.
 .plate__domain {
   font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--ink-soft);
+  padding-right: 6rem; /* keep the wrapped line clear of the rotated stamp */
 }
 .plate__word {
   font-family: var(--font-display); font-weight: 600;

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Hesham Essam — Full-Stack Developer, Alexandria</title>
-  <meta name="description" content="Hesham Essam is a full-stack developer in Alexandria, Egypt, building bilingual (Arabic/English) production web applications with React, Next.js, Node.js, and PostgreSQL. Three production case studies inside.">
+  <meta name="description" content="Hesham Essam is a full-stack developer in Alexandria, Egypt, building bilingual (Arabic/English) production web applications with React, Next.js, Node.js, Django, and PostgreSQL. Four production case studies inside.">
   <meta name="author" content="Hesham Essam">
   <link rel="canonical" href="https://hesham-coder.github.io/hesham-essam-portfolio/">
 
@@ -13,14 +13,14 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hesham-coder.github.io/hesham-essam-portfolio/">
   <meta property="og:title" content="Hesham Essam — Full-Stack Developer, Alexandria">
-  <meta property="og:description" content="Turning complex problems into thoughtful digital solutions. Bilingual production platforms, three case studies, one field journal.">
+  <meta property="og:description" content="Turning complex problems into thoughtful digital solutions. Bilingual production platforms, four case studies, one field journal.">
   <meta property="og:image" content="https://hesham-coder.github.io/hesham-essam-portfolio/portrait.jpg">
   <meta property="og:locale" content="en_US">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hesham Essam — Full-Stack Developer">
-  <meta name="twitter:description" content="Bilingual production web applications — React, Next.js, Node.js, PostgreSQL. Three case studies.">
+  <meta name="twitter:description" content="Bilingual production web applications — React, Next.js, Node.js, Django, PostgreSQL. Four case studies.">
   <meta name="twitter:image" content="https://hesham-coder.github.io/hesham-essam-portfolio/portrait.jpg">
 
   <meta name="theme-color" content="#F2EFE6">
@@ -310,18 +310,18 @@
   <div class="wrap" style="padding-top:clamp(3rem,9vh,6rem)">
     <div class="chapter-open reveal">
       <span class="chapter-open__folio">Chapter 04 · Selected Work</span>
-      <span class="chapter-open__note">Three systems in production</span>
+      <span class="chapter-open__note">Four systems in production</span>
     </div>
 
     <div class="spread" style="margin-bottom:2.5rem">
       <div>
         <h2 id="work-title" class="reveal" style="font-size:var(--step-3);max-width:20ch">
-          Three projects, one way of working.
+          Four projects, one way of working.
         </h2>
       </div>
       <aside class="margin-note reveal">
         <span class="margin-note__label">Contents</span>
-        <p>A · SATT Foundation Platform<br>B · Comprehensive Cancer Center<br>C · CareLink</p>
+        <p>A · SATT Foundation Platform<br>B · Comprehensive Cancer Center<br>C · CareLink<br>D · CAPER Egypt</p>
       </aside>
     </div>
 
@@ -520,6 +520,72 @@
         </div>
       </div>
     </article>
+
+    <!-- ── Case D: CAPER Egypt ── -->
+    <article class="case reveal" id="work-caper" aria-labelledby="caper-title">
+      <div class="case__head">
+        <span class="case__index">Case D · Public Health · Production</span>
+        <span class="case__index">Sole developer</span>
+      </div>
+      <h3 class="case__title" id="caper-title">CAPER Egypt — Awareness Platform</h3>
+
+      <div class="plate" role="img" aria-label="Editorial plate for the CAPER Egypt bilingual awareness platform">
+        <span class="plate__stamp">Live</span>
+        <span class="plate__domain">caper-egypt.org · Arabic / English · Site + portals</span>
+        <span class="plate__word">CAPER <em>Egypt</em></span>
+        <div class="plate__stack">
+          <span class="tag">Django · Wagtail</span><span class="tag">FastAPI</span>
+          <span class="tag">PostgreSQL 16</span><span class="tag">Caddy · Docker</span>
+          <span class="tag">REDCap API</span><span class="tag">pytest</span>
+          <span class="tag">Render</span>
+        </div>
+      </div>
+
+      <div class="dossier">
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">Problem</span>
+            <span class="dossier__val">A public-health awareness initiative needed one bilingual site carrying evidence-based prevention and early-detection content, plus separate protected portals for participants, doctors, and patients, without mixing the two audiences.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">My role</span>
+            <span class="dossier__val">Built solo, from the deploy topology down to the content model.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">Architecture</span>
+            <span class="dossier__val">Three layers behind one domain: a Caddy edge in Docker terminating TLS and routing / to the site and /participant/* to the survey gateway; a private Django + Wagtail monolith (Gunicorn, WhiteNoise, server-rendered templates) serving the bilingual pages and the doctor / patient / admin portals with read-only REDCap linkage; a separate FastAPI gateway (Jinja2, httpx) with its own session scoped to /participant. PostgreSQL 16 on Render, provisioned from a single Blueprint.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">Challenges</span>
+            <span class="dossier__val">
+              <ul>
+                <li>One public face and a protected survey gateway sharing a single domain.</li>
+                <li>Patient data living in REDCap: the site may read it, never own or mirror it.</li>
+                <li>Medical content needing bilingual editing workflows for non-developers.</li>
+                <li>Secrets (API tokens, SMTP) staying out of the repository entirely.</li>
+              </ul>
+            </span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">Solution</span>
+            <span class="dossier__val">Edge routing in Caddy exposes only one service while the website and gateway stay private containers; Wagtail as the CMS over plain Django templates with no client-side build step; the gateway talks to the REDCap API over httpx with an isolated session; PostgreSQL managed on Render with SQLite for local development; pytest and the Django test client covering the stack.</span>
+          </div>
+          <div class="dossier__row">
+            <span class="dossier__key">Outcome</span>
+            <span class="dossier__val">Live in production at caper-egypt.org in Arabic and English, with the public site and the participant, doctor, and patient portals behind one domain, backed by a 254-test pytest suite.</span>
+          </div>
+        </div>
+        <div>
+          <div class="dossier__row">
+            <span class="dossier__key">Tech</span>
+            <span class="dossier__val">Python · Django · Wagtail · FastAPI · Jinja2 · Gunicorn · WhiteNoise · Caddy · Docker · PostgreSQL 16 · Render · REDCap API · pytest</span>
+          </div>
+          <div class="case__links">
+            <a class="btn btn--ghost" href="https://caper-egypt.org" target="_blank" rel="noopener noreferrer">↗ Live Site</a>
+          </div>
+        </div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -534,7 +600,7 @@
     <div class="spread" style="margin-bottom:2rem">
       <div>
         <h2 id="craft-title" class="reveal" style="font-size:var(--step-3);max-width:20ch">
-          Three projects, one toolkit: here's the kit.
+          Four projects, one toolkit: here's the kit.
         </h2>
       </div>
       <aside class="margin-note reveal">
@@ -547,10 +613,10 @@
       <h3>Languages</h3>
       <div class="craft-group__tags">
         <span class="tag">JavaScript (ES6+)</span><span class="tag">TypeScript</span>
-        <span class="tag">PHP</span><span class="tag">SQL</span>
+        <span class="tag">Python</span><span class="tag">PHP</span><span class="tag">SQL</span>
         <span class="tag">HTML5</span><span class="tag">CSS3</span>
       </div>
-      <p class="craft-group__where">Used across all three case studies.</p>
+      <p class="craft-group__where">Used across all four case studies.</p>
     </div>
 
     <div class="craft-group reveal">
@@ -568,11 +634,12 @@
       <h3>Backend &amp; Data</h3>
       <div class="craft-group__tags">
         <span class="tag">Node.js</span><span class="tag">Express.js</span><span class="tag">Laravel</span>
+        <span class="tag">Django</span><span class="tag">Wagtail</span><span class="tag">FastAPI</span>
         <span class="tag">REST API design</span><span class="tag">Prisma ORM</span>
         <span class="tag">PostgreSQL</span><span class="tag">MySQL</span>
         <span class="tag">Supabase</span><span class="tag">Redis</span><span class="tag">Zod validation</span>
       </div>
-      <p class="craft-group__where">Cancer Center (Express/PostgreSQL/Redis), CareLink (Supabase), SATT (Prisma).</p>
+      <p class="craft-group__where">Cancer Center (Express/PostgreSQL/Redis), CareLink (Supabase), SATT (Prisma), CAPER (Django/Wagtail + FastAPI gateway on PostgreSQL).</p>
     </div>
 
     <div class="craft-group reveal">
@@ -589,19 +656,20 @@
       <div class="craft-group__tags">
         <span class="tag">Jest</span><span class="tag">React Testing Library</span>
         <span class="tag">Vitest</span><span class="tag">Playwright</span><span class="tag">Pest</span>
+        <span class="tag">pytest</span>
         <span class="tag">ESLint</span><span class="tag">Prettier</span>
       </div>
-      <p class="craft-group__where">End-to-end suite in SATT; Vitest in CareLink.</p>
+      <p class="craft-group__where">End-to-end suite in SATT; Vitest in CareLink; 254-test pytest suite in CAPER.</p>
     </div>
 
     <div class="craft-group reveal">
       <h3>Delivery &amp; Infrastructure</h3>
       <div class="craft-group__tags">
         <span class="tag">Git</span><span class="tag">GitHub Actions (CI/CD)</span>
-        <span class="tag">Docker</span><span class="tag">Nginx</span>
-        <span class="tag">Vercel</span><span class="tag">Fly.io</span>
+        <span class="tag">Docker</span><span class="tag">Nginx</span><span class="tag">Caddy</span>
+        <span class="tag">Vercel</span><span class="tag">Fly.io</span><span class="tag">Render</span>
       </div>
-      <p class="craft-group__where">Containerized deploy pipeline in CareLink; Vercel hosting for the Cancer Center.</p>
+      <p class="craft-group__where">Containerized deploy pipeline in CareLink; Vercel hosting for the Cancer Center; Caddy edge + Docker on Render for CAPER.</p>
     </div>
 
     <div class="craft-group reveal">

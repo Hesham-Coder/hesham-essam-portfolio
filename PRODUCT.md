@@ -12,7 +12,7 @@ Primary: recruiters and hiring teams evaluating a frontend/full-stack developer 
 
 ## Product Purpose
 
-A personal developer portfolio for Hesham Essam. Success = a visitor understands who he is, sees three production projects as evidence, and initiates contact (email or LinkedIn). The site exists to convert professional credibility into conversations.
+A personal developer portfolio for Hesham Essam. Success = a visitor understands who he is, sees four production projects as evidence, and initiates contact (email or LinkedIn). The site exists to convert professional credibility into conversations.
 
 ## Positioning
 
@@ -43,7 +43,7 @@ A bilingual (Arabic/English, RTL) full-stack developer from Alexandria who ships
 ## Evidence on Hand
 
 - CV: `D:\New folder (5)\HESHAM_ESSAM_C.V.docx` (full skills, experience, projects, certifications, education).
-- Three verified projects: SATT Foundation Platform (satt-eg.org), Comprehensive Cancer Center (waleedarafat.org), CareLink (GitHub only — no verified live URL).
+- Four verified projects: SATT Foundation Platform (satt-eg.org), Comprehensive Cancer Center (waleedarafat.org), CareLink (GitHub only — no verified live URL), CAPER Egypt (caper-egypt.org — solo build, bilingual AR/EN, participant/doctor/patient portals, Django/Wagtail + FastAPI on PostgreSQL via Caddy/Render; facts user-approved 2026-12-04).
 - Two verified roles: Front-End Developer at Geek-Creation (2024–2025); Web Developer Intern at App-Soft (2023–2024).
 - Education: B.Sc. Information Systems, AAST. Certifications: Coursera JavaScript/React, Nile University (NilePreneurs), W3Schools Front-End.
 - Absences that must never be fabricated: client testimonials, revenue/traffic/performance metrics, awards, CareLink live URL, open-source/speaking history.
