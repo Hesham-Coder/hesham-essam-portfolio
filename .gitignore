@@ -1,0 +1,6 @@
+# QA artifacts and skill scratch (not shipped)
+.impeccable/review*/
+.impeccable/detect*.json
+.impeccable/font-*.css
+.impeccable/server.js
+.impeccable/extract.ps1

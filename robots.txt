@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hesham-coder.github.io/hesham-essam-portfolio/sitemap.xml
