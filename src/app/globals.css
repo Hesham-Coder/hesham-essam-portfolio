@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Design tokens: "Control Room" ─────────────────────────────────────
+   Precision-instrument dark editorial. One ember accent on a cool
+   neutral canvas. Light mode is a warm off-white nod to the paper
+   edition that preceded this build. Contrast-checked to WCAG 2.1 AA:
+   muted 5.8:1 (light) / 7.9:1 (dark); accent 4.9:1 (light) / 7.6:1 (dark). */
+
+:root {
+  color-scheme: light;
+  --canvas: #fafaf8;
+  --surface: #ffffff;
+  --surface-2: #f4f2ec;
+  --ink: #131316;
+  --ink-soft: #3d3d45;
+  --muted: #62626c;
+  --line: #e6e4dc;
+  --line-strong: #d3d1c6;
+  --ember: #ff5a1f;
+  --accent: #c2410c;
+  --on-ember: #16130f;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0a0a0c;
+  --surface: #121215;
+  --surface-2: #17171b;
+  --ink: #f4f4f1;
+  --ink-soft: #c9c9d1;
+  --muted: #a3a3ad;
+  --line: #26262c;
+  --line-strong: #38383f;
+  --ember: #ff5a1f;
+  --accent: #ff7a4d;
+  --on-ember: #16130f;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ember: var(--ember);
+  --color-accent: var(--accent);
+  --color-on-ember: var(--on-ember);
+
+  /* Latin = Geist (engineered, modern). Arabic falls through per-glyph
+     to IBM Plex Sans Arabic — Geist ships no Arabic coverage, so the
+     stack does the script split without wrapper elements. The mono stack
+     also carries Plex so Arabic inside labels never hits a font with no
+     Arabic coverage. */
+  --font-sans: var(--font-geist-sans), var(--font-plex-arabic), ui-sans-serif,
+    system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-plex-arabic), ui-monospace,
+    "Cascadia Mono", monospace;
+
+  --text-display: clamp(2.6rem, 6.4vw, 5.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+  --text-h2: clamp(1.75rem, 3.4vw, 2.75rem);
+  --text-h2--line-height: 1.14;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.125rem, 1.5vw, 1.375rem);
+  --text-h3--line-height: 1.32;
+  --text-lede: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  --text-lede--line-height: 1.65;
+
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-geist-sans), var(--font-plex-arabic),
+      ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--ember);
+    color: var(--on-ember);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Skip link: visible only on focus */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    background: var(--ink);
+    color: var(--canvas);
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: transform 0.2s ease;
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
+  /* Mono eyebrow label: `01 / ABOUT` */
+  .label {
+    font-family: var(--font-geist-mono), var(--font-plex-arabic), ui-monospace,
+      monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Editorial card: hairline frame, no shadows, no glass */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+
+  /* Chip / tag */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-family: var(--font-geist-mono), var(--font-plex-arabic), ui-monospace,
+      monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    background: var(--surface);
+    white-space: nowrap;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    padding: 0.75rem 1.375rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, color 0.18s ease,
+      border-color 0.18s ease, transform 0.18s ease;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--ember);
+    color: var(--on-ember);
+  }
+  .btn-primary:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-ghost {
+    border-color: var(--line-strong);
+    color: var(--ink);
+    background: transparent;
+  }
+  .btn-ghost:hover {
+    border-color: var(--ink);
+    background: var(--surface-2);
+  }
+}
+
+/* ── Availability pulse ─────────────────────────────────────────────── */
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+
+/* ── Arabic edition ───────────────────────────────────────────────────
+   RTL layer, deliberately unlayered so it wins over the utility layer.
+   Latin runs inside the Arabic page keep Geist through the per-glyph
+   stack; these rules only correct Arabic typographic norms: no
+   letter-spacing (it breaks joins), no synthesized italics, looser
+   leading, and display tracking reset (the tokens above are tuned for
+   Latin). */
+
+html[lang="ar"] body {
+  line-height: 1.8;
+}
+
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] h4 {
+  letter-spacing: normal !important;
+  line-height: 1.42 !important;
+}
+
+html[lang="ar"] .label,
+html[lang="ar"] .chip {
+  letter-spacing: normal;
+}
+
+html[lang="ar"] em,
+html[lang="ar"] i {
+  font-style: normal;
+}
+
+html[lang="ar"] strong {
+  font-weight: 700;
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
