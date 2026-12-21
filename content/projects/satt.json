@@ -1,22 +1,9 @@
 {
   "slug": "satt",
   "url": "https://www.satt-eg.org/ar",
-  "order": 1,
   "published": true,
   "live": true,
-  "repoUrl": "https://github.com/Hesham-Coder/SATT",
-  "desktopImage": "/images/projects/satt-desktop.jpg",
-  "mobileImage": "/images/projects/satt-mobile.jpg",
-  "stack": [
-    "Next.js 15",
-    "React 19",
-    "TypeScript",
-    "Prisma 6",
-    "PostgreSQL",
-    "Tailwind CSS 4",
-    "Playwright"
-  ],
-  "tech": "Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 · PostgreSQL · Jose JWT · bcryptjs · Zod · UploadThing · Sharp · Jest · React Testing Library · Playwright",
+  "order": 3,
   "ar": {
     "title": "منصة مؤسسة SATT",
     "headline": "منصة علمية ثنائية اللغة (عربي/إنجليزي) مع لوحة إدارة محمية بالكامل.",
@@ -24,9 +11,6 @@
     "sector": "مؤسسة غير ربحية · نظام محتوى ثنائي",
     "status": "يعمل في الإنتاج",
     "facts": "32 التزامًا · مطوّر وحيد",
-    "altDesktop": "لقطة سطح المكتب لموقع مؤسسة SATT المباشر بالنسخة العربية",
-    "altMobile": "لقطة الجوال لموقع مؤسسة SATT المباشر بالنسخة العربية",
-    "caption": "لقطة حية لموقع satt-eg.org/ar — النسخة العربية RTL",
     "problem": "احتاجت الجمعية العلمية للعلاج الموجه منصة موحدة بالعربية والإنجليزية تتيح للفريق غير التقني إدارة المؤتمرات والأبحاث والأطباء والرسائل.",
     "role": "مطوّر Full-Stack وحيد (32 التزامًا) مسؤول عن المعمارية، قاعدة البيانات، لوحة الإدارة، الأمان، والاختبارات.",
     "decisions": "اختيار Next.js App Router وServer Actions مع Prisma للحفاظ على تزامن الحقول العربية والإنجليزية ضمن مخطط علائقي صارم الأنواع.",
@@ -37,7 +21,10 @@
       "ضغط ومعالجة صور المؤتمرات تلقائيًا قبل النشر."
     ],
     "solution": "مخطط Prisma علائقي (User, Conference, ResearchArticle, Message, SiteSettings, Doctor)، جلسات Jose JWT httpOnly وتجزئة bcryptjs، UploadThing + Sharp WebP، واختبارات Jest وRTL وPlaywright.",
-    "outcome": "منصة تعمل فعليًا على www.satt-eg.org باللغتين مع اختبارات آلية وفحوصات TypeScript وESLint صارمة."
+    "outcome": "منصة تعمل فعليًا على www.satt-eg.org باللغتين مع اختبارات آلية وفحوصات TypeScript وESLint صارمة.",
+    "altDesktop": "لقطة سطح المكتب لموقع مؤسسة SATT المباشر بالنسخة العربية",
+    "altMobile": "لقطة الجوال لموقع مؤسسة SATT المباشر بالنسخة العربية",
+    "caption": "لقطة حية لموقع satt-eg.org/ar — النسخة العربية RTL"
   },
   "en": {
     "title": "SATT Foundation Platform",
@@ -46,9 +33,6 @@
     "sector": "Non-Profit · Bilingual CMS",
     "status": "In production",
     "facts": "32 commits · Solo developer",
-    "altDesktop": "Desktop view of the live SATT Foundation Arabic homepage",
-    "altMobile": "Mobile view of the live SATT Foundation Arabic homepage",
-    "caption": "Live capture of satt-eg.org/ar — Arabic RTL edition",
     "problem": "The Scientific Association for Targeted Therapy needed a unified Arabic and English digital platform where non-technical staff could manage conferences, research articles, doctors, and incoming messages.",
     "role": "Solo full-stack developer (32 commits) owning architecture, schema design, CMS UI, security, and testing.",
     "decisions": "Chose Next.js App Router with Server Actions and Prisma over a headless third-party CMS so bilingual fields (*Ar/*En) stayed strongly typed inside one PostgreSQL schema.",
@@ -59,6 +43,22 @@
       "Optimizing staff-uploaded conference media before public delivery."
     ],
     "solution": "Implemented bilingual dictionaries (ar.json/en.json), relational Prisma models (User, Conference, ResearchArticle, Message, SiteSettings, Doctor), Jose HS256 JWT httpOnly sessions with bcryptjs, UploadThing + Sharp WebP conversion, and Jest + RTL + Playwright E2E coverage.",
-    "outcome": "Shipped live at www.satt-eg.org in Arabic and English with strict TypeScript, ESLint, and automated unit + E2E test suites."
-  }
+    "outcome": "Shipped live at www.satt-eg.org in Arabic and English with strict TypeScript, ESLint, and automated unit + E2E test suites.",
+    "altDesktop": "Desktop view of the live SATT Foundation Arabic homepage",
+    "altMobile": "Mobile view of the live SATT Foundation Arabic homepage",
+    "caption": "Live capture of satt-eg.org/ar — Arabic RTL edition"
+  },
+  "stack": [
+    "Next.js 15",
+    "React 19",
+    "TypeScript",
+    "Prisma 6",
+    "PostgreSQL",
+    "Tailwind CSS 4",
+    "Playwright"
+  ],
+  "tech": "Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 · PostgreSQL · Jose JWT · bcryptjs · Zod · UploadThing · Sharp · Jest · React Testing Library · Playwright",
+  "repoUrl": "https://github.com/Hesham-Coder/SATT",
+  "desktopImage": "/images/projects/satt-desktop.jpg",
+  "mobileImage": "/images/projects/satt-mobile.jpg"
 }
