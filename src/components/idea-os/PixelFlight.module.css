@@ -1,0 +1,47 @@
+.overlay {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  overflow: clip;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.overlay[data-visible="true"] {
+  visibility: visible;
+}
+
+.actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pixel-width, 76px);
+  aspect-ratio: 240 / 201;
+  will-change: transform;
+}
+
+.facing {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.actor[data-facing="-1"] .facing { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay[data-visible="true"] { visibility: hidden; }
+}
+.overlay[data-pixel-flight-kind="roam"] { --pixel-width: 132px; }
+.runner {
+  position: absolute;
+  inset: 4% 18%;
+  border-radius: 42%;
+  touch-action: none;
+  pointer-events: none;
+  cursor: grab;
+  z-index: 1;
+}
+.actor[data-catchable] .runner { pointer-events: auto; }
+.actor[data-catchable] .runner:active { cursor: grabbing; }
+

@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Alexandria } from "next/font/google";
 import { ar } from "@/content/ar";
 import { SITE_URL, person } from "@/lib/site";
-import { ThemeInit } from "@/components/ThemeInit";
+import { fontClass } from "@/lib/fonts";
 import "../globals.css";
 
-const plexArabic = IBM_Plex_Sans_Arabic({
-  weight: ["400", "600", "700"],
-  subsets: ["arabic", "latin"],
+const alexandria = Alexandria({
+  subsets: ["arabic"],
+  weight: "variable",
   display: "swap",
-  variable: "--font-plex-arabic",
+  variable: "--font-alexandria",
 });
 
 export const metadata: Metadata = {
@@ -33,13 +31,20 @@ export const metadata: Metadata = {
     description: ar.meta.ogDescription,
     siteName: person.name,
     locale: person.locale.ar,
-    images: [{ url: "/portrait.jpg", width: 400, height: 400, alt: "هشام عصام" }],
+    images: [
+      {
+        url: "/og-monograph.png",
+        width: 1200,
+        height: 630,
+        alt: "هشام عصام — مطوّر Full-Stack",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: ar.meta.ogTitle,
     description: ar.meta.ogDescription,
-    images: ["/portrait.jpg"],
+    images: ["/og-monograph.png"],
   },
   robots: { index: true, follow: true },
 };
@@ -57,7 +62,12 @@ const personJsonLd = {
     addressLocality: "Alexandria",
     addressCountry: "EG",
   },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Arab Academy for Science, Technology and Maritime Transport",
+  },
   url: `${SITE_URL}/`,
+  image: `${SITE_URL}/portrait.jpg`,
   knowsLanguage: ["ar", "en"],
   sameAs: [person.github, person.linkedin],
   knowsAbout: [
@@ -66,9 +76,15 @@ const personJsonLd = {
     "Angular",
     "TypeScript",
     "Node.js",
+    "Express.js",
     "Django",
+    "FastAPI",
     "PostgreSQL",
+    "Prisma",
     "Supabase",
+    "Row-Level Security",
+    "Docker",
+    "Playwright",
     "Web Accessibility",
   ],
 };
@@ -79,13 +95,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="ar"
-      dir="rtl"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${plexArabic.variable}`}
-    >
-      <body className="min-h-dvh bg-canvas text-ink antialiased">
-        <ThemeInit />
+    <html lang="ar" dir="rtl" className={`${fontClass} ${alexandria.variable}`}>
+      <body className="min-h-dvh bg-paper text-ink antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

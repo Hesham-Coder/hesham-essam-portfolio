@@ -1,0 +1,64 @@
+{
+  "slug": "cancer-center",
+  "url": "https://www.waleedarafat.org",
+  "order": 2,
+  "published": true,
+  "live": true,
+  "repoUrl": "https://github.com/Hesham-Coder/Medical-Website",
+  "desktopImage": "/images/projects/ccc-desktop.jpg",
+  "mobileImage": "/images/projects/ccc-mobile.jpg",
+  "stack": [
+    "Node.js",
+    "Express.js",
+    "PostgreSQL",
+    "Redis",
+    "Helmet · CSRF",
+    "Sharp",
+    "Vercel"
+  ],
+  "tech": "Node.js · Express.js · PostgreSQL · Redis · Tailwind CSS 4 · Helmet · csrf-csrf · express-rate-limit · bcrypt · Sharp · Brotli · S3 / Cloudinary · JSON-LD · Vercel",
+  "ar": {
+    "title": "المركز الطبي المتكامل لعلاج الأورام",
+    "headline": "منصة طبية ثنائية اللغة مطوّرة منفردًا بأمان متدرّج ومحرك SEO خادمي.",
+    "summary": "موقع طبي وواجهة برمجية ولوحة إدارة محصّنة بـ Helmet وCSRF مزدوج الإرسال وتحديد المعدّل وجلسات Redis ومعالجة Sharp للصور وحقن JSON-LD.",
+    "sector": "رعاية صحية · CMS وSEO",
+    "status": "يعمل في الإنتاج",
+    "facts": "165 التزامًا · مطوّر وحيد",
+    "altDesktop": "لقطة سطح المكتب لموقع المركز الطبي المتكامل لعلاج الأورام",
+    "altMobile": "لقطة الجوال لموقع المركز الطبي المتكامل لعلاج الأورام",
+    "caption": "لقطة حية لموقع www.waleedarafat.org — الإسكندرية",
+    "problem": "احتاج مركز علاج أورام بالإسكندرية موقعًا موثوقًا بالعربية والإنجليزية يظهر بوضوح في نتائج البحث مع لوحة إدارة آمنة لتحديث المحتوى.",
+    "role": "المطوّر الوحيد عبر الخادم وواجهة الإدارة ومنظومة SEO ومعالجة الوسائط والنشر (165 التزامًا في Medical-Website).",
+    "decisions": "بناء محوّلات مزدوجة لقاعدة البيانات (PostgreSQL/JSON) والتخزين (محلي/Cloudinary/Amazon S3) لضمان التشغيل المستقر عبر الخوادم وVercel.",
+    "architecture": "واجهة Express REST API ولوحة CMS مع جلسات Redis وحماية CSRF مزدوجة الإرسال وHelmet CSP وتحديد المعدّل وضغط Brotli وحقن Schema.org JSON-LD.",
+    "challenges": [
+      "تأمين سطح الإدارة ونقاط النهاية بضوابط دفاعية موثّقة.",
+      "تقديم الصور الطبية بسرعة على شبكات الجوال دون فقدان الوضوح.",
+      "الحفاظ على تناسق وسوم canonical وhreflang وJSON-LD في اللغتين."
+    ],
+    "solution": "معالجة تلقائية للصور عبر Sharp لصيغ AVIF وWebP وJPEG، وبناء Schema.org، وتوليد sitemap/robots، وسجل تدقيق إداري، ونشر إنتاجي حي.",
+    "outcome": "يعمل فعليًا على www.waleedarafat.org بخدمة ثنائية اللغة وأداء محسّن وأمان موثّق."
+  },
+  "en": {
+    "title": "Comprehensive Cancer Center",
+    "headline": "Bilingual oncology platform engineered solo with hardened CMS and SSR-lite SEO.",
+    "summary": "Full Arabic/English medical platform, REST API, and security-hardened admin CMS backed by PostgreSQL/JSON adapters, Redis sessions, Sharp media pipelines, and JSON-LD schema injection.",
+    "sector": "Healthcare · CMS & SEO",
+    "status": "In production",
+    "facts": "165 commits · Sole developer",
+    "altDesktop": "Desktop view of the live Comprehensive Cancer Center Arabic website",
+    "altMobile": "Mobile view of the live Comprehensive Cancer Center website",
+    "caption": "Live capture of www.waleedarafat.org — Alexandria Oncology Center",
+    "problem": "An oncology center in Alexandria needed a trustworthy bilingual website patients could discover easily in Arabic and English, paired with a secure CMS for staff updates.",
+    "role": "Sole developer across backend, CMS, SEO pipeline, media optimization, and deployment (165 commits in Medical-Website).",
+    "decisions": "Built pluggable database (PostgreSQL / JSON) and storage (Local / Cloudinary / Amazon S3) adapters so the platform could operate reliably across local servers, Railway, and Vercel serverless.",
+    "architecture": "Express REST API + admin CMS with Redis session store, double-submit CSRF cookie protection, Helmet CSP/HSTS, rate limiters, Brotli JSON compression, and an SSR-lite SEO & JSON-LD injector.",
+    "challenges": [
+      "Protecting admin endpoints and content mutations with verifiable, defense-in-depth controls.",
+      "Serving medical photography rapidly across mobile networks without quality loss.",
+      "Maintaining synchronized canonical, hreflang, and Schema.org metadata across bilingual routes."
+    ],
+    "solution": "Implemented Sharp post-processing into AVIF, WebP, and MozJPEG variants, automated JSON-LD builders (MedicalOrganization, Physician, FAQPage, Article), sitemap/robots generation, audit logging, and live production deployment.",
+    "outcome": "Live at www.waleedarafat.org serving Arabic and English patients with hardened admin controls and structured search visibility."
+  }
+}

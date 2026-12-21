@@ -48,3 +48,6 @@ next-env.d.ts
 .impeccable/qa-frame*.html
 .impeccable/surface-brief-body.md
 .impeccable/surfaces/
+
+# Automatic project captures (npm run projects:refresh)
+/public/images/projects/auto/

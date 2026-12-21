@@ -1,0 +1,387 @@
+.view {
+  --idea-ink: #25242b;
+  --idea-paper: #f9f7ee;
+  --idea-orange: #ee6b37;
+  --idea-lavender: #e9e3f4;
+  --idea-sage: #dce7d9;
+  --idea-mono: var(--font-mono, ui-monospace, monospace);
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 44rem);
+  margin-inline: auto;
+  padding-bottom: 0.375rem;
+  color: var(--idea-ink);
+  font-family: var(--os-sans, system-ui, sans-serif);
+}
+
+.view :is(button, input, summary):focus-visible,
+.ticket h3:focus-visible {
+  outline: 2px solid #52378e;
+  outline-offset: 3px;
+}
+
+.machine {
+  padding: clamp(0.7rem, 3vw, 1.3rem);
+  border: 2px solid var(--idea-ink);
+  border-radius: 1.1rem;
+  background: var(--idea-orange);
+  box-shadow:
+    inset 0 2px #ffc59c,
+    inset 0 -4px #c25125,
+    0 5px var(--idea-ink);
+}
+
+.machineHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.machineHeader h2,
+.inboxHeader h2 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2.2rem, 7vw, 4.65rem);
+  font-weight: 900;
+  letter-spacing: -0.085em;
+  line-height: 0.95;
+}
+
+.machineHeader h2 span {
+  color: #fffdf5;
+  margin-inline-start: 0.1em;
+  -webkit-text-stroke: 1px var(--idea-ink);
+}
+
+.machineHeader h2 b {
+  display: inline-block;
+  font-size: 0.49em;
+  margin-inline-start: 0.33em;
+  vertical-align: 0.37em;
+}
+
+.machineHeader p {
+  margin: 0.45rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.indicator {
+  width: 0.82rem;
+  aspect-ratio: 1;
+  margin: 0.28rem 0.22rem 0;
+  border: 2px solid var(--idea-ink);
+  border-radius: 50%;
+  background: #f9eac5;
+  box-shadow: 0 0 0 3px #c25125, inset 0 -2px #d6ac4d;
+}
+
+.selector {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.9rem 0.75rem 0.75rem;
+  border: 1px solid var(--idea-ink);
+  border-radius: 0.65rem;
+  background: var(--idea-lavender);
+  box-shadow: inset 0 2px 3px #25242b2e;
+}
+
+.selector legend,
+.slotLabel,
+.ticketMeta,
+.ticketDetails dt,
+.inboxHeader p,
+.remix .actions > span {
+  font-family: var(--idea-mono);
+  font-size: 0.69rem;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.selector legend {
+  margin-inline-start: 0.15rem;
+  padding: 0.21rem 0.4rem;
+  border: 1px solid var(--idea-ink);
+  border-radius: 0.3rem;
+  background: var(--idea-paper);
+}
+
+.goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.8rem), 1fr));
+  gap: 0.4rem;
+}
+
+.goal {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.goal input,
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.goal span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.46rem;
+  min-height: 2.65rem;
+  padding: 0.3rem 0.48rem;
+  border: 1px solid var(--idea-ink);
+  border-radius: 0.35rem;
+  background: var(--idea-paper);
+  box-shadow: 0 2px var(--idea-ink);
+  font-size: 0.77rem;
+  font-weight: 700;
+  line-height: 1.15;
+  transition: background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.goal b {
+  display: grid;
+  flex: 0 0 1.13rem;
+  place-items: center;
+  color: #563e86;
+  font-size: 1.1rem;
+}
+
+.goal input:checked + span {
+  transform: translateY(1px);
+  background: var(--idea-sage);
+  box-shadow: inset 0 0 0 1px var(--idea-ink), 0 1px var(--idea-ink);
+}
+
+.goal input:focus-visible + span {
+  outline: 2px solid #52378e;
+  outline-offset: 3px;
+}
+
+.machineControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  margin-top: 0.8rem;
+  align-items: end;
+}
+
+.slot {
+  display: grid;
+  gap: 0.23rem;
+  padding: 0.32rem 0.55rem 0.45rem;
+  color: var(--idea-paper);
+  background: #57413b;
+  border: 1px solid var(--idea-ink);
+  border-radius: 0.4rem;
+  box-shadow: inset 0 1px #977263;
+}
+
+.slotOpening {
+  position: relative;
+  height: 0.55rem;
+  border-radius: 0.16rem;
+  background: #151318;
+  box-shadow: 0 1px #977263;
+}
+
+.printing {
+  position: absolute;
+  z-index: 1;
+  inset: 0.18rem 10% auto;
+  height: 2.65rem;
+  border: 1px solid var(--idea-ink);
+  border-top: 0;
+  border-radius: 0 0 0.18rem 0.18rem;
+  background: repeating-linear-gradient(0deg, var(--idea-paper) 0 0.49rem, #d9d3c0 0.49rem 0.53rem);
+  transform-origin: top;
+  animation: print 570ms ease both;
+}
+
+.dispense {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.62rem;
+  min-height: 2.7rem;
+  padding: 0.38rem 0.65rem;
+  border: 1px solid var(--idea-ink);
+  border-radius: 0.45rem;
+  background: var(--idea-paper);
+  box-shadow: 0 3px var(--idea-ink);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dispense b {
+  display: grid;
+  width: 1.35rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--idea-orange);
+}
+
+.dispense:active,
+.dispense:disabled {
+  transform: translateY(2px);
+  box-shadow: 0 1px var(--idea-ink);
+}
+
+.dispense:disabled { cursor: wait; }
+
+.ticket,
+.inboxItem,
+.remix,
+.empty {
+  padding: clamp(0.85rem, 2.8vw, 1.3rem);
+  border: 1px solid var(--idea-ink);
+  border-radius: 0.55rem;
+  background: var(--idea-paper);
+}
+
+.ticket {
+  position: relative;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px var(--idea-ink);
+  animation: receive 220ms ease-out both;
+}
+
+.ticketMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed #918d82;
+}
+
+.ticket h3,
+.remix h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 2.15rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.ticketDetails {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.85rem 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ticketDetails dt { margin-bottom: 0.2rem; }
+.ticketDetails dd { margin: 0; }
+.ticketDetails ul { padding-inline-start: 1.15rem; list-style: disc; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.actions button {
+  min-height: 2.3rem;
+  padding: 0.35rem 0.58rem;
+  border: 1px solid var(--idea-ink);
+  border-radius: 0.35rem;
+  background: var(--idea-paper);
+  font-size: 0.75rem;
+  font-weight: 750;
+  text-align: start;
+  cursor: pointer;
+}
+
+.actions .primary { background: var(--idea-lavender); }
+.actions button:disabled { opacity: 0.62; cursor: default; }
+
+.inbox { gap: 0.8rem; }
+.inboxHeader p { margin: 0.44rem 0 0; }
+.inboxHint { margin: 0; font-size: 0.85rem; }
+.inboxList { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+.inboxItem summary { font-weight: 800; cursor: pointer; overflow-wrap: anywhere; }
+.inboxItem p, .remix p { margin: 0.6rem 0 0; font-size: 0.875rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.inboxItem .actions, .remix p + .actions { margin-top: 0.7rem; }
+
+.remixCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.3rem;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.remixCheck input { accent-color: #563e86; }
+.remix { background: var(--idea-sage); }
+.remix h3 { margin-top: 0.75rem; }
+.empty { display: flex; align-items: center; gap: 0.7rem; }
+.empty span { font-size: 1.5rem; }
+.empty p { margin: 0; font-size: 0.875rem; }
+
+.view[lang="ar"] :is(h2, h3) {
+  font-family: var(--os-display, var(--os-sans, var(--font-plex-arabic, system-ui, sans-serif)));
+  letter-spacing: normal;
+  line-height: 1.3;
+}
+
+.view[lang="ar"] .machineHeader h2 {
+  font-size: clamp(1.95rem, 6.2vw, 3.85rem);
+}
+
+.view[lang="ar"] .machineHeader h2 span {
+  margin-inline-start: 0.18em;
+  -webkit-text-stroke: 0;
+}
+
+.view[lang="ar"] :is(.selector legend, .slotLabel, .ticketMeta, .ticketDetails dt, .inboxHeader p, .remix .actions > span) {
+  font-family: inherit;
+  font-size: 0.78rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.view[lang="ar"] :is(.goal span, .dispense, .actions button, .remixCheck) {
+  line-height: 1.35;
+}
+
+@media (hover: hover) {
+  .goal input:not(:checked, :disabled) + span:hover,
+  .dispense:hover:not(:disabled),
+  .actions button:hover:not(:disabled) { background: var(--idea-sage); }
+}
+
+@keyframes print {
+  0% { transform: scaleY(0); }
+  42% { transform: scaleY(0.55); }
+  57% { transform: scaleY(0.55); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes receive {
+  from { opacity: 0; transform: translateY(-0.45rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal span { transition: none; }
+  .ticket, .printing { animation: none; }
+}

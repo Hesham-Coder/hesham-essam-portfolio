@@ -1,0 +1,185 @@
+.character {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16em;
+  aspect-ratio: 240 / 201;
+  direction: ltr;
+  pointer-events: none;
+  vertical-align: middle;
+  isolation: isolate;
+}
+.character[data-size="scene"] { font-size: clamp(.76rem, 3.45cqw, 1.24rem); }
+.character[data-size="guide"] { font-size: .43rem; }
+.character[data-size="roam"] { width: var(--pixel-width, 76px); }
+.character[data-size="dock"] { width: 34px; height: 35px; border-radius: 5px; overflow: hidden; }
+.character::before {
+  position: absolute;
+  bottom: -1%;
+  left: 21%;
+  width: 58%;
+  height: 7%;
+  border-radius: 50%;
+  background: #4d234f32;
+  content: "";
+}
+.character:is([data-size="dock"], [data-pose="fly"], [data-pose="hang"], [data-pose="sit"], [data-pose="climb"])::before { display: none; }
+
+.cel {
+  position: absolute;
+  inset: 0 auto;
+  height: 100%;
+  aspect-ratio: 1;
+  background-size: 300% 300%;
+  background-repeat: no-repeat;
+}
+.cel[data-frame="0"] { background-position: 0 0; }
+.cel[data-frame="1"] { background-position: 50% 0; }
+.cel[data-frame="2"] { background-position: 100% 0; }
+.cel[data-frame="3"] { background-position: 0 50%; }
+.cel[data-frame="4"] { background-position: 50% 50%; }
+.cel[data-frame="5"] { background-position: 100% 50%; }
+.cel[data-frame="6"] { background-position: 0 100%; }
+.cel[data-frame="7"] { background-position: 50% 100%; }
+.cel[data-frame="8"] { background-position: 100% 100%; }
+.character[data-size="dock"] .cel { height: 224%; top: -5%; }
+.character[data-size="dock"] .cel[data-frame="8"] { top: -15%; }
+.character[data-size="dock"] .cel[data-frame="2"] { margin-inline-start: 4%; }
+.character[data-size="scene"] .cel { filter: drop-shadow(1px 3px 0 #53274f29); }
+.character[data-pose="land"] .cel { height: 76%; top: auto; }
+.character[data-pose="peek"] .cel { rotate: -9deg; }
+.character .outfit, .cel .face { position: absolute; inset: 0; height: 100%; width: 100%; overflow: visible; }
+.character .outfit { inset-inline-start: -4%; z-index: -1; }
+.cel .face { display: none; }
+.gaze { opacity: var(--look-active, 0); }
+.pupil { transform: translate(var(--look-x, 0px), var(--look-y, 0px)); }
+.lid {
+  transform-box: fill-box;
+  transform-origin: center top;
+  transform: scaleY(0);
+}
+.brow, .mouth { opacity: 0; }
+.syllable { transform-box: fill-box; transform-origin: center top; }
+@keyframes blink {
+  0%, 39%, 45%, 82%, 87%, 100% { transform: scaleY(0); }
+  41%, 43%, 84%, 85% { transform: scaleY(1); }
+}
+@keyframes browLift {
+  0%, 29%, 44%, 71%, 85%, 100% { opacity: 0; }
+  35%, 76% { opacity: 1; }
+}
+@keyframes speak {
+  0%, 24%, 56%, 83%, 100% { opacity: 0; }
+  13%, 37%, 70%, 93% { opacity: 1; }
+}
+@keyframes shapeSyllable {
+  0%, 13%, 56%, 93%, 100% { transform: scaleY(.89); }
+  37%, 70% { transform: scaleY(.67); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.013); }
+}
+@keyframes stride {
+  0%, 100% { background-position: 0 0; }
+  16.667% { background-position: 50% 0; }
+  33.333% { background-position: 100% 0; }
+  50% { background-position: 0 50%; }
+  66.667% { background-position: 50% 50%; }
+  83.333% { background-position: 100% 50%; }
+}
+@keyframes jitterbug {
+  0%, 100% { background-position: 0 100%; }
+  25%, 75% { background-position: 50% 100%; }
+  50% { background-position: 100% 100%; }
+}
+@keyframes greeting {
+  0%, 45%, 100% { background-position: 0 0; }
+  23%, 68% { background-position: 100% 0; }
+}
+@keyframes climb {
+  0%, 100% { background-position: 100% 100%; }
+  50% { background-position: 0 100%; }
+}
+@keyframes laugh {
+  0%, 100% { background-position: 50% 100%; }
+  55% { background-position: 50% 0; }
+}
+@keyframes bounce {
+  0%, 100% { translate: 0 0; }
+  38% { translate: 0 -6%; }
+  72% { translate: 0 -1%; }
+}
+@keyframes hover {
+  0%, 100% { translate: 0 1%; }
+  50% { translate: 0 -3%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .character[data-pose="walk"] .cel { animation: stride 530ms step-end 6; }
+  .character[data-pose="dance"] .cel { animation: jitterbug 740ms step-end 4; }
+  .character[data-pose="climb"] .cel { animation: climb 450ms step-end 4; }
+  .character[data-pose="dust"] .cel { animation: laugh 450ms step-end 2; }
+  .character[data-pose="five"] .cel { animation: greeting 900ms step-end; }
+  .character:is([data-pose="cheer"], [data-pose="wake"], [data-pose="five"]) { animation: bounce 530ms ease-out; }
+  .character[data-pose="fly"] { animation: hover 980ms ease-in-out 3; }
+  .character[data-size="dock"] .cel { animation: none; }
+  .cel .face { display: block; }
+  .gaze { transition: opacity 130ms ease-out; }
+  .lid { animation: blink 5.4s ease-in-out infinite; }
+  .brow { animation: browLift 7.3s ease-in-out infinite; }
+  .mouth { animation: speak 1.07s step-end 2; }
+  .syllable { animation: shapeSyllable 1.07s step-end 2; }
+  .character:is([data-pose="still"], [data-pose="watch"], [data-pose="wave"]):where(:not([data-size="dock"])) :is(.cel, .outfit) {
+    transform-origin: center bottom;
+    animation: breathe 3.8s ease-in-out infinite;
+  }
+}
+@media (max-width: 380px) {
+  .character[data-size="guide"] { font-size: .36rem; }
+}
+:global([data-motion="essential"]) .character,
+:global([data-motion="essential"]) .character :is(.cel, .outfit) { animation: none; }
+:global([data-motion="essential"]) .character .face { display: none; }
+.character .cel[data-sheet="play"] { height: 117%; top: -7%; }
+.character:is([data-pose="point"],[data-pose="football"]) .cel { top: 9%; }
+.character:is([data-pose="exercise"],[data-pose="heart"]) .cel { top: 16%; }
+.character[data-pose="parachute"]::before { display: none; }
+@keyframes pressUp {
+  0%,100% { background-position: 0 50%; }
+  50% { background-position: 50% 50%; }
+}
+@keyframes juggle {
+  0%,100% { background-position: 50% 100%; }
+  50% { background-position: 100% 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-motion]:not([data-motion="essential"])) .character[data-pose="exercise"] .cel { animation: pressUp 650ms step-end 3; }
+  :global([data-motion]:not([data-motion="essential"])) .character[data-pose="football"] .cel { animation: juggle 640ms step-end 3; }
+}
+
+/* Four hand-drawn frames in each new sequence, held between exposures. */
+.cel[data-strip] {
+  background-size: 400% 400%;
+  background-position: var(--column) var(--row);
+}
+.character:is([data-pose="leap"],[data-pose="scramble"],[data-pose="edge"])::before { display: none; }
+@keyframes strip {
+  0% { background-position-x: 0%; }
+  25% { background-position-x: 33.33333%; }
+  50% { background-position-x: 66.66667%; }
+  75%, 100% { background-position-x: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .character[data-pose="run"] { --exposure: 340ms; --loops: infinite; }
+  .character[data-pose="leap"] { --exposure: 560ms; }
+  .character[data-pose="scramble"] { --exposure: 520ms; --loops: infinite; }
+  .character[data-pose="balance"] { --exposure: 620ms; --loops: infinite; }
+  .character[data-pose="push"] { --exposure: 1050ms; }
+  .character[data-pose="polish"] { --exposure: 1550ms; }
+  .character:is([data-pose="cap"],[data-pose="magic"]) { --exposure: 1450ms; }
+  :global([data-motion]:not([data-motion="essential"])) .character .cel[data-strip="sequence"] { animation: strip var(--exposure) step-end var(--loops, 1) both; }
+}
+.character[data-size="dock"] .cel[data-strip] { height: 120%; top: -5%; }
+.character[data-size="dock"][data-pose="dance"] .cel { height: 110%; top: 0; }
+

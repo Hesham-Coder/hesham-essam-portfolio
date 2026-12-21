@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { en } from "@/content/en";
+import { getProjects } from "@/lib/projects";
+import { person } from "@/lib/site";
 import { CasePage } from "@/components/CasePage";
 
-const projects = en.work.projects;
+const projects = getProjects("en");
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -17,6 +19,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
+  const ogImg = p.screenshots?.desktop ?? "/og-monograph.png";
   return {
     title: `${p.title} — ${en.meta.title}`,
     description: p.summary,
@@ -29,10 +32,19 @@ export async function generateMetadata({
       },
     },
     openGraph: {
+      type: "article",
+      siteName: person.name,
       title: `${p.title} — Hesham Essam`,
       description: p.summary,
       url: `/case/${p.slug}/`,
-      locale: "en_US",
+      locale: person.locale.en,
+      images: [{ url: ogImg, width: 1200, height: 630, alt: p.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${p.title} — Hesham Essam`,
+      description: p.summary,
+      images: [ogImg],
     },
   };
 }

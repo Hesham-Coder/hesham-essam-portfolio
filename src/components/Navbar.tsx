@@ -1,37 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SiteContent } from "@/content/types";
 import { withBase } from "@/lib/site";
-import { ThemeToggle } from "./ThemeToggle";
+import { ProgressHairline } from "./Motion";
 
-// Sticky top bar: section links (recruiter scan path), resume, locale
-// switch, theme. Collapses to a sheet on mobile. The progress hairline
-// at the bottom doubles as scroll position feedback.
+const RAIL_MIN = 1180;
 
 export function Navbar({ c }: { c: SiteContent }) {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [activeId, setActiveId] = useState<string>("introduction");
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 12);
-      const h = document.documentElement;
-      const max = h.scrollHeight - h.clientHeight;
-      setProgress(max > 0 ? h.scrollTop / max : 0);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const sections = c.chapters
+      .map((ch) => document.getElementById(ch.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (sections.length === 0 || typeof IntersectionObserver === "undefined") return;
 
-  // Close the sheet on Escape and when the viewport can show the bar.
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target.id) setActiveId(visible.target.id);
+      },
+      { rootMargin: "-22% 0px -60% 0px", threshold: [0.05, 0.25] },
+    );
+
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, [c.chapters]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onResize = () => window.innerWidth >= 1024 && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= RAIL_MIN) setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     return () => {
@@ -40,41 +53,79 @@ export function Navbar({ c }: { c: SiteContent }) {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const focusables = () =>
+      Array.from(
+        sheet.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+    focusables()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const list = focusables();
+      if (list.length === 0) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    sheet.addEventListener("keydown", onKey);
+    return () => sheet.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const homePrefix = c.lang === "ar" ? "/ar/" : "/";
+
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled ? "border-b border-line bg-canvas/85 backdrop-blur-md" : "border-b border-transparent"
-      }`}
-    >
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8" aria-label="Primary">
+    <header className="masthead">
+      <nav
+        className="mx-auto flex h-full max-w-[1360px] items-center gap-4 px-5 sm:px-8 lg:px-12"
+        aria-label={c.lang === "en" ? "Primary" : "التنقّل الرئيسي"}
+      >
         <Link
-          href="/"
-          className="font-mono text-[13px] font-semibold tracking-tight text-ink"
+          href={homePrefix}
+          className="wordmark shrink-0 font-mono text-[13px] font-medium tracking-[0.14em]"
           aria-label={c.hero.portraitCaption}
         >
           {c.lang === "ar" ? "هشام عصام" : "HESHAM ESSAM"}
-          <span className="text-ember">.</span>
+          <span className="text-accent">.</span>
         </Link>
 
-        <ul className="hidden items-center gap-6 lg:flex">
-          {c.nav.links.map((l) => (
-            <li key={l.href}>
-              <a
-                href={l.href}
-                className="text-[13.5px] font-medium text-ink-soft transition-colors hover:text-ink"
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
+        <ul className="hidden min-[1180px]:flex min-w-0 flex-1 items-center gap-3.5 xl:gap-5">
+          {c.chapters.map((ch) => {
+            const active = activeId === ch.id;
+            return (
+              <li key={ch.id}>
+                <a
+                  href={withBase(`${homePrefix}#${ch.id}`)}
+                  aria-current={active ? "location" : undefined}
+                  className={`label whitespace-nowrap transition-colors hover:text-ink ${
+                    active ? "text-accent!" : ""
+                  }`}
+                >
+                  <span aria-hidden="true" className={active ? "text-accent" : "text-rule-strong"}>
+                    {ch.index}
+                  </span>{" "}
+                  {ch.label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="flex items-center gap-2">
-          {/* Plain anchor: the PDF is an asset, not a route — Link would
-              prefetch an RSC tree for it and 404. */}
+        <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
           <a
             href={withBase("/resume.pdf")}
-            className="hidden rounded-full border border-line px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:border-line-strong sm:inline-flex"
+            className="btn btn-ghost hidden px-3 py-1.5 text-[11px] sm:inline-flex"
           >
             {c.nav.resume}
           </a>
@@ -82,69 +133,71 @@ export function Navbar({ c }: { c: SiteContent }) {
             href={c.nav.langSwitch.href}
             hrefLang={c.lang === "en" ? "ar" : "en"}
             aria-label={c.nav.langSwitch.ariaLabel}
-            className="rounded-full border border-line px-3 py-2 font-mono text-[13px] font-semibold text-ink transition-colors hover:border-line-strong"
+            className="btn btn-ghost px-3 py-1.5 text-[11px]"
           >
             {c.nav.langSwitch.label}
           </Link>
-          <ThemeToggle
-            label={c.lang === "en" ? "Toggle color theme" : "تبديل المظهر"}
-            labelDark={c.lang === "en" ? "Switch to dark" : "حوّل إلى الداكن"}
-            labelLight={c.lang === "en" ? "Switch to light" : "حوّل إلى الفاتح"}
-          />
+          <a
+            href={withBase(`${homePrefix}#next`)}
+            className="btn btn-primary px-3.5 py-1.5 text-[11px]"
+          >
+            {c.nav.hireMe}
+          </a>
           <button
+            ref={triggerRef}
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            aria-controls="mobile-nav"
+            aria-controls="chapter-sheet"
             aria-label={open ? c.nav.menuClose : c.nav.menuOpen}
-            className="grid h-9 w-9 place-items-center rounded-full border border-line text-ink lg:hidden"
+            className="grid h-9 w-9 place-items-center border border-ink bg-paper-elevated text-[15px] text-ink min-[1180px]:hidden"
           >
-            <span aria-hidden className="font-mono text-sm">
-              {open ? "✕" : "☰"}
-            </span>
+            <span aria-hidden="true">{open ? "✕" : "☰"}</span>
           </button>
         </div>
       </nav>
 
-      {/* Mobile sheet */}
       <div
-        id="mobile-nav"
+        id="chapter-sheet"
+        ref={sheetRef}
         hidden={!open}
-        className="border-t border-line bg-canvas px-5 pb-6 pt-4 lg:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-b border-ink bg-paper px-5 pb-6 pt-3 sm:px-8 min-[1180px]:hidden"
       >
-        <ul className="flex flex-col gap-1">
-          {c.nav.links.map((l, i) => (
-            <li key={l.href}>
+        <ul>
+          {c.chapters.map((ch) => (
+            <li key={ch.id} className="border-b border-rule">
               <a
-                href={l.href}
+                href={withBase(`${homePrefix}#${ch.id}`)}
                 onClick={() => setOpen(false)}
-                className="flex items-baseline gap-3 rounded-lg px-2 py-2.5 text-base font-medium text-ink hover:bg-surface-2"
+                className="flex items-baseline gap-4 py-3.5 text-[15.5px] font-medium text-ink"
               >
-                <span className="font-mono text-[11px] text-muted">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {l.label}
+                <span className="font-mono text-[12px] text-accent">{ch.index}</span>
+                {ch.label}
               </a>
             </li>
           ))}
-          <li>
-            <a
-              href={withBase("/resume.pdf")}
-              onClick={() => setOpen(false)}
-              className="mt-2 flex items-center justify-center rounded-full bg-ember px-4 py-3 text-sm font-semibold text-on-ember"
-            >
-              {c.nav.resume}
-            </a>
-          </li>
         </ul>
+
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a
+            href={withBase("/resume.pdf")}
+            onClick={() => setOpen(false)}
+            className="btn btn-secondary"
+          >
+            {c.nav.resume}
+          </a>
+          <Link
+            href={c.nav.langSwitch.href}
+            hrefLang={c.lang === "en" ? "ar" : "en"}
+            onClick={() => setOpen(false)}
+            className="btn btn-ghost"
+          >
+            {c.nav.langSwitch.label}
+          </Link>
+        </div>
       </div>
 
-      {/* Scroll progress hairline */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 h-px origin-[left] bg-ember rtl:origin-[right]"
-        style={{ transform: `scaleX(${progress})` }}
-      />
+      <ProgressHairline />
     </header>
   );
 }

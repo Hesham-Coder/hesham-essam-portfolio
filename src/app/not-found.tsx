@@ -1,26 +1,32 @@
 import Link from "next/link";
 
-// Static export: one not-found page for both locales (the route group
-// and /ar each render it through their own root layout only if a
-// layout-level not-found exists; this covers the common case).
-
 export default function NotFound() {
   return (
-    <main className="grid min-h-dvh place-items-center px-6 text-center">
-      <div>
-        <p className="font-mono text-sm font-semibold text-[#c2410c]">404</p>
-        <h1 className="mt-3 text-3xl font-semibold text-[#131316] dark:text-[#f4f4f1]">
-          This page does not exist.
+    <main className="grid min-h-dvh place-items-center bg-paper px-6 py-16 text-ink">
+      <div className="w-full max-w-xl">
+        <div className="opener">
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-ink" />
+          <span className="opener__folio">404 · Page Not Found</span>
+          <span className="opener__note" lang="ar" dir="rtl">
+            هذه الصفحة غير موجودة
+          </span>
+        </div>
+
+        <h1 className="mt-8 text-balance font-medium text-step-4 text-ink">
+          This page is unavailable.
         </h1>
-        <p className="mt-3 text-[#62626c] dark:text-[#a3a3ad]">
-          الصفحة غير موجودة.
+        <p className="mt-4 text-ink-soft" lang="ar" dir="rtl">
+          الصفحة التي تبحث عنها غير متاحة. يمكنك العودة إلى الصفحة الرئيسية أو استعراض الأعمال.
         </p>
-        <Link
-          href="/"
-          className="mt-8 inline-flex rounded-full bg-[#ff5a1f] px-6 py-3 text-sm font-semibold text-[#16130f]"
-        >
-          ← Back to the portfolio
-        </Link>
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/" className="btn btn-primary">
+            ← Back to Home
+          </Link>
+          <Link href="/#work" className="btn btn-secondary">
+            Explore My Work
+          </Link>
+        </div>
       </div>
     </main>
   );

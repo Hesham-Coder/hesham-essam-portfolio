@@ -1,14 +1,17 @@
 // Content model for both locales. `en.ts` and `ar.ts` must both satisfy
-// `SiteContent`, so a missing translation is a type error, not a hole
-// discovered in production.
+// `SiteContent` so missing translations fail at compile time.
+
+export interface Chapter {
+  id: string;
+  index: string;
+  label: string;
+  folio: string;
+  note: string;
+  margin: string;
+}
 
 export interface Stat {
   value: string;
-  label: string;
-}
-
-export interface NavLink {
-  href: string;
   label: string;
 }
 
@@ -18,10 +21,25 @@ export interface LiveItem {
   meta: string;
 }
 
+export interface SchematicLayer {
+  code: string;
+  title: string;
+  summary: string;
+  detail: string;
+}
+
+export interface SchematicProject {
+  slug: string;
+  name: string;
+  tag: string;
+  note: string;
+  layers: SchematicLayer[];
+}
+
 export interface SkillGroup {
   title: string;
+  summary: string;
   items: string[];
-  /** Where this group actually shipped — never a percentage. */
   evidence: string;
 }
 
@@ -44,12 +62,6 @@ export interface Certification {
   issuer: string;
 }
 
-export interface Service {
-  title: string;
-  description: string;
-  points: string[];
-}
-
 export interface Channel {
   label: string;
   value: string;
@@ -57,9 +69,36 @@ export interface Channel {
   external?: boolean;
 }
 
+export interface MindsetPoint {
+  step: string;
+  title: string;
+  body: string;
+  evidence: string;
+}
+
+export interface HumanPoint {
+  title: string;
+  body: string;
+}
+
+export interface ProjectScreenshots {
+  desktop: string;
+  mobile: string;
+  altDesktop: string;
+  altMobile: string;
+  caption: string;
+}
+
+export interface CareLinkPlateTab {
+  id: string;
+  label: string;
+  heading: string;
+  summary: string;
+  items: { key: string; detail: string }[];
+}
+
 export interface Project {
   slug: string;
-  /** "A" … "D" */
   index: string;
   title: string;
   sector: string;
@@ -70,9 +109,15 @@ export interface Project {
   stack: string[];
   url: string;
   urlLabel: string;
+  repoUrl?: string;
+  repoLabel?: string;
+  screenshots?: ProjectScreenshots;
+  /** The live site allows being shown inside this portfolio. */
+  embeddable?: boolean;
   dossier: {
     problem: string;
     role: string;
+    decisions: string;
     architecture: string;
     challenges: string[];
     solution: string;
@@ -90,9 +135,10 @@ export interface SiteContent {
     ogTitle: string;
     ogDescription: string;
   };
+  chapters: Chapter[];
   nav: {
-    links: NavLink[];
     resume: string;
+    hireMe: string;
     langSwitch: { href: string; label: string; ariaLabel: string };
     menuOpen: string;
     menuClose: string;
@@ -102,52 +148,51 @@ export interface SiteContent {
     eyebrow: string;
     headline: string;
     headlineAccent: string;
+    statement: string;
     lede: string;
     availability: string;
     ctaPrimary: { label: string; href: string };
     ctaSecondary: { label: string; href: string };
+    ctaResume: { label: string; href: string };
     stats: Stat[];
-    /** Ghosted bilingual watermark behind the headline. */
-    watermark: string;
-    watermarkLang: "ar" | "en";
     portraitCaption: string;
+    schematicTitle: string;
+    schematicSubtitle: string;
+    schematicNoteLabel: string;
+    schematicProjects: SchematicProject[];
   };
   live: {
     label: string;
     items: LiveItem[];
   };
-  about: {
-    index: string;
+  origin: {
     label: string;
     title: string;
     paragraphs: string[];
     facts: { label: string; value: string }[];
-  };
-  skills: {
-    index: string;
-    label: string;
-    title: string;
-    note: string;
-    groups: SkillGroup[];
-  };
-  experience: {
-    index: string;
-    label: string;
-    title: string;
+    portraitAlt: string;
+    timelineLabel: string;
     items: ExperienceItem[];
     education: EducationItem;
   };
-  work: {
-    index: string;
+  mindset: {
     label: string;
     title: string;
     note: string;
-    projects: Project[];
-    caseLabel: string;
+    points: MindsetPoint[];
+  };
+  work: {
+    label: string;
+    title: string;
+    note: string;
+    desktopView: string;
+    mobileView: string;
     viewCase: string;
     liveSite: string;
+    viewRepo: string;
     problem: string;
     role: string;
+    decisions: string;
     architecture: string;
     challenges: string;
     solution: string;
@@ -155,25 +200,30 @@ export interface SiteContent {
     tech: string;
     backToWork: string;
     nextCase: string;
+    carelinkPlate: {
+      eyebrow: string;
+      title: string;
+      tabs: CareLinkPlateTab[];
+    };
   };
-  certifications: {
-    index: string;
-    label: string;
-    title: string;
-    items: Certification[];
-    languagesLabel: string;
-    languages: string;
-  };
-  services: {
-    index: string;
+  craft: {
     label: string;
     title: string;
     note: string;
-    items: Service[];
-    cta: string;
+    groups: SkillGroup[];
+    certTitle: string;
+    certs: Certification[];
+    languagesLabel: string;
+    languages: string;
+  };
+  beyond: {
+    label: string;
+    title: string;
+    quote: string;
+    note: string;
+    points: HumanPoint[];
   };
   github: {
-    index: string;
     label: string;
     title: string;
     description: string;
@@ -183,21 +233,13 @@ export interface SiteContent {
     viewProfile: string;
     fallbackNote: string;
   };
-  socialProof: {
-    index: string;
-    label: string;
-    title: string;
-    testimonialsNote: string;
-    writingTitle: string;
-    writingNote: string;
-    requestReferences: string;
-  };
   contact: {
-    index: string;
     label: string;
     title: string;
     titleAccent: string;
     lead: string;
+    copyEmailLabel: string;
+    copiedFeedback: string;
     form: {
       name: string;
       email: string;
@@ -212,8 +254,10 @@ export interface SiteContent {
       validation: { name: string; email: string; message: string };
     };
     directLabel: string;
+    locationLabel: string;
     channels: Channel[];
     resumeCta: string;
+    location: string;
   };
   footer: {
     tagline: string;

@@ -3,21 +3,42 @@
 import { useState } from "react";
 import type { SiteContent } from "@/content/types";
 import { person, withBase } from "@/lib/site";
-import { Section } from "./Section";
+import { Block } from "./Chapter";
 import { Reveal } from "./Motion";
 
-// Mailto composer — no backend exists on a static export, so the form
-// validates locally, then opens the visitor's mail client with a
-// pre-filled subject and body. Nothing is stored, nothing faked: if
-// the mail client never opens, the direct channels below still work.
-
 export function Contact({ c }: { c: SiteContent }) {
-  const [values, setValues] = useState({ name: "", email: "", topic: c.contact.form.topics[0], message: "" });
+  const [values, setValues] = useState({
+    name: "",
+    email: "",
+    topic: c.contact.form.topics[0],
+    message: "",
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [copied, setCopied] = useState(false);
 
-  const set = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setValues((v) => ({ ...v, [k]: e.target.value }));
-    setErrors((x) => ({ ...x, [k]: "" }));
+  const set =
+    (k: keyof typeof values) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      setValues((v) => ({ ...v, [k]: e.target.value }));
+      setErrors((x) => ({ ...x, [k]: "" }));
+    };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(person.email);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = person.email;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2600);
   };
 
   const submit = (e: React.FormEvent) => {
@@ -25,38 +46,37 @@ export function Contact({ c }: { c: SiteContent }) {
     const f = c.contact.form;
     const next: Record<string, string> = {};
     if (!values.name.trim()) next.name = f.validation.name;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) next.email = f.validation.email;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
+      next.email = f.validation.email;
+    }
     if (values.message.trim().length < 10) next.message = f.validation.message;
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    const name = values.name.trim();
-    const email = values.email.trim();
-    const message = values.message.trim();
     const subject =
       c.lang === "en" ? `[Portfolio] ${values.topic}` : `[الموقع الشخصي] ${values.topic}`;
-    const body = `${message}\n\n– ${name} (${email})`;
-    window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const body = `${values.message.trim()}\n\n— ${values.name.trim()} (${values.email.trim()})`;
+    window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(
+      subject,
+    )}&body=${encodeURIComponent(body)}`;
   };
 
   const field =
-    "w-full rounded-lg border bg-surface px-4 py-3 text-[15px] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent";
+    "w-full border border-rule-dark bg-ink-elevated px-4 py-3 text-step-0 text-on-dark outline-none transition-colors placeholder:text-on-dark-muted/60 focus:border-accent-ink";
+  const errClass = "border-err-on-ink!";
 
   return (
-    <Section
+    <Block
       id="contact"
-      index={c.contact.index}
       label={c.contact.label}
       title={
         <>
-          {c.contact.title} <span className="text-accent">{c.contact.titleAccent}</span>
+          {c.contact.title} <span className="text-accent-ink">{c.contact.titleAccent}</span>
         </>
       }
       note={c.contact.lead}
-      wide
-      alt
     >
-      <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
         <Reveal>
           <form onSubmit={submit} noValidate className="space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
@@ -74,14 +94,15 @@ export function Contact({ c }: { c: SiteContent }) {
                   placeholder={c.contact.form.namePlaceholder}
                   aria-invalid={!!errors.name}
                   aria-describedby={errors.name ? "cf-name-err" : undefined}
-                  className={`${field} ${errors.name ? "border-red-600" : "border-line"}`}
+                  className={`${field} ${errors.name ? errClass : ""}`}
                 />
-                {errors.name && (
-                  <p id="cf-name-err" role="alert" className="pt-1.5 text-[13px] text-red-700 dark:text-red-400">
+                {errors.name ? (
+                  <p id="cf-name-err" role="alert" className="pt-1.5 text-[13px] text-err-on-ink">
                     {errors.name}
                   </p>
-                )}
+                ) : null}
               </div>
+
               <div>
                 <label htmlFor="cf-email" className="label block pb-2">
                   {c.contact.form.email}
@@ -96,13 +117,13 @@ export function Contact({ c }: { c: SiteContent }) {
                   placeholder={c.contact.form.emailPlaceholder}
                   aria-invalid={!!errors.email}
                   aria-describedby={errors.email ? "cf-email-err" : undefined}
-                  className={`${field} ${errors.email ? "border-red-600" : "border-line"}`}
+                  className={`${field} ${errors.email ? errClass : ""}`}
                 />
-                {errors.email && (
-                  <p id="cf-email-err" role="alert" className="pt-1.5 text-[13px] text-red-700 dark:text-red-400">
+                {errors.email ? (
+                  <p id="cf-email-err" role="alert" className="pt-1.5 text-[13px] text-err-on-ink">
                     {errors.email}
                   </p>
-                )}
+                ) : null}
               </div>
             </div>
 
@@ -115,10 +136,10 @@ export function Contact({ c }: { c: SiteContent }) {
                 name="topic"
                 value={values.topic}
                 onChange={set("topic")}
-                className={`${field} border-line`}
+                className={field}
               >
                 {c.contact.form.topics.map((t) => (
-                  <option key={t} value={t}>
+                  <option key={t} value={t} className="bg-ink text-on-dark">
                     {t}
                   </option>
                 ))}
@@ -132,63 +153,76 @@ export function Contact({ c }: { c: SiteContent }) {
               <textarea
                 id="cf-message"
                 name="message"
-                rows={5}
+                rows={4}
                 value={values.message}
                 onChange={set("message")}
                 placeholder={c.contact.form.messagePlaceholder}
                 aria-invalid={!!errors.message}
                 aria-describedby={errors.message ? "cf-message-err" : undefined}
-                className={`${field} resize-y ${errors.message ? "border-red-600" : "border-line"}`}
+                className={`${field} resize-y ${errors.message ? errClass : ""}`}
               />
-              {errors.message && (
-                <p id="cf-message-err" role="alert" className="pt-1.5 text-[13px] text-red-700 dark:text-red-400">
+              {errors.message ? (
+                <p id="cf-message-err" role="alert" className="pt-1.5 text-[13px] text-err-on-ink">
                   {errors.message}
                 </p>
-              )}
+              ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <button type="submit" className="btn btn-primary">
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="submit" className="btn btn-on-dark">
                 {c.contact.form.submit}
-                <span aria-hidden>↗</span>
+                <span aria-hidden="true">↗</span>
               </button>
-              <a href={withBase("/resume.pdf")} className="btn btn-ghost">
+              <button type="button" onClick={copyEmail} className="btn btn-ghost-dark">
+                {c.contact.copyEmailLabel}
+              </button>
+              <a href={withBase("/resume.pdf")} className="btn btn-ghost-dark">
                 {c.contact.resumeCta}
               </a>
             </div>
-            <p className="font-mono text-[12.5px] text-muted">{c.contact.form.privacyNote}</p>
+
+            <p aria-live="polite" className="min-h-[1.25rem] font-mono text-[12px] text-teal-ink">
+              {copied ? c.contact.copiedFeedback : ""}
+            </p>
+            <p className="font-mono text-[12px] text-on-dark-muted">{c.contact.form.privacyNote}</p>
           </form>
         </Reveal>
 
-        {/* Direct channels — always reachable regardless of the form */}
-        <Reveal delay={0.1}>
-          <div className="panel p-6 sm:p-7">
+        {/* Direct channels */}
+        <Reveal delay={0.08}>
+          <div>
             <span className="label">{c.contact.directLabel}</span>
-            <ul className="mt-5 divide-y divide-line">
+            <ul className="mt-5">
               {c.contact.channels.map((ch) => (
-                <li key={ch.label} className="py-3.5">
+                <li key={ch.label} className="border-t border-rule-dark py-3.5 last:border-b">
                   <a
                     href={ch.href}
                     target={ch.external ? "_blank" : undefined}
                     rel={ch.external ? "noopener noreferrer" : undefined}
                     className="group flex items-baseline justify-between gap-4"
                   >
-                    <span className="text-[13px] text-muted">{ch.label}</span>
-                    <span className="truncate font-mono text-[14px] font-medium text-ink transition-colors group-hover:text-accent">
+                    <span className="text-[13px] text-on-dark-muted">{ch.label}</span>
+                    <span className="truncate font-mono text-[14px] font-medium text-on-dark transition-colors group-hover:text-accent-ink">
                       {ch.value}
-                      {ch.external && (
-                        <span aria-hidden className="ms-1 text-[10px] text-muted">
+                      {ch.external ? (
+                        <span aria-hidden="true" className="ms-1 text-[11px] opacity-80">
                           ↗
                         </span>
-                      )}
+                      ) : null}
                     </span>
                   </a>
                 </li>
               ))}
+              <li className="flex items-baseline justify-between gap-4 border-t border-b border-rule-dark py-3.5">
+                <span className="text-[13px] text-on-dark-muted">{c.contact.locationLabel}</span>
+                <span className="font-mono text-[14px] font-medium text-on-dark">
+                  {c.contact.location}
+                </span>
+              </li>
             </ul>
           </div>
         </Reveal>
       </div>
-    </Section>
+    </Block>
   );
 }

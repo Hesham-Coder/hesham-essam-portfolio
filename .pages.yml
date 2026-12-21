@@ -1,0 +1,80 @@
+# Pages CMS (https://app.pagescms.org): add and edit portfolio projects
+# without code. Each project is one file in content/projects.
+media:
+  - name: projects
+    label: صور المشاريع
+    input: public/images/projects
+    output: /images/projects
+    categories: [image]
+    rename: safe
+
+components:
+  details:
+    type: object
+    fields:
+      - { name: title, label: اسم المشروع, type: string }
+      - { name: headline, label: وصف في جملة, type: string }
+      - { name: summary, label: نبذة عن المشروع, type: text }
+      - { name: sector, label: المجال, type: string, description: "مثال: عيادات · نظام حجز" }
+      - { name: status, label: الحالة, type: string, description: "لو سيبتها فاضية هيتكتب إنه شغال" }
+      - { name: facts, label: معلومة سريعة, type: string, description: "مثال: 2026 · مطوّر وحيد" }
+      - { name: problem, label: المشكلة (دراسة حالة), type: text, description: "لينك دراسة الحالة بيظهر لما تكتب المشكلة" }
+      - { name: role, label: دورك, type: text }
+      - { name: decisions, label: أهم قرار, type: text }
+      - { name: architecture, label: بنية النظام, type: text }
+      - { name: challenges, label: التحديات, type: text, list: true }
+      - { name: solution, label: التنفيذ, type: text }
+      - { name: outcome, label: النتيجة, type: text }
+      - { name: altDesktop, label: وصف صورة الكمبيوتر, type: string }
+      - { name: altMobile, label: وصف صورة الموبايل, type: string }
+      - { name: caption, label: تعليق تحت الصورة, type: string }
+
+content:
+  - name: projects
+    label: المشاريع
+    type: collection
+    path: content/projects
+    format: json
+    filename: "{primary}.json"
+    subfolders: false
+    create: { label: مشروع جديد }
+    view:
+      fields: [slug, url, order, published]
+      primary: slug
+      sort: [order, slug]
+      search: [slug, url]
+      default: { sort: order, order: asc }
+    fields:
+      - name: slug
+        label: الاسم المختصر بالإنجليزي
+        type: string
+        required: true
+        description: "بيظهر في لينك المشروع، ومايتغيرش بعد النشر. مثال: my-clinic"
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: حروف إنجليزي صغيرة وأرقام وشرطة بس
+      - name: url
+        label: لينك الموقع
+        type: string
+        required: true
+        description: "كفاية تحط اللينك، والصور والوصف هيتجابوا من الموقع"
+        pattern:
+          regex: "^https?://[^ ]+$"
+          message: لازم يبدأ بـ https://
+      - { name: published, label: ظاهر في الموقع, type: boolean, default: true }
+      - { name: live, label: عرض حي لو الموقع بيسمح, type: boolean, default: true }
+      - { name: order, label: الترتيب, type: number, description: "الأصغر يظهر الأول" }
+      - { name: ar, label: التفاصيل بالعربي, component: details }
+      - { name: en, label: التفاصيل بالإنجليزي, component: details }
+      - { name: stack, label: التقنيات, type: string, list: true }
+      - { name: tech, label: قايمة التقنيات الكاملة, type: string, description: "اختياري، افصل بينهم بـ ·" }
+      - { name: repoUrl, label: لينك GitHub, type: string }
+      - name: desktopImage
+        label: صورة كمبيوتر
+        type: image
+        description: "اختياري. سيبها فاضية عشان تتاخد من الموقع تلقائيًا"
+        options: { media: projects }
+      - name: mobileImage
+        label: صورة موبايل
+        type: image
+        options: { media: projects }

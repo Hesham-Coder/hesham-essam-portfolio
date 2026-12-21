@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hesham Essam — Full-Stack Developer (Prototype)</title>
+<meta name="description" content="Editorial motion portfolio prototype — kinetic type + horizontal project showcase." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --paper: #f5f2ea;
+  --paper-2: #ece8dc;
+  --ink: #14140f;
+  --ink-soft: #55524a;
+  --rule: #d8d3c4;
+  --red: #e24e2b;
+  --dark: #16150f;
+  --dark-2: #1e1d16;
+  --cream: #ece8dc;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --step--1: clamp(0.78rem, 0.75rem + 0.15vw, 0.86rem);
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --step-1: clamp(1.3rem, 1.15rem + 0.7vw, 1.8rem);
+  --step-2: clamp(1.9rem, 1.5rem + 2vw, 3.2rem);
+  --step-3: clamp(2.6rem, 1.8rem + 4vw, 5.4rem);
+  --step-4: clamp(3.4rem, 2rem + 7vw, 8.5rem);
+  --pad: clamp(1.25rem, 4vw, 4.5rem);
+  --maxw: 1440px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+::selection { background: var(--red); color: var(--paper); }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+
+/* ── type ─────────────────────────────────────── */
+h1, h2, h3 { font-family: var(--font-display); font-weight: 560; line-height: 1.02; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.label--red { color: var(--red); }
+p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+
+/* ── layout ───────────────────────────────────── */
+.wrap { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); }
+section { position: relative; }
+.section-pad { padding-block: clamp(4.5rem, 10vh, 8.5rem); }
+
+/* ── skip + masthead ──────────────────────────── */
+.skip {
+  position: absolute; left: -9999px; top: 0; z-index: 200;
+  background: var(--ink); color: var(--paper); padding: 0.7rem 1.1rem;
+  font-family: var(--font-mono); font-size: 0.8rem;
+}
+.skip:focus { left: 0.5rem; top: 0.5rem; }
+.masthead {
+  position: fixed; inset-inline: 0; top: 0; z-index: 100;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ink);
+}
+.masthead__inner {
+  max-width: var(--maxw); margin-inline: auto; padding: 0.7rem var(--pad);
+  display: flex; align-items: center; gap: 1.5rem;
+}
+.wordmark {
+  font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+}
+.wordmark .dot { color: var(--red); }
+.chapters { display: none; list-style: none; margin: 0; padding: 0; flex: 1; gap: 1.1rem; }
+@media (min-width: 1100px) { .chapters { display: flex; } }
+.chapters a {
+  font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em;
+  text-transform: uppercase; text-decoration: none; color: var(--ink-soft);
+  display: inline-flex; gap: 0.35rem; transition: color 0.25s;
+}
+.chapters a .num { color: var(--rule); }
+.chapters a:hover, .chapters a.is-active { color: var(--ink); }
+.chapters a.is-active .num { color: var(--red); }
+.masthead__cta { margin-inline-start: auto; display: flex; gap: 0.6rem; align-items: center; }
+
+/* ── buttons ──────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
+  padding: 0.7rem 1.3rem; border: 1px solid var(--ink); border-radius: 2px;
+  background: transparent; color: var(--ink); cursor: pointer;
+  box-shadow: 3px 4px 0 0 var(--rule);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s, color 0.2s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 6px 0 0 var(--rule); }
+.btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.btn--red { background: var(--red); border-color: var(--red); color: var(--paper); box-shadow: 3px 4px 0 0 rgba(20,20,15,0.25); }
+.btn--red:hover { box-shadow: 5px 6px 0 0 rgba(20,20,15,0.25); }
+.btn--ghost { box-shadow: none; padding: 0.55rem 0.9rem; }
+.btn--ghost:hover { box-shadow: none; background: var(--ink); color: var(--paper); }
+
+/* ── progress hairline ────────────────────────── */
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px;
+  transform-origin: 0 50%; transform: scaleX(0);
+  background: var(--red); z-index: 110;
+}
+
+/* ── hero ─────────────────────────────────────── */
+.hero {
+  min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+  padding-top: calc(var(--pad) + 3.5rem); padding-bottom: 3rem;
+  border-bottom: 1px solid var(--ink);
+  overflow: clip;
+}
+.hero__eyebrow { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; margin-bottom: clamp(1.5rem, 4vh, 3rem); }
+.hero__chip {
+  font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.1em;
+  text-transform: uppercase; border: 1px solid var(--rule); border-radius: 2px;
+  padding: 0.3rem 0.6rem; display: inline-flex; align-items: center; gap: 0.45rem;
+  background: var(--paper);
+}
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+.hero h1 {
+  font-size: var(--step-4);
+  font-weight: 480;
+  max-width: 13ch;
+  text-wrap: balance;
+}
+.hero h1 em { font-style: italic; color: var(--red); font-weight: 420; }
+.hero__lede { margin-top: clamp(1.2rem, 3vh, 2rem); font-size: var(--step-1); max-width: 46ch; color: var(--ink-soft); font-family: var(--font-display); font-weight: 380; line-height: 1.35; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: clamp(1.6rem, 4vh, 2.6rem); }
+.hero__watermark {
+  position: absolute; right: -2vw; bottom: 4vh; z-index: -1;
+  font-family: var(--font-display); font-size: clamp(6rem, 22vw, 20rem);
+  font-weight: 300; font-style: italic; color: var(--ink); opacity: 0.05;
+  line-height: 1; pointer-events: none; user-select: none; white-space: nowrap;
+}
+.hero__foot { margin-top: clamp(2rem, 6vh, 4rem); display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 3rem; justify-content: space-between; }
+
+/* ledger */
+.ledger {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--ink); background: var(--rule); gap: 1px;
+  min-width: min(100%, 560px);
+}
+@media (min-width: 768px) { .ledger { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ledger__cell { background: var(--paper); padding: 0.9rem 1.1rem; }
+.ledger__num { font-family: var(--font-display); font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 560; line-height: 1; letter-spacing: -0.02em; display: flex; align-items: baseline; }
+.ledger__num .suffix { font-size: 0.55em; color: var(--red); margin-inline-start: 0.08em; font-style: italic; }
+.ledger__key { display: block; margin-top: 0.45rem; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.scrollcue { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); display: inline-flex; gap: 0.5rem; align-items: center; }
+.scrollcue .arrow { display: inline-block; animation: bob 1.8s var(--ease) infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+
+/* ── chapter opener ───────────────────────────── */
+.opener {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 0.5rem 1.5rem; padding-top: 1.1rem; position: relative;
+}
+.opener::before {
+  content: ""; position: absolute; inset-inline: 0; top: 0; height: 1px;
+  background: var(--ink); transform: scaleX(0); transform-origin: 0 50%;
+}
+.opener__folio { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); }
+.opener__note { font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.chapter-head { margin-top: clamp(2rem, 5vh, 3.5rem); }
+.chapter-head h2 { font-size: var(--step-3); max-width: 18ch; }
+.chapter-head h2 .accent { color: var(--red); font-style: italic; font-weight: 400; }
+.chapter-head .lede { margin-top: 1.4rem; font-size: var(--step-0); color: var(--ink-soft); max-width: 58ch; }
+
+/* ── origin: editorial spread ─────────────────── */
+.spread { display: grid; gap: 2.5rem; margin-top: clamp(2.5rem, 6vh, 4.5rem); }
+@media (min-width: 1024px) { .spread { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 4rem; } }
+.spread p + p { margin-top: 1.1rem; }
+.spread .big { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.4; font-weight: 400; color: var(--ink); max-width: 34ch; }
+.margin-note {
+  font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.7;
+  color: var(--ink-soft); border-inline-start: 1px solid var(--red);
+  padding-inline-start: 1rem; align-self: start;
+}
+.margin-note .ar { direction: rtl; unicode-bidi: isolate; display: block; margin-top: 0.8rem; color: var(--ink); }
+
+/* ── skills ───────────────────────────────────── */
+.skillgrid { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--ink); margin-top: clamp(2rem, 5vh, 3.5rem); }
+@media (min-width: 720px) { .skillgrid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .skillgrid { grid-template-columns: repeat(3, 1fr); } }
+.skillcard { background: var(--paper); padding: 1.6rem 1.5rem 1.8rem; display: flex; flex-direction: column; gap: 0.9rem; transition: background-color 0.3s; }
+.skillcard:hover { background: var(--paper-2); }
+.skillcard h3 { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; color: var(--red); }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; }
+.tags li {
+  font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.03em;
+  border: 1px solid var(--rule); border-radius: 2px; padding: 0.24rem 0.55rem;
+  color: var(--ink-soft); background: var(--paper);
+}
+.skillcard__note { margin-top: auto; padding-top: 0.9rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft); line-height: 1.6; }
+.skillcard__note b { color: var(--red); font-weight: 500; }
+
+/* ── experience timeline ──────────────────────── */
+.timeline { margin-top: clamp(2.5rem, 6vh, 4rem); border-top: 1px solid var(--rule); }
+.tl-row {
+  display: grid; gap: 0.4rem 2rem; padding: 1.7rem 0; border-bottom: 1px solid var(--rule);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 860px) { .tl-row { grid-template-columns: 200px minmax(0, 1fr) auto; align-items: baseline; } }
+.tl-row .when { font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; color: var(--ink-soft); }
+.tl-row .role { font-family: var(--font-display); font-size: var(--step-1); font-weight: 540; }
+.tl-row .role small { display: block; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); margin-top: 0.35rem; font-weight: 500; }
+.tl-row .what { color: var(--ink-soft); max-width: 52ch; }
+.tl-row .where { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-soft); white-space: nowrap; }
+
+/* ── horizontal showcase ──────────────────────── */
+.showcase { background: var(--dark); color: var(--cream); border-block: 1px solid var(--ink); }
+.showcase .opener::before { background: var(--cream); }
+.showcase .opener__note { color: #9b978a; }
+.showcase .chapter-head h2 { color: var(--cream); }
+.showcase .chapter-head .lede { color: #9b978a; }
+.showcase__pin { overflow: clip; }
+.showcase__track { display: flex; gap: clamp(1.2rem, 2.5vw, 2.4rem); padding: clamp(2rem, 5vh, 3.5rem) var(--pad) clamp(3rem, 7vh, 5rem); width: max-content; }
+@media (max-width: 859px) {
+  .showcase__pin { overflow: visible; }
+  .showcase__track { flex-direction: column; width: auto; padding-inline: var(--pad); }
+}
+.pcard {
+  width: min(78vw, 640px); flex-shrink: 0;
+  background: var(--dark-2); border: 1px solid #35342b; border-radius: 3px;
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  display: flex; flex-direction: column; gap: 1.1rem;
+  transition: border-color 0.3s, transform 0.4s var(--ease);
+}
+@media (max-width: 859px) { .pcard { width: auto; } }
+.pcard:hover { border-color: var(--red); transform: translateY(-4px); }
+.pcard__index { font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.16em; color: var(--red); text-transform: uppercase; display: flex; justify-content: space-between; }
+.pcard__index .live { color: #9b978a; }
+.pcard h3 { font-size: clamp(1.7rem, 3vw, 2.6rem); color: var(--cream); font-weight: 500; }
+.pcard__desc { color: #b5b1a3; font-size: 0.95rem; max-width: none; }
+.pcard__meta { display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none; margin: 0; padding: 0; }
+.pcard__meta li { font-family: var(--font-mono); font-size: 0.74rem; border: 1px solid #3d3c32; border-radius: 2px; padding: 0.22rem 0.5rem; color: #b5b1a3; }
+.pcard__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.pcard__stat { font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; color: var(--cream); }
+.pcard__stat small { display: block; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #9b978a; font-weight: 400; margin-top: 0.2rem; }
+.pcard__link { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream); text-decoration: none; border-bottom: 1px solid var(--red); padding-bottom: 0.2rem; transition: color 0.25s; }
+.pcard__link:hover { color: var(--red); }
+.showcase__hint { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #9b978a; padding-inline: var(--pad); display: flex; gap: 0.75rem; align-items: center; }
+@media (max-width: 859px) { .showcase__hint { display: none; } }
+.showcase__hint .bar { flex: 1; max-width: 220px; height: 1px; background: #3d3c32; position: relative; }
+.showcase__hint .bar i { position: absolute; inset: 0; background: var(--red); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* ── mindset ──────────────────────────────────── */
+.mindset { list-style: none; margin: clamp(2.5rem, 6vh, 4rem) 0 0; padding: 0; border-top: 1px solid var(--ink); }
+.mindset li {
+  display: grid; gap: 0.6rem 2.5rem; padding: clamp(1.6rem, 4vh, 2.6rem) 0;
+  border-bottom: 1px solid var(--rule); grid-template-columns: 1fr;
+}
+@media (min-width: 900px) { .mindset li { grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; } }
+.mindset .no { font-family: var(--font-mono); font-size: 0.8rem; color: var(--red); letter-spacing: 0.1em; }
+.mindset .claim { font-family: var(--font-display); font-size: var(--step-2); font-weight: 480; line-height: 1.15; letter-spacing: -0.015em; }
+.mindset .proof { color: var(--ink-soft); }
+.mindset .proof a { color: var(--ink); text-decoration-color: var(--red); text-underline-offset: 3px; }
+
+/* ── human ────────────────────────────────────── */
+.humangrid { display: grid; gap: 2.5rem; margin-top: clamp(2.5rem, 6vh, 4rem); }
+@media (min-width: 960px) { .humangrid { grid-template-columns: repeat(3, 1fr); gap: 3rem; } }
+.humancard h3 { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); font-weight: 500; margin-bottom: 1rem; }
+.humancard ul { list-style: none; margin: 0; padding: 0; }
+.humancard li { padding: 0.7rem 0; border-bottom: 1px solid var(--rule); font-size: 0.95rem; display: flex; justify-content: space-between; gap: 1rem; }
+.humancard li span { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-soft); white-space: nowrap; }
+.humancard p { color: var(--ink-soft); font-size: 0.95rem; }
+
+/* ── contact ──────────────────────────────────── */
+.next { background: var(--dark); color: var(--cream); border-top: 1px solid var(--ink); }
+.next .opener::before { background: var(--cream); }
+.next .opener__note { color: #9b978a; }
+.next h2 { color: var(--cream); font-size: var(--step-3); max-width: 16ch; }
+.next h2 em { color: var(--red); font-style: italic; font-weight: 400; }
+.next .lede { color: #b5b1a3; margin-top: 1.4rem; }
+.next__grid { display: grid; gap: 2.5rem; margin-top: clamp(2.5rem, 6vh, 4rem); }
+@media (min-width: 960px) { .next__grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 4rem; } }
+.composer { border: 1px solid #35342b; background: var(--dark-2); padding: clamp(1.3rem, 3vw, 2rem); border-radius: 3px; }
+.composer__row { display: grid; gap: 1rem; }
+@media (min-width: 640px) { .composer__row.two { grid-template-columns: 1fr 1fr; } }
+.field { display: flex; flex-direction: column; gap: 0.45rem; }
+.field label { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: #9b978a; }
+.field input, .field textarea, .field select {
+  background: var(--dark); border: 1px solid #3d3c32; border-radius: 2px;
+  color: var(--cream); font-family: var(--font-body); font-size: 0.95rem;
+  padding: 0.7rem 0.8rem; resize: vertical;
+}
+.field input::placeholder, .field textarea::placeholder { color: #7c786c; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--red); }
+.composer__foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.3rem; flex-wrap: wrap; }
+.composer__hint { font-family: var(--font-mono); font-size: 0.72rem; color: #9b978a; }
+.direct { display: flex; flex-direction: column; gap: 1px; background: #35342b; border: 1px solid #35342b; }
+.direct a {
+  background: var(--dark-2); padding: 1.05rem 1.2rem; text-decoration: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  font-family: var(--font-mono); font-size: 0.85rem; letter-spacing: 0.04em;
+  transition: background-color 0.25s, color 0.25s;
+}
+.direct a:hover { background: var(--red); color: var(--paper); }
+.direct a .k { color: #9b978a; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.12em; }
+.direct a:hover .k { color: var(--paper); }
+.next__facts { margin-top: 2rem; font-family: var(--font-mono); font-size: 0.8rem; color: #9b978a; line-height: 2; }
+.next__facts b { color: var(--cream); font-weight: 500; }
+
+/* ── footer ───────────────────────────────────── */
+.colophon { background: var(--dark-2); color: #9b978a; border-top: 1px solid #35342b; }
+.colophon__inner { max-width: var(--maxw); margin-inline: auto; padding: 2rem var(--pad); display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.06em; }
+.colophon a { color: var(--cream); text-decoration: none; }
+.colophon a:hover { color: var(--red); }
+
+/* ── motion defaults (JS-enhanced) ────────────── */
+.js .reveal { opacity: 0; transform: translateY(28px); }
+.js .opener::before { transform: scaleX(0); }
+.js .word { display: inline-block; overflow: clip; vertical-align: top; }
+.js .word > span { display: inline-block; will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+  .js .opener::before { transform: scaleX(1) !important; }
+  .js .word > span { transform: none !important; }
+  .pulse, .scrollcue .arrow { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="wordmark" href="#identity">Hesham Essam<span class="dot">.</span></a>
+    <ul class="chapters" aria-label="Chapters">
+      <li><a href="#identity"><span class="num">01</span> Identity</a></li>
+      <li><a href="#origin"><span class="num">02</span> Origin</a></li>
+      <li><a href="#evolution"><span class="num">03</span> Evolution</a></li>
+      <li><a href="#work"><span class="num">04</span> Work</a></li>
+      <li><a href="#mindset"><span class="num">05</span> Mindset</a></li>
+      <li><a href="#human"><span class="num">06</span> Human</a></li>
+      <li><a href="#next"><span class="num">07</span> Hire</a></li>
+    </ul>
+    <div class="masthead__cta">
+      <a class="btn btn--ghost" href="#" aria-label="Switch language">عربي</a>
+      <a class="btn btn--red" href="#next">Hire me</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 01 IDENTITY -->
+  <section class="hero wrap" id="identity" aria-labelledby="hero-title">
+    <p class="hero__watermark" aria-hidden="true">هشام عصام</p>
+    <div class="hero__eyebrow">
+      <span class="label label--red">01 — Identity</span>
+      <span class="hero__chip"><span class="pulse" aria-hidden="true"></span> Available for remote roles &amp; freelance</span>
+      <span class="label">Full-Stack Developer · Alexandria, Egypt</span>
+    </div>
+    <h1 id="hero-title">I build production systems that <em>hold up</em> in two languages.</h1>
+    <p class="hero__lede">Full-stack / web developer. Four shipped systems, two employers, one way of working: evidence first.</p>
+    <div class="hero__actions">
+      <a class="btn btn--red" href="#next">Hire me →</a>
+      <a class="btn" href="#work">See the work</a>
+      <a class="btn btn--ghost" href="#">Download CV</a>
+    </div>
+    <div class="hero__foot">
+      <div class="ledger" role="table" aria-label="Key figures">
+        <div class="ledger__cell"><span class="ledger__num" data-count="2" data-suffix="+"><span>0</span><span class="suffix">+</span></span><span class="ledger__key">Years professional</span></div>
+        <div class="ledger__cell"><span class="ledger__num" data-count="10" data-suffix="+"><span>0</span><span class="suffix">+</span></span><span class="ledger__key">Technologies</span></div>
+        <div class="ledger__cell"><span class="ledger__num" data-count="5" data-suffix="+"><span>0</span><span class="suffix">+</span></span><span class="ledger__key">Projects delivered</span></div>
+        <div class="ledger__cell"><span class="ledger__num" data-text="C1"><span>C1</span></span><span class="ledger__key">English level</span></div>
+      </div>
+      <span class="scrollcue">Scroll <span class="arrow">↓</span></span>
+    </div>
+  </section>
+
+  <!-- 02 ORIGIN -->
+  <section class="section-pad wrap" id="origin" aria-labelledby="origin-title">
+    <div class="opener"><span class="opener__folio">02 — Origin</span><span class="opener__note">From curiosity to craft</span></div>
+    <div class="chapter-head">
+      <h2 id="origin-title" class="reveal">Two years of tickets, fixes and reviews — <span class="accent">then owning whole systems.</span></h2>
+      <div class="spread">
+        <div class="reveal">
+          <p class="big">I started in support queues, not in a bootcamp — learning how software actually breaks before learning how to build it.</p>
+          <p style="margin-top:1.2rem;color:var(--ink-soft)">Today I ship full-stack features end to end: schema design, API, front-end, tests and deployment. The through-line is reliability — systems that hold up under real users, in Arabic and English, on slow phones and cheap hosting.</p>
+        </div>
+        <aside class="margin-note reveal">
+          Based in Alexandria, Egypt · Open to remote
+          <span class="ar">الإسكندرية، مصر · متاح للعمل عن بُعد</span>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 EVOLUTION -->
+  <section class="section-pad wrap" id="evolution" aria-labelledby="evo-title">
+    <div class="opener"><span class="opener__folio">03 — Evolution</span><span class="opener__note">The kit and the record</span></div>
+    <div class="chapter-head">
+      <h2 id="evo-title" class="reveal">The kit, by concern — <span class="accent">each group tied to where it shipped.</span></h2>
+
+      <div class="skillgrid">
+        <article class="skillcard reveal">
+          <h3>Front-end</h3>
+          <ul class="tags"><li>TypeScript</li><li>React</li><li>Next.js</li><li>Angular</li><li>Tailwind CSS</li><li>Responsive design</li><li>i18n + RTL</li><li>WCAG 2.1 AA</li></ul>
+          <p class="skillcard__note"><b>✓</b> SATT (Next.js, RTL) · Geek-Creation client work</p>
+        </article>
+        <article class="skillcard reveal">
+          <h3>Back-end</h3>
+          <ul class="tags"><li>Node.js</li><li>Express</li><li>Laravel</li><li>Django</li><li>FastAPI</li><li>REST API design</li><li>Prisma</li><li>PostgreSQL</li><li>Redis</li></ul>
+          <p class="skillcard__note"><b>✓</b> Cancer Center (Express/PostgreSQL) · CAPER (Django)</p>
+        </article>
+        <article class="skillcard reveal">
+          <h3>Security</h3>
+          <ul class="tags"><li>JWT</li><li>bcrypt</li><li>RBAC</li><li>Row-Level Security</li><li>CSRF</li><li>Rate limiting</li></ul>
+          <p class="skillcard__note"><b>✓</b> Hardened the Cancer Center admin against IDOR &amp; mass assignment</p>
+        </article>
+        <article class="skillcard reveal">
+          <h3>Testing</h3>
+          <ul class="tags"><li>Jest</li><li>React Testing Library</li><li>Playwright</li><li>pytest</li><li>ESLint</li></ul>
+          <p class="skillcard__note"><b>✓</b> 254 pytest tests in CAPER · E2E suite in SATT</p>
+        </article>
+        <article class="skillcard reveal">
+          <h3>Tooling</h3>
+          <ul class="tags"><li>Git</li><li>GitHub Actions</li><li>Docker</li><li>Nginx</li><li>Vercel</li><li>Fly.io</li></ul>
+          <p class="skillcard__note"><b>✓</b> Containerized pipeline in CareLink</p>
+        </article>
+        <article class="skillcard reveal">
+          <h3>Collaboration</h3>
+          <ul class="tags"><li>Agile / Scrum</li><li>Code review</li><li>Technical docs</li><li>IT support</li></ul>
+          <p class="skillcard__note"><b>✓</b> Sprint work at Geek-Creation · PR reviews</p>
+        </article>
+      </div>
+
+      <div class="timeline" aria-label="Experience">
+        <div class="tl-row reveal">
+          <span class="when">2024 — 2025</span>
+          <span class="role">Front-End Developer<small>Full-time</small><span class="what" style="display:block;margin-top:0.7rem">Shipped client sites end to end: RTL Arabic builds, responsive systems, CMS integration and performance passes.</span></span>
+          <span class="where">Geek-Creation</span>
+        </div>
+        <div class="tl-row reveal">
+          <span class="when">2023 — 2024</span>
+          <span class="role">Web Developer Intern<small>Internship</small><span class="what" style="display:block;margin-top:0.7rem">Support tickets to code reviews: maintained production sites, fixed bugs across the stack, learned how software breaks.</span></span>
+          <span class="where">App-Soft</span>
+        </div>
+        <div class="tl-row reveal">
+          <span class="when">In progress</span>
+          <span class="role">B.Sc. Information Systems<small>Faculty of Computers &amp; Information</small></span>
+          <span class="where">AAST</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 WORK — horizontal showcase -->
+  <section class="showcase" id="work" aria-labelledby="work-title">
+    <div class="wrap section-pad" style="padding-bottom:0">
+      <div class="opener"><span class="opener__folio">04 — Work</span><span class="opener__note">Four systems in production</span></div>
+      <div class="chapter-head">
+        <h2 id="work-title" class="reveal">Four systems in production. <span class="accent">One way of working.</span></h2>
+        <p class="lede reveal">Inspect the repos, open the live sites — the work is the argument.</p>
+      </div>
+    </div>
+    <div class="showcase__pin">
+      <div class="showcase__track" id="showcaseTrack">
+        <article class="pcard">
+          <p class="pcard__index"><span>Project 01 / 04</span><span class="live">● Live</span></p>
+          <h3>CAPER Egypt</h3>
+          <p class="pcard__desc">Public-health awareness platform for CAPER Egypt — content, campaigns and bilingual publishing. Sole developer: architecture, API, front-end and the test suite.</p>
+          <ul class="pcard__meta"><li>Django</li><li>FastAPI</li><li>PostgreSQL 16</li><li>Caddy · Docker</li><li>pytest</li></ul>
+          <div class="pcard__foot">
+            <span class="pcard__stat">254<small>pytest tests</small></span>
+            <a class="pcard__link" href="https://caper-egypt.org" target="_blank" rel="noopener">caper-egypt.org ↗</a>
+          </div>
+        </article>
+        <article class="pcard">
+          <p class="pcard__index"><span>Project 02 / 04</span><span class="live">● GitHub</span></p>
+          <h3>CareLink</h3>
+          <p class="pcard__desc">Healthcare coordination platform — containerized full-stack app with strict access control, row-level security and a migration history you can read.</p>
+          <ul class="pcard__meta"><li>React · Vite</li><li>Supabase</li><li>PostgreSQL · RLS</li><li>Docker · Nginx</li><li>GitHub Actions</li></ul>
+          <div class="pcard__foot">
+            <span class="pcard__stat">43 / 81<small>commits · 11 migrations</small></span>
+            <a class="pcard__link" href="https://github.com/Hesham-Coder" target="_blank" rel="noopener">View repository ↗</a>
+          </div>
+        </article>
+        <article class="pcard">
+          <p class="pcard__index"><span>Project 03 / 04</span><span class="live">● Live</span></p>
+          <h3>SATT</h3>
+          <p class="pcard__desc">Foundation site built Arabic-first: full RTL, bilingual routing, accessible components and an end-to-end test suite that runs in CI.</p>
+          <ul class="pcard__meta"><li>Next.js</li><li>Prisma</li><li>PostgreSQL</li><li>Zod</li><li>Playwright</li></ul>
+          <div class="pcard__foot">
+            <span class="pcard__stat">RTL<small>Arabic-first build</small></span>
+            <a class="pcard__link" href="https://satt-eg.org" target="_blank" rel="noopener">satt-eg.org ↗</a>
+          </div>
+        </article>
+        <article class="pcard">
+          <p class="pcard__index"><span>Project 04 / 04</span><span class="live">● Live</span></p>
+          <h3>Cancer Center</h3>
+          <p class="pcard__desc">Production site for the Comprehensive Cancer Center — hardened admin (IDOR, mass assignment, RBAC), image pipeline and a real commit history.</p>
+          <ul class="pcard__meta"><li>Node.js</li><li>Express</li><li>PostgreSQL</li><li>Redis</li><li>Helmet · CSRF</li></ul>
+          <div class="pcard__foot">
+            <span class="pcard__stat">165<small>commits</small></span>
+            <a class="pcard__link" href="https://waleedarafat.org" target="_blank" rel="noopener">waleedarafat.org ↗</a>
+          </div>
+        </article>
+      </div>
+      <p class="showcase__hint"><span>Drag / scroll</span><span class="bar" aria-hidden="true"><i id="showcaseBar"></i></span><span>04 projects</span></p>
+    </div>
+  </section>
+
+  <!-- 05 MINDSET -->
+  <section class="section-pad wrap" id="mindset" aria-labelledby="mind-title">
+    <div class="opener"><span class="opener__folio">05 — Mindset</span><span class="opener__note">How the work gets decided</span></div>
+    <div class="chapter-head">
+      <h2 id="mind-title" class="reveal">The engineering mindset, <span class="accent">evidenced.</span></h2>
+    </div>
+    <ol class="mindset">
+      <li class="reveal"><span class="no">01</span><span class="claim">Ship it, then prove it.</span><span class="proof">254 pytest tests in CAPER and an E2E suite in SATT — tests exist where the risk was real. <a href="#work">See the work</a>.</span></li>
+      <li class="reveal"><span class="no">02</span><span class="claim">Security is a feature, not a pass.</span><span class="proof">Hardened the Cancer Center admin against IDOR and mass assignment; RBAC and RLS in CareLink.</span></li>
+      <li class="reveal"><span class="no">03</span><span class="claim">Two languages, one system.</span><span class="proof">Arabic-first and English-first builds share one architecture — RTL is designed in, not patched on.</span></li>
+      <li class="reveal"><span class="no">04</span><span class="claim">Read the constraints first.</span><span class="proof">Slow phones, cheap hosting, mixed networks — the stack is chosen for where it will actually run.</span></li>
+    </ol>
+  </section>
+
+  <!-- 06 HUMAN -->
+  <section class="section-pad wrap" id="human" aria-labelledby="human-title">
+    <div class="opener"><span class="opener__folio">06 — Human</span><span class="opener__note">Behind the commits</span></div>
+    <div class="chapter-head">
+      <h2 id="human-title" class="reveal">What I'm like <span class="accent">to work with.</span></h2>
+    </div>
+    <div class="humangrid">
+      <div class="humancard reveal">
+        <h3>Languages</h3>
+        <ul>
+          <li>Arabic <span>Native</span></li>
+          <li>English <span>C1</span></li>
+        </ul>
+        <p style="margin-top:1rem">Work happens in both — writing, code comments and reviews.</p>
+      </div>
+      <div class="humancard reveal">
+        <h3>Credentials</h3>
+        <ul>
+          <li>Coursera certificates <span>Verified</span></li>
+          <li>NilePreneurs <span>Program</span></li>
+          <li>W3Schools <span>HTML · CSS</span></li>
+        </ul>
+      </div>
+      <div class="humancard reveal">
+        <h3>Open source</h3>
+        <ul>
+          <li>Public repos <span>17</span></li>
+          <li>Followers <span>183</span></li>
+          <li>Profile since <span>2024-06</span></li>
+        </ul>
+        <p style="margin-top:1rem"><a href="https://github.com/Hesham-Coder" target="_blank" rel="noopener" style="text-decoration-color:var(--red);text-underline-offset:3px">github.com/Hesham-Coder ↗</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 NEXT -->
+  <section class="next" id="next" aria-labelledby="next-title">
+    <div class="wrap section-pad">
+      <div class="opener"><span class="opener__folio">07 — Next chapter</span><span class="opener__note">Let's talk</span></div>
+      <div class="chapter-head">
+        <h2 id="next-title" class="reveal">Every good solution starts with <em>a conversation.</em></h2>
+        <p class="lede reveal">Tell me about the role or the project — I answer within a day.</p>
+      </div>
+      <div class="next__grid">
+        <form class="composer reveal" id="composer">
+          <div class="composer__row two">
+            <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" type="text" placeholder="Jane Doe" autocomplete="name" required /></div>
+            <div class="field"><label for="c-email">Your email</label><input id="c-email" name="email" type="email" placeholder="jane@company.com" autocomplete="email" required /></div>
+          </div>
+          <div class="composer__row" style="margin-top:1rem">
+            <div class="field"><label for="c-topic">Topic</label>
+              <select id="c-topic" name="topic">
+                <option>Full-time role</option><option>Freelance project</option><option>Collaboration</option><option>Something else</option>
+              </select>
+            </div>
+          </div>
+          <div class="composer__row" style="margin-top:1rem">
+            <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="body" rows="4" placeholder="Tell me about the role or project…"></textarea></div>
+          </div>
+          <div class="composer__foot">
+            <span class="composer__hint">Opens your mail app · hesham1essam@gmail.com</span>
+            <button class="btn btn--red" type="submit">Send via email →</button>
+          </div>
+        </form>
+        <div class="reveal">
+          <div class="direct">
+            <a href="mailto:hesham1essam@gmail.com"><span><span class="k">Email</span><br />hesham1essam@gmail.com</span><span>↗</span></a>
+            <a href="#"><span><span class="k">CV</span><br />Download résumé (PDF)</span><span>↓</span></a>
+            <a href="https://github.com/Hesham-Coder" target="_blank" rel="noopener"><span><span class="k">GitHub</span><br />Hesham-Coder</span><span>↗</span></a>
+            <a href="#" target="_blank" rel="noopener"><span><span class="k">LinkedIn</span><br />Hesham Essam</span><span>↗</span></a>
+          </div>
+          <p class="next__facts">
+            <b>Alexandria, Egypt</b> · UTC+2 · Remote-friendly<br />
+            <b>Full-Stack / Web Developer</b> · Arabic native · English C1<br />
+            Available for remote roles &amp; freelance
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="colophon__inner">
+    <span>© 2026 Hesham Essam — Alexandria, Egypt</span>
+    <span>Set in Fraunces, Archivo &amp; IBM Plex Mono</span>
+    <span><a href="#identity">Back to top ↑</a></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hasGSAP = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
+
+  // ── word splitter (SplitText-style, keeps aria text intact) ──
+  function splitWords(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      if (!node.textContent.trim()) return;
+      var frag = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        var w = document.createElement("span");
+        w.className = "word";
+        var inner = document.createElement("span");
+        inner.textContent = part;
+        w.appendChild(inner);
+        frag.appendChild(w);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+    return el.querySelectorAll(".word > span");
+  }
+
+  if (!hasGSAP || reduce) {
+    // no-JS / reduced-motion: everything is already visible via CSS
+    document.querySelectorAll(".js .reveal").forEach(function (el) { el.style.opacity = 1; el.style.transform = "none"; });
+    return;
+  }
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // ── Lenis smooth scroll wired into ScrollTrigger ──
+  var lenis = null;
+  if (typeof Lenis !== "undefined") {
+    lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  // anchor links through Lenis
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var id = a.getAttribute("href");
+      if (id.length < 2) return;
+      var target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(target, { offset: -60 });
+      else target.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  // ── progress hairline ──
+  gsap.to(".progress", {
+    scaleX: 1, ease: "none",
+    scrollTrigger: { start: 0, end: "max", scrub: 0.3 }
+  });
+
+  // ── hero: kinetic headline ──
+  var heroWords = splitWords(document.querySelector("#hero-title"));
+  var intro = gsap.timeline({ defaults: { ease: "power4.out" } });
+  intro
+    .from(".hero__eyebrow > *", { y: 16, opacity: 0, duration: 0.7, stagger: 0.08 })
+    .from(heroWords, { yPercent: 115, duration: 1.0, stagger: 0.045 }, "-=0.35")
+    .from(".hero__lede", { y: 24, opacity: 0, duration: 0.8 }, "-=0.55")
+    .from(".hero__actions > *", { y: 18, opacity: 0, duration: 0.6, stagger: 0.07 }, "-=0.5")
+    .from(".ledger__cell", { y: 20, opacity: 0, duration: 0.6, stagger: 0.06 }, "-=0.35")
+    .from(".scrollcue", { opacity: 0, duration: 0.5 }, "-=0.2");
+
+  // ── counters ──
+  document.querySelectorAll(".ledger__num[data-count]").forEach(function (el) {
+    var target = parseInt(el.getAttribute("data-count"), 10);
+    var span = el.querySelector("span");
+    var obj = { v: 0 };
+    gsap.to(obj, {
+      v: target, duration: 1.4, ease: "power2.out", delay: 1.1,
+      onUpdate: function () { span.textContent = Math.round(obj.v); },
+      scrollTrigger: { trigger: el, start: "top 90%" }
+    });
+  });
+
+  // ── chapter openers: rule draws + folio fades ──
+  document.querySelectorAll(".opener").forEach(function (op) {
+    var tl = gsap.timeline({ scrollTrigger: { trigger: op, start: "top 88%" } });
+    tl.to(op, { "--noop": 0, duration: 0 })
+      .fromTo(op, {}, { duration: 0 }, 0); // spacer
+    gsap.fromTo(op, {}, {}, 0);
+    var rule = op;
+    gsap.to(rule, {
+      duration: 0.9, ease: "power3.inOut",
+      onStart: function () {},
+      scrollTrigger: { trigger: op, start: "top 88%" },
+      onUpdate: function () {}
+    });
+    // animate the ::before via a proxy class toggle (CSS transition handles it)
+    op.style.setProperty("--drawn", "0");
+    ScrollTrigger.create({
+      trigger: op, start: "top 88%", once: true,
+      onEnter: function () { op.classList.add("is-drawn"); }
+    });
+    gsap.from(op.children, {
+      y: 14, opacity: 0, duration: 0.7, stagger: 0.1, ease: "power3.out",
+      scrollTrigger: { trigger: op, start: "top 88%" }
+    });
+  });
+
+  // ── generic reveals ──
+  gsap.utils.toArray(".reveal").forEach(function (el) {
+    gsap.to(el, {
+      y: 0, opacity: 1, duration: 0.9, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 86%" }
+    });
+  });
+
+  // ── scrub parallax on big headings (subtle) ──
+  gsap.utils.toArray(".chapter-head h2").forEach(function (h) {
+    gsap.fromTo(h, { y: 40 }, {
+      y: -10, ease: "none",
+      scrollTrigger: { trigger: h, start: "top 95%", end: "top 40%", scrub: 0.6 }
+    });
+  });
+
+  // ── horizontal showcase (pin + scrub) ──
+  var track = document.getElementById("showcaseTrack");
+  var bar = document.getElementById("showcaseBar");
+  var mm = gsap.matchMedia();
+  mm.add("(min-width: 860px)", function () {
+    var getDistance = function () { return track.scrollWidth - window.innerWidth; };
+    var st = gsap.to(track, {
+      x: function () { return -getDistance(); },
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".showcase__pin",
+        start: "top top",
+        end: function () { return "+=" + getDistance(); },
+        pin: true,
+        scrub: 0.8,
+        invalidateOnRefresh: true,
+        anticipatePin: 1,
+        onUpdate: function (self) { if (bar) bar.style.transform = "scaleX(" + self.progress + ")"; }
+      }
+    });
+    return function () { st.scrollTrigger && st.scrollTrigger.kill(); st.kill(); gsap.set(track, { x: 0 }); };
+  });
+
+  // cards drift in while the track moves
+  mm.add("(min-width: 860px)", function () {
+    var cards = gsap.utils.toArray(".pcard");
+    cards.forEach(function (card, i) {
+      gsap.from(card, {
+        opacity: 0.25, y: 40, ease: "none",
+        scrollTrigger: {
+          trigger: ".showcase__pin", start: "top top",
+          end: function () { return "+=" + (track.scrollWidth - window.innerWidth); },
+          scrub: true,
+          onUpdate: function (self) {
+            var p = self.progress * (cards.length - 1);
+            var d = Math.abs(p - i);
+            card.style.opacity = Math.max(0.35, 1 - d * 0.55);
+          }
+        }
+      });
+    });
+    return function () {};
+  });
+
+  // ── active chapter in masthead ──
+  var links = document.querySelectorAll(".chapters a");
+  ["identity", "origin", "evolution", "work", "mindset", "human", "next"].forEach(function (id, i) {
+    ScrollTrigger.create({
+      trigger: "#" + id, start: "top 45%", end: "bottom 45%",
+      onToggle: function (self) { if (self.isActive) {
+        links.forEach(function (l) { l.classList.remove("is-active"); });
+        if (links[i]) links[i].classList.add("is-active");
+      }}
+    });
+  });
+
+  // ── composer → mailto ──
+  var form = document.getElementById("composer");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = new FormData(form);
+    var subject = "[" + d.get("topic") + "] " + d.get("name");
+    var body = d.get("body") + "\n\n— " + d.get("name") + " (" + d.get("email") + ")";
+    window.location.href = "mailto:hesham1essam@gmail.com?subject=" +
+      encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  });
+
+  window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+})();
+</script>
+<style>
+/* opener rule draw (JS-enhanced) */
+.js .opener.is-drawn::before { transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1); transform: scaleX(1); }
+</style>
+</body>
+</html>

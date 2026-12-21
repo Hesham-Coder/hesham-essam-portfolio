@@ -5,14 +5,13 @@
   "description": "Hesham Essam — bilingual full-stack developer portfolio (Next.js static export)",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/postbuild-fix.mjs",
     "start": "next start",
+    "projects:refresh": "node scripts/capture-projects.mjs",
     "lint": "eslint .",
     "qa": "node .impeccable/server.js"
   },
   "dependencies": {
-    "framer-motion": "^15.0.1",
-    "geist": "^1.9.2",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -24,6 +23,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "playwright-core": "1.55.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

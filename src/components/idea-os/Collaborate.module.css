@@ -1,0 +1,251 @@
+.page {
+  --field-border: #88847c;
+  --radius: 8px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page .title { font-size: clamp(1.75rem, 5cqi, 2.5rem); }
+.page .title + p { margin-top: 0.4rem; color: var(--app-muted); font-size: 0.98rem; }
+.page h3 { font-size: 1.1rem; line-height: 1.4; }
+
+.available {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid #a6b3a0;
+  border-radius: 99px;
+  background: var(--app-sage);
+  color: #293c29;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.available::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #31693d;
+  content: "";
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.direct,
+.form {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--app-rule);
+  border-radius: 10px;
+  background: var(--app-white);
+}
+
+.direct { gap: 0.6rem; }
+
+.page svg { width: 1.2rem; height: 1.2rem; flex: none; }
+
+.whatsapp {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.6rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius);
+  background: #1f5c3a;
+  color: #fff;
+}
+
+.whatsapp:hover { background: #17492d; }
+.whatsapp > svg:first-child { width: 1.6rem; height: 1.6rem; }
+.whatsapp > span { display: grid; flex: 1; line-height: 1.4; }
+.whatsapp small { font-size: 0.8rem; }
+
+.channels { display: grid; margin: 0; padding: 0; list-style: none; }
+.channels li { display: flex; align-items: center; border-bottom: 1px solid var(--app-rule); }
+
+.channels a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.25rem;
+  border-radius: 6px;
+}
+
+.channels a:hover { background: var(--app-lavender); }
+
+.channelIcon {
+  display: grid;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--app-lavender);
+}
+
+.channelText { display: grid; min-width: 0; line-height: 1.4; text-align: start; }
+.channelText small { color: var(--app-muted); font-size: 0.76rem; }
+.channelText bdi { width: fit-content; max-width: 100%; font-size: 0.86rem; font-weight: 650; overflow-wrap: anywhere; }
+
+.copy {
+  display: grid;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.copy:hover { background: var(--app-lavender); }
+.addressStatus { color: #293c29; font-size: 0.8rem; }
+.addressStatus:empty { display: none; }
+
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.fieldGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.field { display: grid; align-content: start; gap: 0.35rem; min-width: 0; }
+
+.field > span,
+.topics legend,
+.references legend {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.field small { color: var(--app-muted); font-size: 0.78rem; font-weight: 400; }
+
+.field :is(input, textarea),
+.reference textarea,
+.draft textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--app-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.page textarea { resize: vertical; }
+.field :is(input, textarea)::placeholder { color: #6d6972; font-size: 0.88rem; }
+.field :is(input, textarea):focus-visible { border-color: #6b3684; }
+
+.topics { min-width: 0; margin: 0; padding: 0; border: 0; }
+.topics legend { margin-bottom: 0.45rem; padding: 0; }
+.topics > div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.topics label { position: relative; cursor: pointer; }
+.topics input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.topics span {
+  display: grid;
+  min-height: 2.6rem;
+  place-items: center;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--app-border);
+  border-radius: 99px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.topics label:hover span { background: var(--app-lavender); }
+.topics input:checked + span { border-color: var(--app-ink); background: var(--app-ink); color: var(--app-paper); }
+
+.references {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius);
+  background: var(--app-lavender);
+}
+
+.references legend { padding-inline: 0.3rem; }
+.reference { display: flex; align-items: start; gap: 0.5rem; }
+
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.9rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--app-ink);
+  border-radius: var(--radius);
+  background: var(--app-paper);
+  color: var(--app-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary { background: var(--app-orange); box-shadow: 0 2px var(--app-ink); }
+.primary:hover { background: #f78250; }
+.primary:active { box-shadow: none; translate: 0 2px; }
+.secondary:hover { background: var(--app-lavender); }
+.hint { margin-top: -0.4rem; color: var(--app-muted); font-size: 0.82rem; }
+
+.draft {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-radius: var(--radius);
+  background: var(--app-lavender);
+}
+
+.draft p, .draft span { font-size: 0.86rem; }
+
+.page :is(a, button):focus-visible,
+.topics input:focus-visible + span {
+  outline: 2px solid #6b3684;
+  outline-offset: 2px;
+}
+
+@container (min-width: 32rem) {
+  .fieldGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (max-width: 24rem) {
+  .form > .send > button { width: 100%; }
+}
+
+@container (min-width: 45rem) {
+  .layout { grid-template-columns: 20.5rem minmax(0, 1fr); }
+  .form { padding: 1.25rem; }
+}
