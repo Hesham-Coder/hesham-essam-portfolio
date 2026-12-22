@@ -26,6 +26,16 @@
 .tile { cursor: pointer; }
 .tile[data-ready] { pointer-events: auto; }
 .tile[data-ready] > * { outline: 3px solid #e2622d; outline-offset: 3px; }
+.burst[data-kind="flash"] { background: #fffdf4; border-radius: 10px; opacity: 0; }
+.burst[data-kind="smoke"] {
+  background:
+    radial-gradient(circle at 50% 52%, #fff7e3 0 25%, transparent 26%),
+    radial-gradient(circle at 29% 45%, #e9dccb 0 18%, transparent 19%),
+    radial-gradient(circle at 70% 42%, #e4d5e8 0 19%, transparent 20%),
+    radial-gradient(circle at 37% 70%, #f3e6d0 0 17%, transparent 18%),
+    radial-gradient(circle at 65% 70%, #e9dccb 0 17%, transparent 18%),
+    radial-gradient(circle at 49% 26%, #f3e6d0 0 16%, transparent 17%);
+}
 .ledge { width: 74px; height: 6px; border-radius: 4px; background: #493551; animation: sketch 260ms ease-out both; }
 @keyframes sketch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 

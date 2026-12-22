@@ -23,7 +23,7 @@ export function PixelResident({ buddy, lang, open, calm, onAsk }: {
   const latest = (): ResidentInput => ({
     lang, open, calm, trip: buddy.trip, held: !!buddy.dragging, playful: buddy.playful,
     gesture: open ? "talk" : brain.thought?.pose ?? buddy.pose,
-    mayTalk: brain.mayTalk, onSpoke: brain.spoke, onSound: soundFx,
+    mayTalk: brain.mayTalk, isQuiet: brain.isQuiet, onSpoke: brain.spoke, onSound: soundFx,
     onTripEnd: buddy.endTrip, onPose: setPose, onSay: setSaying,
   });
   const input = useRef<ResidentInput>(null as unknown as ResidentInput);
@@ -33,7 +33,7 @@ export function PixelResident({ buddy, lang, open, calm, onAsk }: {
     const part = (name: string) => layer.current!.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
     return createResident({
       layer: layer.current!, actor: part("actor"), body: part("body"), say: part("say"),
-      ball: part("ball"), tile: part("tile"), ledge: part("ledge"),
+      ball: part("ball"), tile: part("tile"), ledge: part("ledge"), burst: part("burst"),
     }, input);
   });
   useEffect(() => {
@@ -46,6 +46,7 @@ export function PixelResident({ buddy, lang, open, calm, onAsk }: {
   }, []);
 
   return <div ref={layer} className={styles.layer} data-pixel-resident aria-hidden="true">
+    <span data-part="burst" className={styles.burst} hidden />
     <span data-part="ledge" className={styles.ledge} hidden />
     <span data-part="actor" className={styles.actor} data-pixel-track>
       <span data-part="body" className={styles.body}><PixelCharacter size="roam" pose={pose} costume={buddy.costume} /></span>

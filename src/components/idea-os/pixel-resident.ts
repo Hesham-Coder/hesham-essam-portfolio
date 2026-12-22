@@ -1,6 +1,7 @@
 import type { Language } from "./copy";
 import type { Pose } from "./PixelCharacter";
 import type { PixelTrip, Point } from "./PixelFlight";
+import { scriptFor, type Stage } from "./pixel-scenes";
 
 /** What the page currently wants from him. React updates it, the engine reads it. */
 export type ResidentInput = {
@@ -16,19 +17,24 @@ export type ResidentInput = {
   calm: boolean;
   playful: boolean;
   mayTalk: () => boolean;
+  /** The visitor asked him to be quiet. */
+  isQuiet: () => boolean;
   onSpoke: () => void;
   onTripEnd: (trip: PixelTrip) => void;
   onPose: (pose: Pose) => void;
   onSay: (line: string) => void;
   onSound: (sound: "step" | "drop" | "cheer") => void;
 };
-type Parts = { layer: HTMLElement; actor: HTMLElement; body: HTMLElement; say: HTMLElement; ball: HTMLElement; tile: HTMLElement; ledge: HTMLElement };
+type Parts = { layer: HTMLElement; actor: HTMLElement; body: HTMLElement; say: HTMLElement; ball: HTMLElement; tile: HTMLElement; ledge: HTMLElement; burst: HTMLElement };
 /** One behaviour. It runs until it yields, once per frame, and cleans up in `finally`. */
 type Act = Generator<void, void, void>;
 type Spot = { x: () => number; perch?: HTMLElement };
 
 /** Where he was when he last left the screen, so the next scene can pick him up from there. */
 export const lastSeen = { x: 0, y: 0, width: 0, at: -Infinity };
+
+/** Opening scenes play once per visit. */
+const played = new Set<string>();
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
 const activeWindow = '[data-window][data-active="true"]:not([hidden])';
@@ -46,7 +52,7 @@ const offers: Record<string, [string, string]> = {
   contact: ["عايز تكلّم هشام؟ دوس هنا وأنا أظبطها.", "Want to talk to Hesham? Click here and I’ll set it up."],
 };
 
-export function createResident({ layer, actor, body, say, ball, tile, ledge }: Parts, input: { current: ResidentInput }) {
+export function createResident({ layer, actor, body, say, ball, tile, ledge, burst }: Parts, input: { current: ResidentInput }) {
   const desktop = layer.closest("main") ?? document.body;
   const footer = desktop.querySelector("footer");
   const width = actor.offsetWidth || 120;
@@ -80,6 +86,14 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
   let used = performance.now();
   let hung = performance.now() - 25000;
   let offered = performance.now() - 30000;
+  /** Something on the page he is standing on during a scene. */
+  let prop: { node: HTMLElement; part: number } | undefined;
+  let scene: { page?: string; cued: number } = { page: undefined, cued: Infinity };
+  let answer: { run: () => Act; at: number } | undefined;
+  let answered = -Infinity;
+  let looked = 0;
+  let nod: { pose: Pose; left: number } | undefined;
+  const thanked = new Set<string>();
 
   const rect = (node?: Element | null) => {
     if (!node?.isConnected) return;
@@ -177,13 +191,15 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
     lean = 0;
   }
 
-  function* fall(vx = 0, vy = 0): Act {
+  function* fall(vx = 0, vy = 0, rising: Pose = "hang"): Act {
     ground = undefined;
+    prop = undefined;
     let chute = false;
-    const drop = floor() - y;
+    let peak = y;
     while (true) {
       vy += gravity * dt;
-      if (!chute && drop > height * 2.6 && vy > 520 && floor() - y > height * 1.2) { chute = true; input.current.onSound("drop"); }
+      peak = Math.min(peak, y);
+      if (!chute && floor() - peak > height * 2.6 && vy > 520 && floor() - y > height * 1.2) { chute = true; input.current.onSound("drop"); }
       if (chute) {
         vy += (235 - vy) * Math.min(1, 7 * dt);
         vx *= 1 - Math.min(1, 1.6 * dt);
@@ -193,7 +209,7 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
       x += vx * dt;
       if (x !== inside(x)) { x = inside(x); vx *= -.45; }
       y += vy * dt;
-      draw(chute ? "parachute" : "hang");
+      draw(chute ? "parachute" : vy < 0 ? rising : "hang");
       const window = pane();
       const box = perchTop(window);
       if (window && box && vy > 0 && before <= box.top && y >= box.top && x > box.left + half && x < box.right - half) { stand(window); break; }
@@ -325,7 +341,8 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
     }
     while (now < until) {
       const reading = now - scrolled < 5000;
-      draw(ground instanceof HTMLElement ? "sit" : reading ? "book" : now - used > 45000 ? "tea" : isTyping() ? "think" : "watch");
+      if (nod && (nod.left -= dt) < 0) nod = undefined;
+      draw(nod ? nod.pose : ground instanceof HTMLElement ? "sit" : reading ? "book" : now - used > 45000 ? "tea" : isTyping() ? "think" : "watch");
       watch();
       yield;
     }
@@ -450,10 +467,10 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
   }
 
   /** Takes an icon off the desktop, brings it over and offers it. */
-  function* fetchIcon(): Act {
+  function* fetchIcon(app?: string, line?: string): Act {
     const buttons = [...desktop.querySelectorAll<HTMLButtonElement>("button[data-app]")]
       .filter((button) => button.dataset.current !== "true" && offers[button.dataset.app ?? ""] && rect(button));
-    const source = buttons[turn % Math.max(1, buttons.length)];
+    const source = app ? buttons.find((button) => button.dataset.app === app) : buttons[turn % Math.max(1, buttons.length)];
     const icon = source?.firstElementChild as HTMLElement | null;
     if (!source || !icon) return;
     if (ground !== "floor") yield* descend();
@@ -493,7 +510,7 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
       tile.addEventListener("click", open);
       tile.dataset.ready = "";
       offered = now;
-      speak(offers[source.dataset.app!][input.current.lang === "ar" ? 0 : 1]);
+      speak(line ?? offers[source.dataset.app!][input.current.lang === "ar" ? 0 : 1]);
       const waiting = now + 7500;
       while (now < waiting && !wanted) { input.current.onSpoke(); draw("surrender"); watch(); at = { x, y: y - height * 1.2 + Math.sin(now / 260) * 3 }; move(); yield; }
       speak("");
@@ -534,6 +551,149 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
       if (low) { draw("point"); face(middle - x); } else draw("up");
       yield;
     }
+  }
+
+  // ---- Scenes: one story per page -----------------------------------------
+
+  /** Where the top of something is, as long as the visitor can see it. */
+  function topOf(node?: HTMLElement) {
+    const box = rect(node);
+    const clip = rect(node?.closest("[data-window-body]"));
+    if (!box || !clip || !node?.closest(activeWindow) || box.top < clip.top - 2 || box.top > clip.bottom - 20) return;
+    return box;
+  }
+  const spotOn = (on: { node: HTMLElement; part: number }) => {
+    const box = topOf(on.node);
+    return box && { x: inside(box.left + box.width * on.part), y: box.top };
+  };
+  const wording = (line: readonly [string, string]) => line[input.current.lang === "ar" ? 0 : 1];
+
+  const stage: Stage = {
+    find: (selector) => [...pane()?.querySelectorAll<HTMLElement>(`[data-window-body] :is(${selector})`) ?? []].filter((node) => {
+      const box = topOf(node);
+      return box && box.top + Math.min(box.height, 60) <= (rect(node.closest("[data-window-body]"))?.bottom ?? 0);
+    }),
+    *hop(node, part = .5) {
+      const next = node && { node, part };
+      if (!next || !spotOn(next)) return;
+      if (ground instanceof HTMLElement) yield* descend();
+      const start = spotOn(next);
+      if (!start) return;
+      if (ground === "floor" && Math.abs(start.x - x) > height * 1.8) yield* walkTo(() => (spotOn(next) ?? start).x + (start.x > x ? -height : height), true);
+      prop = undefined;
+      yield* leapTo(() => spotOn(next), "leap", 52);
+      if (!spotOn(next)) return;
+      prop = next;
+      squash = .16;
+      input.current.onSound("step");
+    },
+    *act(drawing, line, ms = 0) {
+      if (!ground && !prop) yield* fall();
+      const text = line && wording(line);
+      if (text) speak(text);
+      const until = now + Math.max(ms, text ? 1000 + text.length * 48 : 0);
+      try {
+        while (now < until) {
+          if (prop) {
+            const at = spotOn(prop);
+            if (!at) { prop = undefined; return; }
+            x = at.x; y = at.y;
+          }
+          draw(ground && cramped() ? "sit" : drawing);
+          if (drawing !== "photo") watch();
+          yield;
+        }
+      } finally { if (text) speak(""); }
+    },
+    *home() {
+      if (prop) yield* fall(x > innerWidth / 2 ? 90 : -90, -300);
+      const low = lanes();
+      if (low.length) yield* goTo(nearest(low, x));
+    },
+    shake: (node, force) => {
+      node?.animate([0, 1, -1, .7, -.6, .3, 0].map((part) => ({ transform: `translateX(${part * force}px) rotate(${part * force * .06}deg)` })), { duration: 430 });
+    },
+    burst: (kind, node) => {
+      const box = rect(node);
+      burst.dataset.kind = kind;
+      const [left, top, wide, tall] = kind === "flash" && box ? [box.left, box.top, box.width, box.height]
+        : [x - height * 1.1, y - height * 1.5, height * 2.2, height * 2.2];
+      Object.assign(burst.style, { left: `${left}px`, top: `${top}px`, width: `${wide}px`, height: `${tall}px` });
+      burst.hidden = false;
+      burst.getAnimations().forEach((running) => running.cancel());
+      const running = burst.animate(kind === "flash" ? [{ opacity: 0 }, { opacity: .85, offset: .15 }, { opacity: 0 }]
+        : [{ opacity: .95, scale: .3 }, { opacity: .8, scale: .95, offset: .4 }, { opacity: 0, scale: 1.25 }], { duration: kind === "flash" ? 420 : 760, easing: "ease-out" });
+      running.onfinish = () => { burst.hidden = true; };
+      input.current.onSound(kind === "flash" ? "step" : "drop");
+    },
+    *launch() { yield* fall(x > innerWidth / 2 ? -70 : 70, -1180, "startled"); },
+    *deliver() {
+      const low = lanes();
+      const icon = desktop.querySelector('button[data-app="contact"]')?.firstElementChild;
+      if (!icon || !ground) return;
+      const goal = low.toSorted((a, b) => Math.abs(b.x() - x) - Math.abs(a.x() - x))[0]?.x() ?? innerWidth / 2;
+      const from = { x, y }, start = now;
+      try {
+        tile.replaceChildren(icon.cloneNode(true));
+        tile.hidden = false;
+        ground = undefined;
+        while (now - start < 1900) {
+          const t = (now - start) / 1900, soft = t * t * (3 - 2 * t);
+          x = from.x + (goal - from.x) * soft;
+          y = from.y - Math.sin(Math.PI * soft) * height * 2.2;
+          face(goal - x, 4);
+          lean = Math.sin(now / 160) * 4;
+          tile.style.transform = `translate(${x + facing * half * 1.5}px, ${y - height * .8}px) translate(-50%, -50%) rotate(${lean * 2}deg)`;
+          draw("fly");
+          yield;
+        }
+      } finally { tile.hidden = true; }
+      yield* fall();
+      yield* stage.act("cheer", undefined, 900);
+    },
+    offer: (app, line) => fetchIcon(app, wording(line)),
+  };
+
+  /** Starts this page's scene, or his reply to what the visitor just did here. */
+  function direct() {
+    const page = pane()?.dataset.window;
+    if (page !== scene.page) {
+      // Gone from the page: that story is over.
+      if (kind === "scene") begin("fall", ground ? rest(500) : fall());
+      scene = { page, cued: now + 700 };
+      answer = undefined;
+    }
+    if (input.current.open || input.current.trip || input.current.isQuiet()) return false;
+    if (answer && now - answer.at > 1700) answer = undefined;
+    if (answer && (ground || prop)) {
+      const { run } = answer;
+      answer = undefined;
+      answered = now;
+      begin("scene", run());
+      return true;
+    }
+    if (kind === "scene") {
+      if (isTyping() && page !== "contact") begin("fall", ground ? rest(500) : fall());
+      return false;
+    }
+    const free = ground && (kind === "rest" || kind === "attend" || (ground === "floor" && kind in antics && kind !== "icon"));
+    if (!free || now < scene.cued || now - looked < 200 || now - scrolled < 800 || input.current.gesture || isTyping() || pointer.down) return false;
+    looked = now;
+    const beat = scriptFor(page)?.beats.find(({ id, ready }) => !played.has(`${page}/${id}`) && (ready?.(stage) ?? true));
+    if (!beat) return false;
+    played.add(`${page}/${beat.id}`);
+    begin("scene", beat.play(stage));
+    layer.dataset.beat = beat.id;
+    return true;
+  }
+
+  /** Something on the page was pressed. The script decides whether he cares. */
+  function noticePress(node: EventTarget | null) {
+    const page = pane()?.dataset.window;
+    if (!(node instanceof HTMLElement) || layer.contains(node) || !node.closest(activeWindow) || page !== scene.page) return;
+    if (now - answered < (page === "lab" ? 20000 : 3000)) return;
+    const run = scriptFor(page)?.answer?.(node, stage);
+    if (run) answer = { run, at: now };
   }
 
   // ---- Errands the rest of the site sends him on --------------------------
@@ -621,7 +781,7 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
 
   const antics: Record<string, { ready: () => boolean; run: () => Act }> = {
     window: { ready: () => !!perchTop(pane()), run: visitWindow },
-    icon: { ready: () => now - offered > 42000 && input.current.mayTalk(), run: fetchIcon },
+    icon: { ready: () => now - offered > 42000 && input.current.mayTalk(), run: () => fetchIcon() },
     ball: { ready: () => true, run: kickabout },
     cursor: { ready: () => pointer.seen && now - hung > 38000 && pointer.speed < 60 && floor() - pointer.y < height * 4.4 && !pointer.over?.closest(controls), run: () => hangOn() },
     shove: { ready: () => !!perchTop(pane()), run: shove },
@@ -641,6 +801,8 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
 
   function begin(name: string, next: Act) {
     act?.return();
+    if (name !== "scene" && prop) prop = undefined;
+    delete layer.dataset.beat;
     kind = name;
     layer.dataset.act = name;
     act = next;
@@ -666,6 +828,7 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
       return;
     }
     if (kind === "enter" || kind === "fall") return;
+    if (direct()) return;
     // He can talk while he works. Only a conversation makes him drop what he is doing.
     if (wanted && kind !== "gesture" && (input.current.open || kind === "rest" || kind === "attend")) {
       if (ground) return begin("gesture", gesture());
@@ -680,7 +843,7 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
       attention.at = now;
       return begin("attend", attend(attention.target));
     }
-    if (calm && kind !== "rest" && ground) begin("rest", rest(3400));
+    if (calm && kind !== "rest" && kind !== "scene" && ground) begin("rest", rest(3400));
   }
 
   /** Windows move under him, close, or are pulled away. */
@@ -712,12 +875,13 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
       const middle = say.offsetWidth / 2 + 10;
       const lift = tile.hidden ? 0 : height * .42;
       const above = y - height * (sole + .04) - lift - say.offsetHeight - 8;
-      say.style.transform = `translate3d(${clamp(x, middle, innerWidth - middle)}px, ${above > 66 ? above : y + 14}px, 0) translateX(-50%)`;
+      say.style.transform = `translate3d(${clamp(above > 66 ? x : x + (x > innerWidth / 2 ? -1 : 1) * (middle + half), middle, innerWidth - middle)}px, ${above > 66 ? above : Math.max(70, y - height * .85)}px, 0) translateX(-50%)`;
     }
     // He can be picked up or pressed, but never instead of something underneath him.
     if (now - checked > 160) {
       checked = now;
-      const free = !input.current.held && !top && clear(x, y);
+      // On the page itself he never takes a press meant for what is behind him.
+      const free = !prop && (!input.current.held && !top && clear(x, y));
       if (free === passable) { passable = !free; actor.toggleAttribute("data-catchable", free); }
     }
     lastSeen.x = x; lastSeen.y = y - height / 2; lastSeen.width = width; lastSeen.at = now;
@@ -731,8 +895,8 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
     layer.toggleAttribute("data-held", input.current.held);
     if (input.current.held) { if (kind !== "held") begin("held", (function* (): Act { while (true) yield; })()); ground = undefined; return; }
     if (kind === "held" && !input.current.trip) begin("fall", fall());
-    // No advice in the middle of these two: they are the conversation.
-    if (kind === "icon" || kind === "cursor") input.current.onSpoke();
+    // No advice in the middle of these: they are the conversation.
+    if (kind === "icon" || kind === "cursor" || kind === "scene") input.current.onSpoke();
     ride();
     decide();
     if (!act || act.next().done) {
@@ -792,6 +956,18 @@ export function createResident({ layer, actor, body, say, ball, tile, ledge }: P
   document.addEventListener("pointerdown", () => { pointer.down = true; used = performance.now(); }, options);
   for (const name of ["pointerup", "pointercancel"]) window.addEventListener(name, () => { pointer.down = false; }, options);
   document.addEventListener("scroll", (event) => { if (event.target instanceof HTMLElement && event.target.closest("[data-window-body]")) { scrolled = performance.now(); used = scrolled; } }, options);
+  document.addEventListener("click", (event) => { if (!(event.target instanceof HTMLSelectElement)) noticePress(event.target); }, options);
+  document.addEventListener("change", (event) => { if (event.target instanceof HTMLSelectElement) noticePress(event.target); }, options);
+  // A silent nod for every field that gets filled in. What was typed is never read.
+  document.addEventListener("focusout", (event) => {
+    const field = event.target;
+    if (!(field instanceof HTMLElement) || !field.matches('[data-window="contact"] :is(input:not([type="radio"]), textarea):not(:placeholder-shown, :invalid)')) return;
+    const name = field.getAttribute("name") ?? "";
+    if (thanked.has(name)) return;
+    thanked.add(name);
+    const poses: Record<string, Pose> = { name: "heart", contact: "five", description: "cheer" };
+    nod = { pose: poses[name] ?? "wink", left: 1.6 };
+  }, options);
   document.addEventListener("keydown", () => { used = performance.now(); }, options);
 
   now = performance.now();

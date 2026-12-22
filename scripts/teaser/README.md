@@ -4,6 +4,8 @@ The portfolio presents seven interactive scenes in real desktop windows. It uses
 
 Run `node scripts/test-pixel-show.mjs http://localhost:8397/ar/` against an exported site served locally. Repeat with the English root URL. The test covers the theft, every stop, the arrow’s return, cancelling, click-through, touch, contact drafts and reduced motion.
 
+Pixel's Arabic voice is Gemini TTS, `ar-eg-concierge-1`. `scripts/teaser/pixel-voice.mjs` holds each line with its delivery, records the lines in groups and cuts them apart; the finished lines are in `assets/voice` and `live-audio.py --language ar` builds the soundtrack from them offline. Recording needs `GEMINI_API_KEY` in `.env.local` and the free tier allows ten requests a day per model. The current lines come from `gemini-3.8-flash-lite-tts` (set `PIXEL_TTS_MODEL`), except `intro`, `ask` and `guard`, which come from `gemini-3.8-flash-tts`. English still uses Edge.
+
 To regenerate dialogue, effect tracks and lip timing data, run `python scripts/teaser/live-audio.py --takes build/pixel-takes` from the repo root with edge-tts, Node and FFmpeg installed. A normal site build uses the finished tracks offline. The renderer sends the promotional copy to Edge for speech synthesis. Update both `show-script.ts` and the dialogue table when changing words or timings.
 
 ## Standalone trailer archive

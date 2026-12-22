@@ -18,11 +18,11 @@ import subprocess
 import sys
 import tempfile
 
-import edge_tts
-
 
 SCRIPT = Path(__file__).resolve()
 OUTPUT = SCRIPT.parents[2] / "public" / "media" / "show"
+# Finished performances, one per line. pixel-voice.mjs records them; Edge fills in for a language without them.
+PERFORMANCES = SCRIPT.parent / "assets" / "voice"
 DURATION = 75
 SAMPLE_RATE = 48_000
 FPS = 25
@@ -71,6 +71,8 @@ STOPS = (17.95, 23.1, 30.95, 32.2, 43.45, 46.76, 57.6, 64.9, DURATION)
 
 
 async def download_take(language, index, line, directory, slots):
+    import edge_tts
+
     voice = VOICES[language]
     rate = "+7%" if language == "ar" else "+4%"
     pitch = "+4Hz"
@@ -95,6 +97,25 @@ async def download_take(language, index, line, directory, slots):
                     raise
                 print(f"Retrying {target.name} after {type(error).__name__}: {error}", file=sys.stderr, flush=True)
                 await asyncio.sleep(min(2**attempt, 10) + random.random())
+
+
+def performed_dialogue(language, work):
+    """Bring every performed line to the same loudness, or return None when some are missing."""
+    count = len(DIALOGUE) + len(PROMPTS)
+    sources = [PERFORMANCES / f"{language}-{index:02d}.mp3" for index in range(count)]
+    if not all(path.is_file() for path in sources):
+        return None
+    takes = []
+    for source in sources:
+        report = command("ffmpeg", "-hide_banner", "-i", source, "-af", "ebur128", "-f", "null", "-", capture=True)
+        loudness = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", report.stderr)[-1])
+        take = work / f"{source.stem}.wav"
+        command(
+            "ffmpeg", "-loglevel", "error", "-y", "-i", source, "-af",
+            f"volume={-19.6 - loudness:.2f}dB,alimiter=limit=0.84:level=false", take,
+        )
+        takes.append(take)
+    return takes
 
 
 async def download_dialogue(languages, directory):
@@ -267,7 +288,10 @@ def main():
         work = Path(temp)
         directory = options.takes or work
         directory.mkdir(parents=True, exist_ok=True)
-        paths = asyncio.run(download_dialogue(languages, directory))
+        paths = {language: performed_dialogue(language, work) for language in languages}
+        missing = [language for language, takes in paths.items() if takes is None]
+        if missing:
+            paths.update(asyncio.run(download_dialogue(missing, directory)))
         if not options.takes_only:
             render(paths, work)
 

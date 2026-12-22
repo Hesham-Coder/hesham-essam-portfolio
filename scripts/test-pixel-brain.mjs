@@ -17,7 +17,7 @@ const scenarios = {
   "idle visitor gets successive steps": { run: async (page) => {
     const heard = [];
     for (let step = 0; step < 2; step++) {
-      const said = page.locator(`${bubble}, [data-pixel-say]:not(:empty)`).first();
+      const said = page.locator(`${bubble}, [data-pixel-say]:not(:empty, [data-act=scene] *)`).first();
       await said.waitFor({ timeout: 34000 });
       heard.push(await said.innerText());
       await page.waitForFunction((text) => ![...document.querySelectorAll("[data-pixel-bubble], [data-pixel-say]:not(:empty)")].some((node) => node.textContent.includes(text)), heard[step].split("\n")[0], { timeout: 20000 });

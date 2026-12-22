@@ -213,6 +213,7 @@ export function usePixelBrain(options: Options) {
     hold: setHeld,
     /** Whether a remark of his own would be welcome right now. */
     mayTalk: () => enabled && !options.covered && !shown && !memory.current.quiet && !typing() && performance.now() - memory.current.spoke > 8000,
+    isQuiet: () => memory.current.quiet,
     spoke: () => { memory.current.spoke = performance.now(); },
     notice: (name: Happening) => { memory.current.event = { name, at: performance.now() }; },
     listenAgain: () => { memory.current.quiet = false; memory.current.dismissed = 0; setShown(undefined); },

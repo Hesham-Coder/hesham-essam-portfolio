@@ -163,7 +163,7 @@ function PreferencesApp({ lang, prefs, onChange }: { lang: Language; prefs: Pref
           <label className={styles.pixelSetting}><input type="checkbox" checked={prefs.sound} disabled={!prefs.pixel}
             onChange={(event) => onChange({ ...prefs, sound: event.target.checked })} /> {lang === "ar" ? "صوت بيكسل" : "Pixel sounds"}</label>
         </div>
-        <p>{lang === "ar" ? "بيكسل بياخد لفّة قصيرة كل دقيقة تقريبًا. اختار مشاكس عشان يفضل يتحرّك ويلعب، أو هادي عشان يستنى لحد ما تناديه." : "Pixel takes a short stroll about once a minute. Choose Mischievous to keep him moving or Quiet to keep him still until you ask."}</p>
+        <p>{lang === "ar" ? "بيكسل ليه مشهد مختلف في كل صفحة. اختار مشاكس عشان يتحرّك ويلعب أكتر، أو هادي عشان يستنى لحد ما تناديه." : "Pixel plays a different scene on every page. Choose Mischievous for more play, or Quiet to keep him still until you ask."}</p>
       </fieldset>
     </div>
   );
@@ -479,7 +479,7 @@ export default function Desktop({ lang, projects, profile }: { lang: Language; p
       case "contact": return <Collaborate lang={lang} brief={brief} onCopied={() => buddy.react("tea")} contexts={contexts} onRemoveContext={(value) => setContexts((items) => items.filter((item) => item !== value))} />;
       case "settings": return <PreferencesApp lang={lang} prefs={prefs} onChange={(value) => {
         if (value.personality !== prefs.personality || value.motion !== prefs.motion) buddy.stop();
-        if (value.wallpaper !== prefs.wallpaper) buddy.react("cool");
+        if (value.wallpaper !== prefs.wallpaper && !buddy.resident) buddy.react("cool");
         writeStorage("idea-os:preferences", JSON.stringify(value));
         if (!value.pixel) {
           setPixelOpen(false);

@@ -148,10 +148,10 @@ export function usePixel({ lang, launcher, project, active, mode, essential, sou
     if (!paused && !brain.thought && !trip && !document.hidden) react("polish");
   });
   useEffect(() => {
-    if (!project || !social || reduced || open || played.current.has("polish")) return;
+    if (!project || !social || reduced || resident || open || played.current.has("polish")) return;
     const timer = window.setTimeout(polish, 12000);
     return () => clearTimeout(timer);
-  }, [project, social, reduced, open]);
+  }, [project, social, reduced, resident, open]);
 
   const daily = useEffectEvent(() => {
     if (paused || brain.thought || trip || document.hidden) return;
