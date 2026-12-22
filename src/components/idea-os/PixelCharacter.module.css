@@ -83,12 +83,12 @@
   50% { transform: scaleY(1.013); }
 }
 @keyframes stride {
-  0%, 100% { background-position: 0 0; }
-  16.667% { background-position: 50% 0; }
-  33.333% { background-position: 100% 0; }
-  50% { background-position: 0 50%; }
-  66.667% { background-position: 50% 50%; }
-  83.333% { background-position: 100% 50%; }
+  0%, 100% { background-position: 0 0; --lip-frame: 0; }
+  16.667% { background-position: 50% 0; --lip-frame: 1; }
+  33.333% { background-position: 100% 0; --lip-frame: 2; }
+  50% { background-position: 0 50%; --lip-frame: 3; }
+  66.667% { background-position: 50% 50%; --lip-frame: 4; }
+  83.333% { background-position: 100% 50%; --lip-frame: 5; }
 }
 @keyframes jitterbug {
   0%, 100% { background-position: 0 100%; }
@@ -100,8 +100,8 @@
   23%, 68% { background-position: 100% 0; }
 }
 @keyframes climb {
-  0%, 100% { background-position: 100% 100%; }
-  50% { background-position: 0 100%; }
+  0%, 100% { background-position: 100% 100%; --lip-frame: 0; }
+  50% { background-position: 0 100%; --lip-frame: 1; }
 }
 @keyframes laugh {
   0%, 100% { background-position: 50% 100%; }
@@ -116,14 +116,23 @@
   0%, 100% { translate: 0 1%; }
   50% { translate: 0 -3%; }
 }
+@keyframes settlePose {
+  0%, 100% { scale: 1; }
+  35% { scale: 1.02 .97; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .character[data-pose="walk"] .cel { animation: stride 530ms step-end 6; }
   .character[data-pose="dance"] .cel { animation: jitterbug 740ms step-end 4; }
   .character[data-pose="climb"] .cel { animation: climb 450ms step-end 4; }
   .character[data-pose="dust"] .cel { animation: laugh 450ms step-end 2; }
   .character[data-pose="five"] .cel { animation: greeting 900ms step-end; }
-  .character:is([data-pose="cheer"], [data-pose="wake"], [data-pose="five"]) { animation: bounce 530ms ease-out; }
-  .character[data-pose="fly"] { animation: hover 980ms ease-in-out 3; }
+  .character:is([data-pose="cheer"], [data-pose="wake"], [data-pose="five"]):where(:not([data-size="show"])) { animation: bounce 530ms ease-out; }
+  .character[data-pose="fly"]:where(:not([data-size="show"])) { animation: hover 980ms ease-in-out 3; }
+  .character[data-size="show"] {
+    transform-origin: center bottom;
+    animation: settlePose 150ms ease-out;
+  }
+  :global([data-show-paused="true"]) .character[data-size="show"] { animation-play-state: paused; }
   .character[data-size="dock"] .cel { animation: none; }
   .cel .face { display: block; }
   .gaze { transition: opacity 130ms ease-out; }
@@ -140,7 +149,8 @@
   .character[data-size="guide"] { font-size: .36rem; }
 }
 :global([data-motion="essential"]) .character,
-:global([data-motion="essential"]) .character :is(.cel, .outfit) { animation: none; }
+:global([data-motion="essential"]) .character :is(.cel, .outfit),
+:global([data-show-reduced="true"]) .character[data-size="show"] { animation: none; }
 :global([data-motion="essential"]) .character .face { display: none; }
 .character .cel[data-sheet="play"] { height: 117%; top: -7%; }
 .character:is([data-pose="point"],[data-pose="football"]) .cel { top: 9%; }
@@ -166,10 +176,10 @@
 }
 .character:is([data-pose="leap"],[data-pose="scramble"],[data-pose="edge"])::before { display: none; }
 @keyframes strip {
-  0% { background-position-x: 0%; }
-  25% { background-position-x: 33.33333%; }
-  50% { background-position-x: 66.66667%; }
-  75%, 100% { background-position-x: 100%; }
+  0% { background-position-x: 0%; --lip-frame: 0; }
+  25% { background-position-x: 33.33333%; --lip-frame: 1; }
+  50% { background-position-x: 66.66667%; --lip-frame: 2; }
+  75%, 100% { background-position-x: 100%; --lip-frame: 3; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .character[data-pose="run"] { --exposure: 340ms; --loops: infinite; }
@@ -190,8 +200,19 @@
   height: 100%;
   pointer-events: none;
 }
-.jaw {
-  transform-origin: 0 0;
-  transform: scaleY(calc(.16 + var(--voice, 0) * .84));
+.speechFrame {
+  --round-blend: clamp(0, (var(--voice, 0) - .1) / .32, 1);
+  --open-blend: clamp(0, (var(--voice, 0) - .42) / .58, 1);
+  opacity: calc(1 - max(var(--lip-frame, 0) - var(--lip-index), var(--lip-index) - var(--lip-frame, 0)));
+}
+.speechFrame .closed { opacity: calc(1 - var(--round-blend)); }
+.speechFrame .round { opacity: calc(var(--round-blend) - var(--open-blend)); }
+.speechFrame .open { opacity: var(--open-blend); }
+@media (prefers-reduced-motion: no-preference) {
+  .speechFrame :is(.closed, .round, .open) { transition: opacity 55ms ease-out; }
+  :global([data-show-paused="true"]) .speechFrame :is(.closed, .round, .open),
+  :global([data-motion="essential"]) .speechFrame :is(.closed, .round, .open) {
+    transition: none;
+  }
 }
 :global([data-show-reduced="true"]) .speech { display: none; }
