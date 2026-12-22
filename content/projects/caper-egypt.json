@@ -1,9 +1,9 @@
 {
   "slug": "caper-egypt",
   "url": "https://caper-egypt.org",
-  "order": 4,
   "published": true,
   "live": true,
+<<<<<<< HEAD
   "repoUrl": "",
   "stack": [
     "Django · Wagtail",
@@ -14,6 +14,9 @@
     "pytest"
   ],
   "tech": "Python · Django · Wagtail · FastAPI · Jinja2 · Gunicorn · WhiteNoise · Caddy · Docker · PostgreSQL 16 · Render · REDCap API · pytest",
+=======
+  "order": 1,
+>>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
   "ar": {
     "title": "CAPER Egypt — منصة التوعية الصحية",
     "headline": "نطاق واحد يجمع التوعية الطبية الثنائية وثلاث بوابات محمية.",
@@ -21,8 +24,11 @@
     "sector": "صحة عامة · معمارية متعددة الطبقات",
     "status": "يعمل في الإنتاج",
     "facts": "254 اختبارًا · مطوّر وحيد",
+<<<<<<< HEAD
     "altDesktop": "لقطة سطح المكتب لموقع CAPER Egypt التوعوي المباشر",
     "altMobile": "لقطة الجوال لموقع CAPER Egypt التوعوي المباشر",
+=======
+>>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
     "problem": "احتاجت مبادرة صحة عامة إلى موقع توعوي ثنائي اللغة مع بوابات منفصلة للمشاركين والأطباء والمرضى دون نسخ بيانات المرضى من REDCap.",
     "role": "المطوّر الوحيد من بنية النشر والتوجيه إلى نمذجة المحتوى والاختبارات.",
     "decisions": "فصل بوابة /participant/* في خدمة FastAPI مستقلة مع إبقاء المحتوى التحريري خادميًا عبر Wagtail لسرعة النشر والأمان.",
@@ -33,7 +39,10 @@
       "إبقاء مفاتيح API وبيانات SMTP خارج المستودع تمامًا."
     ],
     "solution": "عزل الحاويات خلف Caddy، وجلسات FastAPI مستقلة لـ REDCap، ونشر Render Blueprint، وحزمة 254 اختبار pytest.",
-    "outcome": "يعمل فعليًا على caper-egypt.org بالعربية والإنجليزية مع 254 اختبارًا ناجحًا."
+    "outcome": "يعمل فعليًا على caper-egypt.org بالعربية والإنجليزية مع 254 اختبارًا ناجحًا.",
+    "altDesktop": "لقطة سطح المكتب لموقع CAPER Egypt التوعوي المباشر",
+    "altMobile": "لقطة الجوال لموقع CAPER Egypt التوعوي المباشر",
+    "caption": "لقطة حية لموقع caper-egypt.org — الوقاية من السرطان والكشف المبكر"
   },
   "en": {
     "title": "CAPER Egypt — Awareness Platform",
@@ -42,8 +51,11 @@
     "sector": "Public Health · Multi-Service",
     "status": "In production",
     "facts": "254 tests · Sole developer",
+<<<<<<< HEAD
     "altDesktop": "Desktop view of the live CAPER Egypt public health awareness homepage",
     "altMobile": "Mobile view of the live CAPER Egypt homepage",
+=======
+>>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
     "problem": "A public-health initiative needed evidence-based bilingual awareness content alongside isolated participant, doctor, and patient portals—without copying sensitive REDCap records into the web database.",
     "role": "Sole developer from deployment topology and edge routing to Wagtail content modeling and test suite.",
     "decisions": "Isolated the /participant/* survey flow into a standalone FastAPI service while keeping Wagtail server-rendered for fast, accessible bilingual editorial publishing.",
@@ -54,6 +66,20 @@
       "Keeping API tokens and SMTP credentials completely outside version control."
     ],
     "solution": "Configured private container networking behind Caddy, read-only REDCap integration with scoped FastAPI sessions, Render Blueprint provisioning, and a 254-test pytest verification suite.",
-    "outcome": "Running live in production at caper-egypt.org in Arabic and English, backed by 254 passing automated tests."
-  }
+    "outcome": "Running live in production at caper-egypt.org in Arabic and English, backed by 254 passing automated tests.",
+    "altDesktop": "Desktop view of the live CAPER Egypt public health awareness homepage",
+    "altMobile": "Mobile view of the live CAPER Egypt homepage",
+    "caption": "Live capture of caper-egypt.org — Cancer Awareness & Early Detection"
+  },
+  "stack": [
+    "Django · Wagtail",
+    "FastAPI",
+    "PostgreSQL 16",
+    "Caddy · Docker",
+    "REDCap API",
+    "pytest"
+  ],
+  "tech": "Python · Django · Wagtail · FastAPI · Jinja2 · Gunicorn · WhiteNoise · Caddy · Docker · PostgreSQL 16 · Render · REDCap API · pytest",
+  "desktopImage": "/images/projects/screencapture-caper-egypt-org-2026-12-22-01-26-14.png",
+  "mobileImage": "/images/projects/caper-mobile.jpg"
 }
