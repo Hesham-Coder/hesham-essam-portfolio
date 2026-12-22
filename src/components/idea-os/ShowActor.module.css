@@ -1,0 +1,128 @@
+.actor {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: var(--actor-width, 120px);
+  aspect-ratio: 240 / 201;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.body, .lean, .flourish { position: absolute; inset: 0; transform-origin: 50% 94%; }
+.body {
+  clip-path: var(--body-clip, none);
+  transform: rotate(var(--body-angle, 0deg)) scale(var(--body-scale, 1));
+}
+.lean { transform: translate(var(--lean-x, 0px), var(--lean-y, 0px)) rotate(var(--lean-angle, 0deg)); }
+.flourish { scale: var(--actor-facing, 1) 1; }
+
+.tap {
+  position: absolute;
+  inset: 24% 28% 17%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 38%;
+  background: transparent;
+  pointer-events: none;
+}
+.actor[data-show-tappable="true"] .tap { pointer-events: auto; }
+.actor:not([data-show-tappable="true"]) .tap:not(:focus) { visibility: hidden; }
+.tap:focus-visible { outline: 2px solid #653d9a; outline-offset: 3px; }
+
+.effect {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  color: #965c49;
+  scale: var(--actor-facing, 1) 1;
+}
+.effect::before, .effect::after { position: absolute; content: ""; }
+.actor[data-effect="knock"] .effect::before {
+  inset: 54% 24% auto auto;
+  width: 17%;
+  height: 15%;
+  background: currentColor;
+  clip-path: polygon(0 60%, 7% 44%, 55% 58%, 45% 77%, 100% 91%, 37% 84%, 43% 67%);
+}
+.actor[data-effect="slip"] .effect::before {
+  inset: 74% auto auto 17%;
+  width: 20%;
+  height: 18%;
+  background: currentColor;
+  clip-path: polygon(0 20%, 89% 5%, 80% 20%, 14% 31%, 38% 65%, 100% 36%, 87% 56%, 42% 76%);
+}
+.actor[data-effect="dust"] .effect::before,
+.actor[data-effect="dust"] .effect::after {
+  bottom: 0;
+  width: 24%;
+  height: 13%;
+  background: radial-gradient(ellipse at center, #c9875d 0 20%, #e6b785 22% 45%, transparent 48%) 0 100% / 65% 58% no-repeat,
+    radial-gradient(ellipse at center, #e6b785 0 51%, transparent 55%) 100% 0 / 52% 68% no-repeat;
+}
+.actor[data-effect="dust"] .effect::before { left: 19%; }
+.actor[data-effect="dust"] .effect::after { right: 17%; scale: -1 1; }
+.actor[data-effect="glint"] .effect::before {
+  inset: 23% 23% auto auto;
+  width: 13%;
+  aspect-ratio: 1;
+  background: #ffe481;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+@keyframes flinch {
+  0%, 100% { transform: none; }
+  18% { transform: translateY(-7%) rotate(-7deg) scale(1.03, .95); }
+  48% { transform: translateY(1%) rotate(3deg) scale(1.03, .97); }
+  71% { transform: translateY(-2%) rotate(-1deg); }
+}
+@keyframes doubleTake {
+  0%, 100% { transform: none; }
+  22% { transform: rotate(-6deg) scaleY(.97); }
+  49% { transform: rotate(4deg); }
+  74% { transform: rotate(-1deg); }
+}
+@keyframes swingNet {
+  0%, 100% { transform: none; }
+  25% { transform: rotate(-7deg) scaleY(.96); }
+  55% { transform: translateY(-4%) rotate(8deg); }
+}
+@keyframes knock {
+  0%, 100% { opacity: 0; transform: translate(3%, 1%); }
+  45% { opacity: .9; transform: translate(0, -3%); }
+}
+@keyframes skid {
+  0%, 100% { opacity: 0; }
+  25% { opacity: .85; }
+  100% { transform: translate(-11%, 4%); }
+}
+@keyframes dust {
+  0% { opacity: .8; transform: scale(.69); }
+  100% { opacity: 0; transform: translateY(-5%) scale(1.12); }
+}
+@keyframes glint {
+  0%, 100% { opacity: 0; }
+  22% { opacity: 1; }
+  77% { opacity: .45; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .actor[data-reaction="flinch"] .flourish { animation: flinch 410ms ease-out both; }
+  .actor[data-reaction="double-take"] .flourish { animation: doubleTake 400ms ease-out both; }
+  .actor[data-reaction="box"] .flourish { animation: swingNet 500ms ease-out both; }
+  .actor[data-effect="knock"] .effect { animation: knock 285ms ease-out 3; }
+  .actor[data-effect="slip"] .effect { animation: skid 320ms ease-out both; }
+  .actor[data-effect="dust"] .effect { transform-origin: center 97%; animation: dust 420ms ease-out both; }
+  .actor[data-effect="glint"] .effect { animation: glint 540ms ease-out both; }
+}
+
+.actor[data-show-paused="true"] :is(.flourish, .effect, :global([data-size="show"]), :global([data-size="show"] *)) {
+  animation-play-state: paused !important;
+}
+.actor[data-show-reduced="true"] :is(.flourish, .effect, :global([data-size="show"]), :global([data-size="show"] *)) {
+  animation: none !important;
+}

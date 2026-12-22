@@ -221,6 +221,5 @@
 .arena[data-active="false"] .target:hover { filter: drop-shadow(0 3px 1px #683a8255); }
 .controls button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (hover: none), (pointer: coarse) {
-  .controls button:nth-child(3):nth-last-child(2) { grid-column: 1 / -1; }
-  .controls button:nth-child(5):last-child { grid-column: auto; }
+  .controls button:nth-child(5) { grid-column: 1 / -1; }
 }

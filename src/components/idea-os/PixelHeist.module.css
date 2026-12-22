@@ -1,0 +1,19 @@
+.layer { position: fixed; z-index: 50; inset: 0; overflow: clip; pointer-events: none; user-select: none; }
+.thief { position: absolute; top: 0; left: 0; width: var(--pixel-width); aspect-ratio: 240 / 201; visibility: hidden; will-change: transform; }
+.facing { display: grid; place-items: center; height: 100%; }
+.thief[data-facing="-1"] .facing { transform: scaleX(-1); }
+.arrow { position: absolute; top: 0; left: 0; width: 36px; height: 44px; overflow: visible; transform-origin: 0 0; will-change: transform; }
+.quip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 5px 13px;
+  border: 1.5px solid #2d2334;
+  border-radius: 10px;
+  background: #fff8ea;
+  box-shadow: 0 3px 0 #2d2334;
+  color: #2d2334;
+  font: 750 17px/1.5 var(--os-sans);
+  white-space: nowrap;
+}
+.quip:empty { visibility: hidden; }

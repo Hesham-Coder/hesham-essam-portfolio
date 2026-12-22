@@ -12,9 +12,10 @@ const quickApps: { id: "about" | "pop" | "lab"; icon: IconName }[] = [
 ];
 
 export default function Welcome({
-  lang, onOpen, pixel,
+  lang, onOpen, pixel, onShow,
 }: {
   lang: Language;
+  onShow?: (event: MouseEvent<HTMLButtonElement>) => void;
   onOpen: (id: string) => void;
   pixel?: { buddy: PixelBuddy; open: boolean; onAsk: (event: MouseEvent<HTMLButtonElement>) => void };
 }) {
@@ -31,7 +32,13 @@ export default function Welcome({
           <p>{t.welcome.intro}</p>
           <div className={styles.heroActions}>
             <button data-pixel-target="explore" className={styles.primary} onClick={() => onOpen("work")}>{t.desktop.explore} <Glyph name="arrow" /></button>
-            <button className={styles.secondary} onClick={() => onOpen("contact")}>{t.desktop.collaborate} <Glyph name="external" /></button>
+            <button data-pixel-target="collaborate" className={styles.secondary} onClick={() => onOpen("contact")}>{t.desktop.collaborate} <Glyph name="external" /></button>
+          </div>
+          <div className={styles.mediaActions}>
+            {onShow && <button type="button" className={styles.playLink} data-start-show onClick={onShow}>
+              <span className={styles.playIcon} aria-hidden="true"><Glyph name="spark" /></span>
+              {lang === "ar" ? "عرض بيكسل التفاعلي" : "Pixel’s live show"}
+            </button>}
           </div>
         </div>
         {pixel && <PixelScene buddy={pixel.buddy} lang={lang} open={pixel.open} onAsk={pixel.onAsk} />}

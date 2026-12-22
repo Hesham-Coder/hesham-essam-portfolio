@@ -259,6 +259,10 @@
   background: var(--app-lavender);
 }
 
+.cardLiveButton {
+  background: var(--app-sage);
+}
+
 .primaryButton {
   background: var(--app-orange);
   box-shadow: 2px 2px 0 var(--app-ink);
@@ -316,6 +320,18 @@
   padding: 0.5rem 0.7rem;
   border-bottom: 1px solid var(--app-border);
   background: var(--app-white);
+}
+
+.previewSiteLink {
+  max-width: 100%;
+}
+
+.siteDomain {
+  display: block;
+  margin-top: 0.12rem;
+  color: var(--app-muted);
+  font: 500 0.67rem/1.35 var(--app-mono);
+  overflow-wrap: anywhere;
 }
 
 .switch {
@@ -571,12 +587,19 @@
   background: #fff;
 }
 
-.liveButton::before {
+.liveDot {
   display: inline-block;
   width: 0.5rem;
   height: 0.5rem;
-  margin-inline-end: 0.4rem;
+  flex: none;
   border-radius: 50%;
-  background: #2f9e52;
-  content: "";
+  background: #267941;
+}
+
+.switch .liveDot {
+  margin-inline-end: 0.4rem;
+}
+
+.switch button[aria-pressed="true"] .liveDot {
+  background: #74ca87;
 }

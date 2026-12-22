@@ -45,3 +45,19 @@
 .actor[data-catchable] .runner { pointer-events: auto; }
 .actor[data-catchable] .runner:active { cursor: grabbing; }
 
+.overlay:is([data-pixel-flight-kind="point"], [data-pixel-flight-kind="sneak"]) { --pixel-width: 112px; }
+.say {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: min(270px, calc(100vw - 20px));
+  width: max-content;
+  padding: 6px 13px;
+  border: 1.5px solid #493551;
+  border-radius: 11px;
+  background: #fffbef;
+  box-shadow: 0 3px #493551;
+  color: #33263a;
+  font: 700 .92rem/1.55 var(--os-sans);
+}
+.say:empty { visibility: hidden; }

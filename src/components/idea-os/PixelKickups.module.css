@@ -85,36 +85,12 @@
 .player {
   position: absolute;
   bottom: 25px;
-  left: 47%;
+  left: 50%;
   display: grid;
   translate: -50%;
 }
 
 .pitch[data-steady="true"] .player { bottom: 8px; }
-
-.ball {
-  position: absolute;
-  bottom: 32px;
-  left: 61%;
-  width: 18px;
-  height: 18px;
-  border: 1px solid #403146;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, #432c49 20%, transparent 22%),
-    radial-gradient(circle at 18% 17%, #432c49 17%, transparent 19%),
-    radial-gradient(circle at 85% 28%, #432c49 15%, transparent 17%),
-    radial-gradient(circle at 69% 90%, #432c49 14%, transparent 16%),
-    radial-gradient(circle at 12% 80%, #432c49 11%, transparent 13%),
-    #fff4dc;
-  box-shadow: inset -2px -2px #a7778c40;
-  transform: translate(-50%, calc(0px - var(--lift, 0px)));
-}
-
-.pitch[data-steady="true"] .ball { bottom: 17px; }
-.pitch[data-steady="true"][data-round="playing"] .ball { --lift: 34px; }
-.pitch[data-round="won"] .ball { --lift: 12px; }
-.pitch:is([data-round="early"], [data-round="drop"]) .ball { left: 72%; }
 
 .spark { position: absolute; top: 21%; left: 23%; color: #775093; }
 .spark + .spark { inset: 15% auto auto 67%; color: #99503e; }

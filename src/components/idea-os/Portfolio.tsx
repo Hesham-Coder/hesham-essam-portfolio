@@ -17,14 +17,16 @@ const copy = {
     open: "Open project",
     openNamed: (title: string) => `Open ${title}`,
     caseStudy: "Full case study",
-    screenshotView: "Screenshot view",
+    previewView: "Preview view",
     designNotes: "Design notes",
     selectPoint: "Select a numbered point to explore a decision.",
     desktop: "Desktop",
     mobile: "Mobile",
     liveView: "Live",
+    livePreview: "Live preview",
+    livePreviewNamed: (title: string) => `Open live preview of ${title}`,
     liveTitle: (title: string) => `${title}, live website`,
-    liveCaption: "This is the real website, running live. Try it here.",
+    liveCaption: "Interact with the live site here or open it in a new tab.",
     walkthrough: "Engineering walkthrough",
     walkthroughView: "Walkthrough view",
     architecture: "Architecture",
@@ -32,6 +34,7 @@ const copy = {
     role: "My role",
     repository: "View repository",
     live: "Visit live site",
+    liveNamed: (title: string) => `Visit live site for ${title} (opens in a new tab)`,
     overview: "Project overview",
     problem: "Business problem",
     decision: "Key decision",
@@ -48,14 +51,16 @@ const copy = {
     open: "فتح المشروع",
     openNamed: (title: string) => `فتح ${title}`,
     caseStudy: "دراسة الحالة الكاملة",
-    screenshotView: "عرض لقطة الشاشة",
+    previewView: "طريقة العرض",
     designNotes: "قرارات التصميم",
     selectPoint: "اختار نقطة مرقّمة عشان تعرف القرار اللي وراها.",
     desktop: "سطح المكتب",
     mobile: "الهاتف",
     liveView: "مباشر",
+    livePreview: "معاينة مباشرة",
+    livePreviewNamed: (title: string) => `فتح معاينة مباشرة لموقع ${title}`,
     liveTitle: (title: string) => `موقع ${title} مباشر`,
-    liveCaption: "ده الموقع الحقيقي شغال قدامك، تقدر تجرّبه من هنا.",
+    liveCaption: "تقدر تجرّب الموقع هنا أو تفتحه في تبويب جديد.",
     walkthrough: "جولة هندسية",
     walkthroughView: "أقسام الجولة الهندسية",
     architecture: "البنية",
@@ -63,6 +68,7 @@ const copy = {
     role: "دوري في المشروع",
     repository: "عرض المستودع",
     live: "زيارة الموقع",
+    liveNamed: (title: string) => `زيارة موقع ${title} (يفتح في تبويب جديد)`,
     overview: "ملخّص المشروع",
     problem: "حاجة المشروع",
     decision: "قرار رئيسي",
@@ -82,13 +88,31 @@ function CaseLink({ project, lang }: { project: Project; lang: Language }) {
   );
 }
 
+function LiveSiteLink({ project, lang, className, showDomain = false }: {
+  project: Project;
+  lang: Language;
+  className: string;
+  showDomain?: boolean;
+}) {
+  const t = copy[lang];
+  return (
+    <a className={className} href={project.url} target="_blank" rel="noreferrer" aria-label={t.liveNamed(project.title)}>
+      <span>
+        {t.live}
+        {showDomain && <bdi className={styles.siteDomain}>{project.urlLabel}</bdi>}
+      </span>
+      <span className={styles.directional} aria-hidden="true">↗</span>
+    </a>
+  );
+}
+
 export function Work({
   projects,
   onProject,
   lang = "en",
 }: {
   projects: Project[];
-  onProject: (slug: string, origin?: ProjectPreviewOrigin) => void;
+  onProject: (slug: string, origin?: ProjectPreviewOrigin, live?: boolean) => void;
   lang?: Language;
 }) {
   const t = copy[lang];
@@ -141,6 +165,11 @@ export function Work({
                 <button className={styles.button} type="button" onClick={(event) => openPreview(project.slug, event.currentTarget)}>
                   {t.open} <span className={styles.directional} aria-hidden="true">→</span>
                 </button>
+                {project.embeddable && project.screenshots ? (
+                  <button className={`${styles.button} ${styles.cardLiveButton}`} type="button" aria-label={t.livePreviewNamed(project.title)} onClick={() => onProject(project.slug, undefined, true)}>
+                    <span className={styles.liveDot} aria-hidden="true" />{t.livePreview}
+                  </button>
+                ) : project.url !== project.repoUrl && <LiveSiteLink project={project} lang={lang} className={styles.button} showDomain />}
                 {project.dossier.problem && <CaseLink project={project} lang={lang} />}
               </div>
             </div>
@@ -152,16 +181,17 @@ export function Work({
 }
 
 function Screenshot({
-  project, shots, lang, origin, onExplore,
+  project, shots, lang, origin, initiallyLive, onExplore,
 }: {
   project: Project;
   shots: NonNullable<Project["screenshots"]>;
   lang: Language;
   origin?: ProjectPreviewOrigin;
+  initiallyLive: boolean;
   onExplore?: () => void;
 }) {
   const [{ view, switched }, setPreview] = useState<{ view: PreviewDevice; switched: boolean }>({ view: "desktop", switched: false });
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState(initiallyLive && Boolean(project.embeddable));
   const [selected, setSelected] = useState(0);
   const image = useRef<HTMLImageElement>(null);
   const cancelFlight = useRef<(() => void) | undefined>(undefined);
@@ -203,13 +233,15 @@ function Screenshot({
   return (
     <figure className={styles.media}>
       <div className={styles.mediaBar}>
-        <bdi className={styles.label}>{project.urlLabel}</bdi>
-        <div className={styles.switch} role="group" aria-label={t.screenshotView}>
-          {project.embeddable && <button type="button" className={styles.liveButton} aria-pressed={live} onClick={() => {
+        {project.url !== project.repoUrl
+          ? <LiveSiteLink project={project} lang={lang} className={`${styles.button} ${styles.previewSiteLink}`} showDomain />
+          : <bdi className={styles.label}>{project.urlLabel}</bdi>}
+        <div className={styles.switch} role="group" aria-label={t.previewView}>
+          {project.embeddable && <button type="button" data-pixel-target="live" aria-pressed={live} onClick={() => {
             cancelFlight.current?.();
             setLive(true);
             onExplore?.();
-          }}>{t.liveView}</button>}
+          }}><span className={styles.liveDot} aria-hidden="true" />{t.liveView}</button>}
           <button type="button" aria-pressed={!live && !mobile} onClick={() => switchDevice("desktop")}>{t.desktop}</button>
           <button type="button" aria-pressed={mobile} onClick={() => switchDevice("mobile")}>{t.mobile}</button>
         </div>
@@ -320,12 +352,16 @@ export function ProjectDetail({
   onContact,
   lang = "en",
   origin,
+  initiallyLive = false,
+  previewRequest,
   onExplore,
 }: {
   project: Project;
   onContact: (context: string) => void;
   lang?: Language;
   origin?: ProjectPreviewOrigin;
+  initiallyLive?: boolean;
+  previewRequest?: number;
   onExplore?: () => void;
 }) {
   const { dossier, screenshots } = project;
@@ -354,13 +390,15 @@ export function ProjectDetail({
       </header>
 
       {screenshots
-        ? <Screenshot key={project.slug} project={project} shots={screenshots} lang={lang} origin={origin} onExplore={onExplore} />
+        ? <Screenshot key={`${project.slug}:${previewRequest ?? 0}`} project={project} shots={screenshots} lang={lang} origin={origin} initiallyLive={initiallyLive} onExplore={onExplore} />
         : (dossier.architecture || dossier.role) && <Walkthrough key={project.slug} project={project} lang={lang} onExplore={onExplore} />}
 
       <div className={`${styles.cardActions} ${styles.projectLinks}`}>
-        <a className={styles.button} href={project.url} target="_blank" rel="noreferrer">
-          {project.repoUrl === project.url ? t.repository : t.live} <span className={styles.directional} aria-hidden="true">↗</span>
-        </a>
+        {project.repoUrl === project.url ? (
+          <a className={styles.button} href={project.url} target="_blank" rel="noreferrer">
+            {t.repository} <span className={styles.directional} aria-hidden="true">↗</span>
+          </a>
+        ) : !screenshots && <LiveSiteLink project={project} lang={lang} className={styles.button} />}
         {project.repoUrl && project.repoUrl !== project.url && (
           <a className={styles.textLink} href={project.repoUrl} target="_blank" rel="noreferrer">
             {t.repository} <span className={styles.directional} aria-hidden="true">↗</span>

@@ -2,7 +2,7 @@
 //   - desktop and mobile screenshots (unless you uploaded your own),
 //   - its title and description, used when the project has none,
 //   - whether it allows being shown live inside the portfolio.
-// Results go to public/images/projects/auto (not committed). A site that is down
+// Results go to public/images/projects/auto. A site that is down
 // keeps its previous capture, and never fails the build.
 //
 //   npm run projects:refresh            all projects
@@ -69,6 +69,7 @@ const views = {
 async function capture(browser, project) {
   const { slug, url } = project;
   const result = { url };
+  const screenshots = [];
   for (const [name, options] of Object.entries(views)) {
     const context = await browser.newContext({ ...options, reducedMotion: "reduce" });
     try {
@@ -83,14 +84,20 @@ async function capture(browser, project) {
           document.querySelector('meta[name="description"]')?.getAttribute("content")?.trim().slice(0, 240) ?? "");
       }
       if (!project[`${name}Image`]) {
-        const file = join(autoDir, `${slug}-${name}.jpg`);
-        await page.screenshot({ path: `${file}.tmp`, type: "jpeg", quality: 80 });
-        renameSync(`${file}.tmp`, file);
+        const image = await page.screenshot({ type: "jpeg", quality: 80 });
+        screenshots.push({ file: join(autoDir, `${slug}-${name}.jpg`), image });
         result[name] = `/images/projects/auto/${slug}-${name}.jpg`;
       }
     } finally {
       await context.close();
     }
+  }
+  // Keep the previous images if either viewport fails to load or capture.
+  for (const { file, image } of screenshots) {
+    writeFileSync(`${file}.tmp`, image);
+  }
+  for (const { file } of screenshots) {
+    renameSync(`${file}.tmp`, file);
   }
   return { ...result, capturedAt: new Date().toISOString() };
 }

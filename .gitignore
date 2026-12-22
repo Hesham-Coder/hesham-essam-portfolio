@@ -50,4 +50,9 @@ next-env.d.ts
 .impeccable/surfaces/
 
 # Automatic project captures (npm run projects:refresh)
-/public/images/projects/auto/
+/public/images/projects/auto/*
+# Seed the three featured websites for fresh checkouts and offline builds.
+!/public/images/projects/auto/manifest.json
+!/public/images/projects/auto/satt-*.jpg
+!/public/images/projects/auto/cancer-center-*.jpg
+!/public/images/projects/auto/caper-egypt-*.jpg

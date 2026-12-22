@@ -2,6 +2,9 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExtern
 import type { Language } from "./copy";
 import type { Pose } from "./PixelCharacter";
 import type { PixelTrip } from "./PixelFlight";
+import type { PixelContext } from "./pixel-guide";
+import type { Project } from "@/content/types";
+import { usePixelBrain } from "./usePixelBrain";
 import { usePixelInterest } from "./usePixelInterest";
 import { usePixelRoam } from "./usePixelRoam";
 import { usePixelSound } from "./pixel-sound";
@@ -9,9 +12,15 @@ import { usePixelSound } from "./pixel-sound";
 export const personalities = ["friendly", "mischievous", "quiet", "offline"] as const;
 export type Personality = typeof personalities[number];
 export type Prize = "cap" | "magic";
-type Visit = { cap?: boolean; magic?: boolean; seen: string[]; returning?: string; costume: boolean; lang?: Language };
+type Visit = { mischief?: boolean; cap?: boolean; magic?: boolean; seen: string[]; returning?: string; costume: boolean; lang?: Language };
 const initial: Visit = { seen: [], costume: false };
 const storageKey = "idea-os:pixel-visit";
+const roomyQuery = "(hover: hover) and (pointer: fine) and (min-width: 821px) and (min-height: 560px)";
+function subscribeRoom(update: () => void) {
+  const query = matchMedia(roomyQuery);
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
+}
 const motionQuery = "(prefers-reduced-motion: reduce)";
 function subscribeMotion(update: () => void) {
   const query = matchMedia(motionQuery);
@@ -38,13 +47,21 @@ const reactions = {
   cheer: ["فتحت لبس الأبطال! جرّبه في اللعب.", "Cape unlocked! Try it in Play."],
 } as const;
 type Reaction = keyof typeof reactions | "sleep" | "wave" | "breakfast" | "lunch" | "book" | "night" | "stretch" | "snooze";
-type Options = { launcher: boolean; lang: Language; project?: string; active?: string; mode: Personality; essential: boolean; sound: boolean; open: boolean };
+type Options = { launcher: boolean; lang: Language; project?: string; active?: string; mode: Personality; essential: boolean; sound: boolean; open: boolean; context: PixelContext; projects: readonly Project[] };
 
-export function usePixel({ lang, launcher, project, active, mode, essential, sound, open }: Options) {
+export function usePixel({ lang, launcher, project, active, mode, essential, sound, open, context, projects }: Options) {
   const osReduced = useSyncExternalStore(subscribeMotion, () => matchMedia(motionQuery).matches, () => false);
   const reduced = essential || osReduced;
   const enabled = mode !== "offline";
   const social = enabled && mode !== "quiet";
+  // With a mouse and some room he leaves his frame and lives on the taskbar.
+  const roomy = useSyncExternalStore(subscribeRoom, () => matchMedia(roomyQuery).matches, () => false);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(true), 2300);
+    return () => clearTimeout(timer);
+  }, []);
+  const resident = settled && roomy && social && !reduced;
   const interest = usePixelInterest(enabled, active);
   const [visit, setVisit] = useState<Visit>(initial);
   const [trip, setTrip] = useState<PixelTrip>();
@@ -65,9 +82,13 @@ export function usePixel({ lang, launcher, project, active, mode, essential, sou
   const unlocked = visit.seen.length >= 2;
   const costume = unlocked && visit.costume;
 
-  const paused = !social || reduced || open || launcher || !!dragging || !!reaction
-    || active === "contact" || active === "settings";
-  usePixelRoam({ active, paused, playful: morePlay, trip, onTrip: setTrip });
+  const paused = !social || reduced || open || launcher || !!dragging || !!reaction;
+  const brain = usePixelBrain({
+    lang, context, projects, active, project: projects.find(({ slug }) => slug === project), seen: visit.seen, metContact: false,
+    enabled: social, reduced, mischief: !!visit.mischief || mode === "mischievous",
+    covered: open || launcher || !!dragging || !!trip, busy: !!reaction, onTrip: setTrip,
+  });
+  usePixelRoam({ paused: paused || !!brain.thought || active === "contact" || active === "settings", playful: mode === "mischievous" && !resident, trip, onTrip: setTrip });
 
   const remember = useCallback((value: Visit) => {
     journey.current = value;
@@ -103,7 +124,7 @@ export function usePixel({ lang, launcher, project, active, mode, essential, sou
       try {
         const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
         if (Array.isArray(saved?.seen) && saved.seen.every((id: unknown) => typeof id === "string")) {
-          current = { cap: saved.cap === true, magic: saved.magic === true, seen: [...new Set<string>(saved.seen)], costume: saved.costume === true, lang: saved.lang, returning: saved.returning };
+          current = { mischief: saved.mischief === true, cap: saved.cap === true, magic: saved.magic === true, seen: [...new Set<string>(saved.seen)], costume: saved.costume === true, lang: saved.lang, returning: saved.returning };
         }
       } catch { /* Ignore stale values. */ }
     }
@@ -124,7 +145,7 @@ export function usePixel({ lang, launcher, project, active, mode, essential, sou
   }, [project, enabled, lang]);
 
   const polish = useEffectEvent(() => {
-    if (!paused && !trip && !document.hidden) react("polish");
+    if (!paused && !brain.thought && !trip && !document.hidden) react("polish");
   });
   useEffect(() => {
     if (!project || !social || reduced || open || played.current.has("polish")) return;
@@ -133,7 +154,7 @@ export function usePixel({ lang, launcher, project, active, mode, essential, sou
   }, [project, social, reduced, open]);
 
   const daily = useEffectEvent(() => {
-    if (paused || trip || document.hidden) return;
+    if (paused || brain.thought || trip || document.hidden) return;
     const hour = new Date().getHours();
     react(hour < 6 || hour >= 22 ? "night" : hour < 12 ? "breakfast" : hour < 16 ? "lunch" : "book", false);
   });
@@ -144,31 +165,34 @@ export function usePixel({ lang, launcher, project, active, mode, essential, sou
   }, [active, social, reduced, morePlay]);
 
   const idleReaction = useEffectEvent((sleep: boolean, silent = false) => {
-    if (open || (trip && trip.kind !== "roam") || dragging || active === "contact" || document.hidden) return;
-    if (trip?.kind === "roam") setTrip(undefined);
+    if (open || trip || dragging || brain.thought || active === "contact" || active === "settings" || document.hidden) return false;
     if (sleep) {
       react("sleep");
       if (!silent) soundFx("snore");
     } else react(silent ? "stretch" : "wake", !silent);
+    return true;
   });
   useEffect(() => {
-    if (!social || reduced || open || active === "contact") return;
+    if (!social || reduced || open || active === "contact" || active === "settings") return;
     let asleep = false;
     let napped = false;
     let lastInput = Date.now();
-    const delay = morePlay ? 24000 : 45000;
+    // He helps first. Only a visitor who has clearly walked away sees him doze off.
+    const delay = morePlay ? 95000 : 120000;
     let timer = 0;
     function checkActivity() {
       const left = delay - (Date.now() - lastInput);
       if (left > 0) timer = window.setTimeout(checkActivity, left);
       else {
+        if (!idleReaction(true, napped)) {
+          timer = window.setTimeout(checkActivity, 900);
+          return;
+        }
         asleep = true;
-        idleReaction(true, napped);
         napped = true;
         timer = window.setTimeout(() => {
-          if (document.hidden) return;
           asleep = false;
-          idleReaction(false, true);
+          if (!idleReaction(false, true)) setReaction((pose) => pose === "sleep" ? undefined : pose);
           lastInput = Date.now();
           timer = window.setTimeout(checkActivity, delay);
         }, morePlay ? 6300 : 10500);
@@ -304,26 +328,30 @@ export function usePixel({ lang, launcher, project, active, mode, essential, sou
   useEffect(() => {
     if (!trip) return;
     function cancel() { setTrip(undefined); }
-    function onKey(e: KeyboardEvent) { if (e.key === "Escape" || trip?.kind === "point") cancel(); }
+    function onKey(e: KeyboardEvent) { if (e.key === "Escape" || trip?.kind === "point" || trip?.kind === "sneak") cancel(); }
     const abort = new AbortController();
     const options = { capture: true, signal: abort.signal };
     document.addEventListener("keydown", onKey, options);
     if (trip.kind !== "tour" && trip.kind !== "roam") document.addEventListener("pointerdown", cancel, options);
-    if (trip.kind === "point") document.addEventListener("wheel", cancel, options);
-    if (reduced || (trip.kind === "roam" && paused)) {
+    if (trip.kind === "point" || trip.kind === "sneak") document.addEventListener("wheel", cancel, options);
+    if (reduced || (trip.kind === "roam" && (paused || active === "contact" || active === "settings"))) {
       const frame = requestAnimationFrame(cancel);
       abort.signal.addEventListener("abort", () => cancelAnimationFrame(frame));
     }
     return () => abort.abort();
-  }, [trip, reduced, paused]);
+  }, [trip, reduced, paused, active]);
 
   const pose: Pose | undefined = social && !reduced && !(reaction === "sleep" && (open || active === "contact")) ? reaction : undefined;
   return {
     prizes: { cap: !!visit.cap, magic: !!visit.magic },
     award: (prize: Prize) => remember({ ...journey.current, [prize]: true }),
     ...interest, seen: visit.seen, unlocked, costume, reduced, soundFx, react, tap, travel, pose, social,
+    resident, playful: mode === "mischievous",
+    endTrip: useCallback((done: PixelTrip) => setTrip((current) => current === done ? undefined : current), []),
     startPlay: () => setPlayful(true),
     returning: visit.returning === project && !!project,
+    brain,
+    afterShow: () => { remember({ ...journey.current, mischief: true }); brain.notice("afterShow"); },
     explored: visit.seen.length, dragging: !reduced && social ? dragging : undefined,
     trip: !reduced && enabled && !(trip?.kind === "roam" && paused) ? trip : undefined,
     catchRunner: () => {

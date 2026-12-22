@@ -471,6 +471,13 @@
   .quickApp .tileIcon svg { width: 18px; height: 18px; }
   .quickApp > svg { display: none; }
 }
+@container (min-width: 536px) and (max-width: 640px) {
+  .welcomeHero[data-pixel-visible="true"] { grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); }
+  .welcomeCopy, .shell[dir="rtl"] .welcomeCopy { padding: 17px; }
+  .welcome h1 { margin-block: 16px 12px; }
+  .welcome .heroActions { margin-top: 15px; gap: 7px; }
+  .welcome .heroActions button { padding-inline: 8px; }
+}
 @container (max-width: 535px) {
   .welcomeHero { grid-template-columns: minmax(0, 1fr); }
   .welcomeCopy { padding: 22px 19px 20px; }
@@ -496,7 +503,7 @@
 }
 @media (min-width: 536px) and (max-width: 820px) {
   .welcome { justify-content: center; }
-  .welcomeHero { max-height: 510px; }
+  .welcomeHero { flex: 0 0 auto; }
 }
 @media (max-width: 820px) {
   .shell { grid-template-rows: 55px minmax(0, 1fr) 60px; }
@@ -554,4 +561,48 @@
 .pixelOptions { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
 .pixelOptions select { padding: 6px 10px; font-size: .88rem; color: inherit; background: #fffaf1; border: 1px solid var(--os-line); border-radius: 6px; }
 .pixelButton[data-pixel-handle] { touch-action: none; }
+.appContent, .showSlot { display: contents; }
+.windowBody:has([data-show-scene]) {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+.windowBody:has([data-show-scene]) > .appContent {
+  display: none;
+  grid-area: 1 / 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.windowBody:has([data-show-native="true"]) > .appContent { display: block; padding-block-end: 22px; scroll-padding-block-end: 26px; }
+.shell[data-show-running] .pixelButton { visibility: hidden; }
+@media (max-height: 530px) and (orientation: landscape) {
+  .shell[data-show-running] { grid-template-rows: 44px minmax(0, 1fr) 0; }
+  .shell[data-show-running] .taskbar, .shell[data-show-running] .shortcuts { display:none; }
+  .shell[data-show-running] .stage { inset:0; }
+  .shell[data-show-running] .window {
+    inset:0;
+    width:100%;
+    height:100%;
+    grid-template-rows:40px minmax(0,1fr);
+    border-radius:0;
+    border-width:0;
+  }
+}
+@media (max-height: 345px) and (orientation: landscape) {
+  .shell[data-show-running] { grid-template-rows:0 minmax(0,1fr) 0; }
+  .shell[data-show-running] .topBar { visibility:hidden; }
+}
+.mediaActions { display:flex; flex-wrap:wrap; align-items:center; gap:0 14px; margin-top:8px; }
+.mediaActions > button { min-height:44px; margin-top:0; }
+.playLink { display:inline-flex; align-items:center; gap:7px; color:#743717; font-size:.88rem; font-weight:750; line-height:1.45; text-align:start; }
+.playIcon { display:grid; flex:none; place-items:center; width:25px; height:20px; border:1px solid #7a482f; border-radius:5px; background:#ffe0cb; box-shadow:0 2px #7a482f; }
+.playIcon svg { width:14px; height:14px; }
+.playLink:hover { text-decoration:underline; text-underline-offset: .28em; }
+.playLink:hover .playIcon { background:#ffc6a4; }
 
+/* While Pixel has the arrow, a small spotlight marks the real hotspot. */
+.shell[data-cursor-heist], .shell[data-cursor-heist] * { cursor: none !important; }
+.shell[data-cursor-heist] :global([data-size="scene"]) { visibility: hidden; }
+.shell[data-cursor-stolen], .shell[data-cursor-stolen] * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ffd06a' fill-opacity='.45' stroke='%232d2334' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%232d2334'/%3E%3C/svg%3E") 16 16, crosshair !important; }

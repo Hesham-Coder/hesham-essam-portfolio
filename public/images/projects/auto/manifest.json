@@ -1,0 +1,29 @@
+{
+  "caper-egypt": {
+    "url": "https://caper-egypt.org",
+    "embeddable": false,
+    "title": "كابر مصر | الوقاية من السرطان والكشف المبكر",
+    "description": "برنامج توعوي وتثقيفي للوقاية من السرطان والكشف المبكر، من قسم الأورام السريرية بجامعة الإسكندرية.",
+    "desktop": "/images/projects/auto/caper-egypt-desktop.jpg",
+    "mobile": "/images/projects/auto/caper-egypt-mobile.jpg",
+    "capturedAt": "2026-12-22T09:45:16.074Z"
+  },
+  "cancer-center": {
+    "url": "https://www.waleedarafat.org",
+    "embeddable": false,
+    "title": "المركز الطبي المتكامل لعلاج الأورام | CCC — الإسكندرية",
+    "description": "المركز الطبي المتكامل لعلاج الأورام (CCC) — من المرافق الخاصة الرائدة المتخصصة في علاج الأورام والرعاية التلطيفية المتكاملة في الإسكندرية، تأسس عام 2005 ويضم 20 طبيباً معتمداً.",
+    "desktop": "/images/projects/auto/cancer-center-desktop.jpg",
+    "mobile": "/images/projects/auto/cancer-center-mobile.jpg",
+    "capturedAt": "2026-12-22T09:45:14.891Z"
+  },
+  "satt": {
+    "url": "https://www.satt-eg.org/ar",
+    "embeddable": true,
+    "title": "نحو مستقبل أكثر دقة في علاج السرطان | SATT | SATT",
+    "description": "سات هي جمعية علمية مكرسة للنهوض بالعلاج الموجه للسرطان والطب الدقيق وعلم الأورام الجزيئي والأبحاث القائمة على الأدلة من خلال التعليم والتعاون والتطوير المهني.",
+    "desktop": "/images/projects/auto/satt-desktop.jpg",
+    "mobile": "/images/projects/auto/satt-mobile.jpg",
+    "capturedAt": "2026-12-22T09:45:15.246Z"
+  }
+}

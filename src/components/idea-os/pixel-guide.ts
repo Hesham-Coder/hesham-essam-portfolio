@@ -1,8 +1,12 @@
 import type { Language } from "./copy";
 
 export type PixelAction =
-  | { open: "work" | "pop" | "inbox" | "contact" | `project-${string}` }
-  | { point: "card" | "note" | "project-contact" | "services" | "dispense" | "save" | "experiment" | "idea" | "description" | "wallpaper" };
+  | { open: "work" | "about" | "pop" | "inbox" | "contact" | `project-${string}` }
+  | { chat: true }
+  | { help: true }
+  | { show: true }
+  | { trip: "chase" }
+  | { point: "explore" | "card" | "note" | "project-contact" | "services" | "dispense" | "save" | "experiment" | "idea" | "description" | "wallpaper" | "live" };
 
 export type PixelContext =
   | "welcome" | "about" | "work" | "project" | "diagram" | "explored"
@@ -12,35 +16,35 @@ export type PixelHint = { message: string; label: string; action: PixelAction };
 
 export const pixelHints: Record<Language, Record<PixelContext, PixelHint>> = {
   en: {
-    welcome: { message: "Hi, I’m Pixel! Take your time. I’ve got a few projects up my sleeve when you’re ready.", label: "Show me the projects", action: { open: "work" } },
-    about: { message: "Here’s what Hesham builds. Pick a service to see how you could get started.", label: "Find the services", action: { point: "services" } },
-    work: { message: "See a project you like? Select its image to explore a larger preview.", label: "Point out a project", action: { point: "card" } },
-    project: { message: "Several pots of tea went into this one. Pick a number on the image to see why Hesham made that design choice.", label: "Show me a design note", action: { point: "note" } },
+    welcome: { message: "Hi, I’m Pixel! Looking for someone to build your website, or just looking around?", label: "Show me the projects", action: { open: "work" } },
+    about: { message: "These are the services Hesham offers. Pick one and he’ll know what you need.", label: "Find the services", action: { point: "services" } },
+    work: { message: "Pick a project’s image to see it up close and find out what Hesham did.", label: "Point out a project", action: { point: "card" } },
+    project: { message: "Tap a number on the image and I’ll tell you why Hesham made it that way.", label: "Show me a design note", action: { point: "note" } },
     diagram: { message: "Pick a step to see how CareLink manages roles, controls data access, or handles booking conflicts.", label: "Show me a step", action: { point: "note" } },
-    explored: { message: "You found how that part works. If it fits what you have in mind, you can attach this project to a message for Hesham.", label: "Show me how to use this project", action: { point: "project-contact" } },
-    pop: { message: "Choose a goal, then print a card. You’ll get a project idea and a first step to try.", label: "Show me the print button", action: { point: "dispense" } },
-    ticket: { message: "Card printed! You’ve got an idea and a first step. If it feels like a good fit, save it for later.", label: "Where do I save it?", action: { point: "save" } },
-    saved: { message: "Nice, your idea’s in the inbox! Once you have two, you can compare them or turn them into one project brief.", label: "Open my inbox", action: { open: "inbox" } },
-    lab: { message: "Try one small change and see what happens. You can edit a landing page, try an interaction, or run a sample workflow.", label: "Find the experiments", action: { point: "experiment" } },
-    inbox: { message: "Open an idea to read it again. You can also combine two into a brief and bring it to Contact.", label: "Show me a saved idea", action: { point: "idea" } },
+    explored: { message: "Like this one? Attach it to your message so Hesham knows the style you’re after.", label: "Show me how to use this project", action: { point: "project-contact" } },
+    pop: { message: "Pick a goal and print a card. You’ll get a project idea and a first step.", label: "Show me the print button", action: { point: "dispense" } },
+    ticket: { message: "Your card is ready! Save it if you like it, so you can come back to it.", label: "Where do I save it?", action: { point: "save" } },
+    saved: { message: "Saved to your inbox! Hesham can work from it when you’re ready.", label: "Open my inbox", action: { open: "inbox" } },
+    lab: { message: "Change one small thing here and watch what happens. Nothing can break.", label: "Find the experiments", action: { point: "experiment" } },
+    inbox: { message: "Open an idea to read it again, or combine two and send them to Hesham.", label: "Show me a saved idea", action: { point: "idea" } },
     emptyInbox: { message: "Your saved ideas will show up here. Try printing a card in Idea POP and saving it.", label: "Try Idea POP", action: { open: "pop" } },
-    contact: { message: "A rough idea is enough. Tell Hesham what you’d like to build. I’ll give you room to write.", label: "Where do I start?", action: { point: "description" } },
+    contact: { message: "Two lines are enough: who will use the site, and what should it make easier for them?", label: "Where do I start?", action: { point: "description" } },
     settings: { message: "Pick a wallpaper, adjust the motion, or hide me for a quieter desktop.", label: "Show me the wallpapers", action: { point: "wallpaper" } },
   },
   ar: {
-    welcome: { message: "أهلًا، أنا بيكسل! بص هنا كده، فيه مشروع عايز أفرّجهولك.", label: "ورّيني المشاريع", action: { open: "work" } },
-    about: { message: "هنا هتلاقي الخدمات اللي هشام بيقدّمها. اختار اللي يناسبك وشوف ممكن تبدأ منين.", label: "ورّيني الخدمات", action: { point: "services" } },
-    work: { message: "في مشروع لفت نظرك؟ دوس على صورته عشان تشوفها أكبر وتتفرّج على التفاصيل.", label: "ورّيني مشروع", action: { point: "card" } },
-    project: { message: "المشروع ده أخد مننا شاي كتير! دوس على أي رقم في الصورة عشان تعرف حكاية التصميم.", label: "ورّيني نقطة شرح", action: { point: "note" } },
+    welcome: { message: "أهلًا، أنا بيكسل! بتدوّر على حد يعمل لك موقع، ولا بتتفرّج؟", label: "ورّيني المشاريع", action: { open: "work" } },
+    about: { message: "دي الخدمات اللي هشام بيقدّمها. اختار واحدة وهو هيعرف إنت محتاج إيه.", label: "ورّيني الخدمات", action: { point: "services" } },
+    work: { message: "دوس على صورة أي مشروع تشوفه عن قرب وتعرف هشام عمل فيه إيه.", label: "ورّيني مشروع", action: { point: "card" } },
+    project: { message: "دوس على رقم في الصورة، وأقولك هشام عمل الجزء ده كده ليه.", label: "ورّيني نقطة شرح", action: { point: "note" } },
     diagram: { message: "اختار خطوة وشوف إزاي CareLink بينظّم صلاحيات الحسابات والوصول للبيانات وبيحلّ تعارض الحجوزات.", label: "ورّيني أول خطوة", action: { point: "note" } },
-    explored: { message: "كده عرفت القرار اللي ورا الجزء ده. لو المشروع قريب من فكرتك، تقدر ترفقه برسالتك لهشام عشان يبقى عندكم نقطة بداية واضحة.", label: "أرفق المشروع إزاي؟", action: { point: "project-contact" } },
-    pop: { message: "اختار هدفك واطبع بطاقة. هتلاقي فيها فكرة مشروع وأول خطوة تجرّبها.", label: "فين زر الطباعة؟", action: { point: "dispense" } },
-    ticket: { message: "بطاقتك اتطبعت! كده معاك فكرة وعارف تبدأ منين. لو عجبتك، احفظها عشان ترجع لها بعدين.", label: "أحفظها منين؟", action: { point: "save" } },
-    saved: { message: "حلو، فكرتك اتحفظت في الصندوق! لما يبقى عندك فكرتين، تقدر تقارن بينهم أو تدمجهم في ملخّص مشروع واحد.", label: "افتح صندوق أفكاري", action: { open: "inbox" } },
-    lab: { message: "جرّب تغيّر حاجة بسيطة وشوف الفرق. ممكن تعدّل تصميم صفحة، تجرّب حركة في الواجهة، أو تشغّل مثال للأتمتة.", label: "ورّيني التجارب", action: { point: "experiment" } },
-    inbox: { message: "افتح أي فكرة عشان تقراها تاني. ولو عندك فكرتين، تقدر تدمجهم في ملخّص وتاخده معاك لصفحة التواصل.", label: "ورّيني فكرة محفوظة", action: { point: "idea" } },
+    explored: { message: "عجبك المشروع ده؟ ارفقه برسالتك عشان هشام يعرف الستايل اللي عايزه.", label: "أرفق المشروع إزاي؟", action: { point: "project-contact" } },
+    pop: { message: "اختار هدف واطبع بطاقة، وهتطلع لك فكرة مشروع وأول خطوة فيها.", label: "فين زر الطباعة؟", action: { point: "dispense" } },
+    ticket: { message: "بطاقتك جاهزة! لو عجبتك احفظها عشان ترجع لها بعدين.", label: "أحفظها منين؟", action: { point: "save" } },
+    saved: { message: "فكرتك اتحفظت في الصندوق! ولما تبقى جاهز، ابعتها لهشام يبدأ منها.", label: "افتح صندوق أفكاري", action: { open: "inbox" } },
+    lab: { message: "غيّر حاجة صغيرة هنا وشوف اللي هيحصل. متقلقش، مفيش حاجة هتبوظ.", label: "ورّيني التجارب", action: { point: "experiment" } },
+    inbox: { message: "افتح أي فكرة تقراها تاني، أو ادمج فكرتين وابعتهم لهشام.", label: "ورّيني فكرة محفوظة", action: { point: "idea" } },
     emptyInbox: { message: "أي فكرة تحفظها هتلاقيها هنا. جرّب تطبع بطاقة من آلة الأفكار وتحفظها.", label: "جرّب آلة الأفكار", action: { open: "pop" } },
-    contact: { message: "احكي لهشام فكرتك في سطرين. أنا هقعد هنا لحد ما تخلّص براحتك.", label: "أبدأ منين؟", action: { point: "description" } },
+    contact: { message: "اكتب سطرين بس: مين هيستخدم الموقع، وعايز تسهّل عليهم إيه؟", label: "أبدأ منين؟", action: { point: "description" } },
     settings: { message: "اختار خلفية، ظبّط الحركة، أو خبّيني لو حابب سطح مكتب أهدى.", label: "ورّيني الخلفيات", action: { point: "wallpaper" } },
   },
 };

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { person, withBase } from "@/lib/site";
 import { Glyph, type IconName } from "./icons";
+import type { Brief } from "./PixelChat";
 import base from "./Portfolio.module.css";
 import styles from "./Collaborate.module.css";
 
@@ -103,11 +104,13 @@ const copy = {
 };
 
 export default function Collaborate({
+  brief,
   contexts,
   onCopied,
   onRemoveContext,
   lang = "en",
 }: {
+  brief?: Brief;
   contexts: string[];
   onCopied: () => void;
   onRemoveContext: (context: string) => void;
@@ -122,6 +125,20 @@ export default function Collaborate({
   const [copyStatus, setCopyStatus] = useState("");
   const preview = useRef<HTMLTextAreaElement>(null);
   const draftHeading = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+
+  // Pixel's answers become a first draft. Anything already written stays.
+  useEffect(() => {
+    if (!brief || !form.current) return;
+    const text = form.current.elements.namedItem("description");
+    if (!(text instanceof HTMLTextAreaElement) || text.value.includes(brief.text)) return;
+    const others = text.value.trim();
+    text.value = others ? `${others}\n\n${brief.text}` : brief.text;
+    const topic = form.current.querySelectorAll<HTMLInputElement>('input[name="topic"]')[brief.topic];
+    if (topic) topic.checked = true;
+    // On a phone the form sits below the contact list.
+    if (form.current.getBoundingClientRect().top > window.innerHeight * .6) form.current.scrollIntoView({ block: "start" });
+  }, [brief]);
 
   useEffect(() => {
     if (prepared) draftHeading.current?.focus();
@@ -238,6 +255,7 @@ export default function Collaborate({
         </aside>
 
         <form
+          ref={form}
           className={styles.form}
           aria-labelledby={`${id}-form`}
           onSubmit={sendMessage}
@@ -329,7 +347,7 @@ export default function Collaborate({
           <p className={styles.hint}>{t.formHint}</p>
 
           {prepared && (
-            <section className={styles.draft} aria-labelledby={`${id}-draft`}>
+            <section className={styles.draft} data-message-ready aria-labelledby={`${id}-draft`}>
               <h3 id={`${id}-draft`} ref={draftHeading} tabIndex={-1}>{t.ready}</h3>
               <p>{t.howToSend}</p>
               <textarea dir="auto" ref={preview} rows={6} readOnly value={fullDraft} aria-label={t.fullDraft} />

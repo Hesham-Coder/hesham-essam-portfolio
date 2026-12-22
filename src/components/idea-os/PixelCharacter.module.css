@@ -13,6 +13,7 @@
 .character[data-size="scene"] { font-size: clamp(.76rem, 3.45cqw, 1.24rem); }
 .character[data-size="guide"] { font-size: .43rem; }
 .character[data-size="roam"] { width: var(--pixel-width, 76px); }
+.character[data-size="show"] { display: grid; width: 100%; }
 .character[data-size="dock"] { width: 34px; height: 35px; border-radius: 5px; overflow: hidden; }
 .character::before {
   position: absolute;
@@ -182,4 +183,15 @@
 }
 .character[data-size="dock"] .cel[data-strip] { height: 120%; top: -5%; }
 .character[data-size="dock"][data-pose="dance"] .cel { height: 110%; top: 0; }
-
+.speech {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.jaw {
+  transform-origin: 0 0;
+  transform: scaleY(calc(.16 + var(--voice, 0) * .84));
+}
+:global([data-show-reduced="true"]) .speech { display: none; }

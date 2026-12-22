@@ -1,0 +1,46 @@
+.layer {
+  --pixel-width: clamp(100px, 15.5vh, 142px);
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  overflow: clip;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.layer[data-visible="true"] { visibility: visible; }
+.layer[data-held] .actor { visibility: hidden; }
+.layer > * { position: absolute; top: 0; left: 0; }
+.layer [hidden] { display: none; }
+
+.actor { width: var(--pixel-width); aspect-ratio: 240 / 201; will-change: transform; }
+.body { display: block; }
+.handle { position: absolute; inset: 6% 26% 2%; border-radius: 40%; touch-action: none; cursor: grab; }
+.actor[data-catchable] .handle { pointer-events: auto; }
+.actor[data-catchable] .handle:active { cursor: grabbing; }
+/* His steps last as long as the walk does. */
+.body [data-pose="walk"] > span, .body [data-pose] > [data-strip="sequence"] { animation-iteration-count: infinite !important; }
+
+.ball { width: 30px; height: 30px; }
+.ball svg { width: 100%; height: 100%; }
+.tile { cursor: pointer; }
+.tile[data-ready] { pointer-events: auto; }
+.tile[data-ready] > * { outline: 3px solid #e2622d; outline-offset: 3px; }
+.ledge { width: 74px; height: 6px; border-radius: 4px; background: #493551; animation: sketch 260ms ease-out both; }
+@keyframes sketch { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+.say {
+  max-width: min(235px, calc(100vw - 20px));
+  width: max-content;
+  padding: 7px 13px;
+  border: 1.5px solid #493551;
+  border-radius: 11px;
+  background: #fffbef;
+  box-shadow: 0 3px #493551;
+  color: #33263a;
+  font: 700 .92rem/1.55 var(--os-sans);
+}
+.say:empty { display: none; }
+
+/* An icon he has borrowed still works from its own place. */
+:global([data-pixel-borrowed]) > :first-child { opacity: .28; border-style: dashed; }

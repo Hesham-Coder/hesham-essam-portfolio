@@ -5,7 +5,7 @@ import styles from "./PixelKickups.module.css";
 
 const copy = {
   en: {
-    title: "Pixel Keepy-Uppies", back: "Back to guide",
+    title: "Pixel Keepy-Uppies", back: "Back to games",
     rules: "Keep the ball up five times. Press Kick or Space when the marker is in the striped zone.",
     steadyRules: "Press Kick or Space five times to keep the ball up.",
     ready: "Ready to juggle?", start: "Start juggling", kick: "Kick", replay: "Play again",
@@ -15,7 +15,7 @@ const copy = {
     score: (count: number) => `${count} of 5 kicks`,
   },
   ar: {
-    title: "تنطيط الكورة مع بيكسل", back: "رجوع للدليل",
+    title: "تنطيط الكورة مع بيكسل", back: "رجوع للألعاب",
     rules: "خلّي الكورة في الهوا ٥ مرات. دوس «اشوط» أو زر المسافة لما المؤشر يدخل المنطقة المخطّطة.",
     steadyRules: "دوس «اشوط» أو زر المسافة ٥ مرات عشان تخلّي الكورة في الهوا.",
     ready: "جاهز تنطّط الكورة؟", start: "ابدأ التنطيط", kick: "اشوط", replay: "العب تاني",
@@ -85,10 +85,6 @@ export function PixelKickups({
         pitch?.toggleAttribute("data-hit", hit);
       }
       needle?.style.setProperty("--progress", `${position * 100}%`);
-      const lift = position <= 0.44
-        ? 14 + 52 * Math.sin(position / 0.44 * Math.PI / 2)
-        : 66 * (1 - ((position - 0.44) / 0.56) ** 2);
-      pitch?.style.setProperty("--lift", `${lift}px`);
       if (position === 1) {
         drop();
         return;
@@ -100,7 +96,6 @@ export function PixelKickups({
     return () => {
       cancelAnimationFrame(frame);
       pitch.removeAttribute("data-hit");
-      pitch.style.removeProperty("--lift");
       needle.style.removeProperty("--progress");
     };
   }, [round, duration, steady]);
@@ -152,7 +147,6 @@ export function PixelKickups({
         <div ref={field} className={styles.pitch} aria-hidden="true" data-round={round} data-steady={steady} dir="ltr">
           <span className={styles.pitchMark} />
           <span className={styles.player}><PixelCharacter size="roam" pose={pose} /></span>
-          <span className={styles.ball} />
           {won && <>
             <span className={styles.spark}><Glyph name="spark" /></span>
             <span className={styles.spark}><Glyph name="spark" /></span>

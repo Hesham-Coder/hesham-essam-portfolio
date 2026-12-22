@@ -7,6 +7,11 @@ import { copy, type Language } from "./copy";
 import { Glyph } from "./icons";
 import { PixelCharacter, type Pose } from "./PixelCharacter";
 import { pixelHints, pixelPaths, type PixelAction, type PixelContext, type PixelHint } from "./pixel-guide";
+import { answer, type Answer } from "./pixel-answers";
+import { isNoted } from "./pixel-brain";
+import { PixelResident } from "./PixelResident";
+import { PixelBubble } from "./PixelBubble";
+import { PixelChat, type Brief } from "./PixelChat";
 import type { PixelBuddy } from "./usePixel";
 import styles from "./Pixel.module.css";
 
@@ -28,7 +33,7 @@ export function PixelScene({
     return () => clearTimeout(timer);
   }, []);
   const flyIn = arriving && buddy.social && !buddy.reduced && !open && !buddy.pose;
-  const pose = open ? "talk" : buddy.pose ?? (flyIn ? "fly" : buddy.social ? "wave" : "still");
+  const pose = open ? "talk" : buddy.pose ?? buddy.brain.thought?.pose ?? buddy.brain.noticed ?? (flyIn ? "fly" : buddy.social ? "wave" : "still");
   return (
     <button
       type="button"
@@ -40,7 +45,7 @@ export function PixelScene({
       onClick={onAsk}
     >
       <span className={styles.sceneArt} data-away={!!buddy.dragging || buddy.trip?.kind === "drop"} data-pixel-handle={!open && buddy.social && !buddy.reduced ? "" : undefined}>
-        <span className={styles.note} aria-hidden="true">{lang === "ar" ? "خرجت أتمشّى!" : "Out for a stroll!"}</span>
+        <span className={styles.note} aria-hidden="true">{buddy.resident ? lang === "ar" ? "أنا تحت! نادي عليّا" : "I’m down below! Call me" : lang === "ar" ? "خرجت أتمشّى!" : "Out for a stroll!"}</span>
         <span className={styles.orbit} aria-hidden="true" />
         <span className={styles.twinkle} aria-hidden="true"><Glyph name="spark" /></span>
         <span className={styles.sceneGlint} aria-hidden="true"><Glyph name="spark" /></span>
@@ -58,31 +63,49 @@ export function PixelDock({ context, open, revision, buddy }: ContextProps & { o
   return <PixelCharacter key={`${context}-${revision}`} pose={pose} size="dock" costume={buddy.costume} />;
 }
 
-export function PixelOverlay({ buddy }: { buddy: PixelBuddy }) {
+export function PixelOverlay({ buddy, lang, onAction, open, calm, onAsk }: { buddy: PixelBuddy; lang: Language; onAction: (action: PixelAction) => void; open: boolean; calm: boolean; onAsk: () => void }) {
+  const { thought, reply, dismiss, hold } = buddy.brain;
   return <>
-    {buddy.line && <span aria-hidden="true" data-quip={buddy.pose} className={styles.quip}>
+    {buddy.resident && <PixelResident buddy={buddy} lang={lang} open={open} calm={calm} onAsk={onAsk} />}
+    {thought && !buddy.line && <PixelBubble key={thought.text} thought={thought} lang={lang} costume={buddy.costume} onDismiss={dismiss} onHold={hold}
+      onReply={(value) => { const action = reply(value); if (action) onAction(action); }} />}
+    {buddy.trip?.say && <span className={styles.heard} role="status">{buddy.trip.say[0]}</span>}
+    {buddy.line && !buddy.resident && <span aria-hidden="true" data-quip={buddy.pose} className={styles.quip}>
       <PixelCharacter size="roam" costume={buddy.costume} pose={buddy.pose ?? "wink"} />
       {buddy.line}
     </span>}
     {buddy.dragging && <span data-pixel-drag style={{ transform: `translate3d(${buddy.dragging.x}px,${buddy.dragging.y}px,0) translate(-50%,-12%)` }} className={styles.drag}><PixelCharacter size="roam" pose="hang" costume={buddy.costume} /></span>}
-    {buddy.trip && <Suspense fallback={null}><PixelFlight trip={buddy.trip} costume={buddy.costume} onEnd={buddy.finishTrip} onCatch={buddy.catchRunner} /></Suspense>}
+    {buddy.trip && !buddy.resident && <Suspense fallback={null}><PixelFlight trip={buddy.trip} costume={buddy.costume} onEnd={buddy.finishTrip} onCatch={buddy.catchRunner} /></Suspense>}
   </>;
 }
 
-function getHint(lang: Language, context: PixelContext, buddy: PixelBuddy, ideas: number, projects: readonly Project[]): PixelHint {
+function getHint(lang: Language, context: PixelContext, buddy: PixelBuddy, ideas: number, projects: readonly Project[], project?: Project): PixelHint {
   const hints = pixelHints[lang];
   const ar = lang === "ar";
   if (context === "welcome" && buddy.welcomeBack) {
-    return { ...hints.welcome, message: ar ? "نورت تاني! الشاي جاهز. نكمّل فرجة على شغل هشام؟" : "Welcome back! I’ve got a fresh pot of tea. Shall we look at the projects?" };
+    return { ...hints.welcome, message: ar ? "نورت تاني! الشاي جاهز. أساعدك في إيه النهارده؟" : "Welcome back! The tea’s ready. What can I help you with today?" };
   }
   if ((context === "project" || context === "diagram") && buddy.returning) {
     return { ...hints.explored, message: ar ? "رجعت له تاني؟ شكله دخل مزاجك! تقدر ترفقه برسالتك وتقول لهشام إيه اللي عجبك فيه." : "Back for another look? Attach this project to your message and tell Hesham which detail caught your eye." };
+  }
+  if (project && (context === "project" || context === "diagram")) {
+    // Projects added from just a link have no design notes to point at.
+    const noted = isNoted(project);
+    if (!noted && project.embeddable) return {
+      message: ar ? "ده موقع شغال فعلًا. دوس «مباشر» وجرّبه بنفسك من هنا." : "This one’s a real, working site. Press Live and try it right here.",
+      label: ar ? "فين زرار المباشر؟" : "Where’s the Live button?",
+      action: { point: "live" },
+    };
+    if (!noted) return {
+      ...hints.explored,
+      message: ar ? "اتفرّج على المشروع براحتك. لو عايز حاجة شبهه، ارفقه برسالتك لهشام." : "Take a look around. If you’d like something similar, attach it to your message for Hesham.",
+    };
   }
   if (context === "work" && buddy.seen.length >= 2) {
     const nextProject = projects.find(({ slug }) => !buddy.seen.includes(slug));
     if (nextProject) {
       return {
-        message: ar ? "عينك حلوة! لسه فيه مشروع ما شفتوش. أفتحهولك؟" : "You’ve got a good eye. I saved another project for you. Want a peek?",
+        message: ar ? "لسه فيه مشروع ما شفتوش. أفتحهولك؟" : "There’s one more project you haven’t seen. Shall I open it?",
         label: ar ? `افتح ${nextProject.title}` : `Open ${nextProject.title}`,
         action: { open: `project-${nextProject.slug}` },
       };
@@ -96,7 +119,7 @@ function getHint(lang: Language, context: PixelContext, buddy: PixelBuddy, ideas
     };
   }
   if (context === "welcome" && buddy.hesitant) {
-    return { ...hints.welcome, message: ar ? "ممكن تبدأ بمشروع واحد. أفتح لك قائمة المشاريع وتختار اللي يلفت نظرك؟" : "You can start with one project. I can open Hesham’s work and you can pick whichever preview catches your eye." };
+    return { ...hints.welcome, message: ar ? "محتار تبدأ منين؟ قولي جاي ليه وأنا أوصّلك." : "Not sure where to start? Tell me why you’re here and I’ll take you there." };
   }
   if (context === "work" && buddy.hesitant) {
     return { ...hints.work, message: ar ? "لو حابب تبدأ بحاجة بسيطة، أقدر أشاور لك على مشروع. افتح صورته عشان تكبّرها." : "If you’d like somewhere to start, I can point out a project. Select its preview to see it up close." };
@@ -112,24 +135,36 @@ function getHint(lang: Language, context: PixelContext, buddy: PixelBuddy, ideas
 }
 
 export function PixelGuide({
-  lang, context, revision, achievement, onDismiss, onAction, buddy, ideas, projects = [],
+  lang, context, revision, achievement, onDismiss, onAction, buddy, ideas, projects = [], project, chat = false, onTour, onBrief,
 }: ContextProps & {
   lang: Language;
   ideas: number;
   achievement?: string;
   projects?: readonly Project[];
+  project?: Project;
+  chat?: boolean;
+  onBrief: (brief: Brief) => void;
+  onTour?: () => void;
   onDismiss: () => void;
   onAction: (action: PixelAction) => void;
 }) {
   const t = copy[lang];
   const ar = lang === "ar";
-  const hint = getHint(lang, context, buddy, ideas, projects);
+  const hint = getHint(lang, context, buddy, ideas, projects, project);
   const close = useRef<HTMLButtonElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
   const [play, setPlay] = useState(false);
+  const [asked, setAsked] = useState<{ question: string; reply: Answer }>();
+  const [writing, setWriting] = useState(chat);
+  function act(action: PixelAction) {
+    setAsked(undefined);
+    if ("chat" in action) setWriting(true);
+    else onAction(action);
+  }
   const home = context === "welcome";
+  const glasses = ar ? "بالراحة يا عم، النضارة لسه جديدة!" : "Easy there, I just got these glasses!";
   const pose: Pose = buddy.pose === "wink" ? "wink" : context === "ticket" || context === "saved" ? "cheer"
-    : context === "contact" || context === "lab" ? "think" : buddy.returning ? "photo" : home ? "wave" : "talk";
+    : context === "contact" || context === "lab" ? "think" : buddy.returning ? "photo" : "talk";
 
   useEffect(() => {
     close.current?.focus({ preventScroll: true });
@@ -159,12 +194,28 @@ export function PixelGuide({
           <span style={{ backgroundImage: `url("${withBase("/images/idea-os/pixel-flying.webp")}")` }} />
           {ar ? "نزّل استيكر بيكسل" : "Download your Pixel sticker"} <Glyph name="external" />
         </a>}
-      </Suspense> : <>
+      </Suspense> : asked ? <>
+        <div className={styles.conversation} data-pixel-track data-pixel-reply>
+          <PixelCharacter key={asked.question} pose="talk" size="guide" costume={buddy.costume} />
+          <div className={styles.speech} aria-live="polite"><p className={styles.asked}><bdi>{asked.question}</bdi></p>{asked.reply.text}</div>
+        </div>
+        <div className={styles.guideActions}>
+          {asked.reply.label && <button type="button" className={styles.cta} onClick={() => {
+            const { action, forward } = asked.reply;
+            if (forward) onBrief({ topic: 3, text: forward });
+            else if (action) act(action);
+          }}>{asked.reply.label} <Glyph name="arrow" /></button>}
+          <div className={styles.chatNav}><button type="button" onClick={() => setAsked(undefined)}>{ar ? "رجوع" : "Back"}</button></div>
+        </div>
+      </> : home || writing ? <PixelChat first={writing ? "kind" : "start"} key={String(writing)} lang={lang} projects={projects} costume={buddy.costume} playButton={playButton}
+        greeting={buddy.pose === "wink" ? glasses : hint.message}
+        onAction={act} onBrief={onBrief} onTour={onTour} onDismiss={onDismiss}
+        onPlay={() => { buddy.startPlay(); setPlay(true); }} /> : <>
         <div className={styles.conversation} data-pixel-track>
           <PixelCharacter key={`${context}-${revision}`} pose={pose} size="guide" costume={buddy.costume} />
           <p className={styles.speech} aria-live="polite">
             {achievement && (context !== "saved" || ideas > 0) && <strong><bdi>{achievement}</bdi></strong>}
-            {buddy.pose === "wink" ? (ar ? "بالراحة يا عم، النضارة لسه جديدة!" : "Easy there, I just got these glasses!") : hint.message}
+            {buddy.pose === "wink" ? glasses : hint.message}
           </p>
         </div>
         <div className={styles.guideActions}>
@@ -172,15 +223,27 @@ export function PixelGuide({
             {hint.label} <Glyph name="arrow" />
           </button>
           <div className={styles.paths} role="group" aria-label={t.desktop.shortcuts}>
-            {pixelPaths.filter(({id}) => !home || id === "contact").map(({ id, icon }) => <button key={id} type="button" onClick={() => onAction({ open: id })}>
-              <Glyph name={icon} /> {home && id === "contact" ? (ar ? "عندي فكرة مشروع" : "I have a project") : t.apps[id][0]}
+            {onTour && <button type="button" data-start-tour onClick={onTour}><Glyph name="spark" />{ar ? "جولة في ٦٠ ثانية" : "60-second tour"}</button>}
+            {pixelPaths.map(({ id, icon }) => <button key={id} type="button" onClick={() => onAction({ open: id })}>
+              <Glyph name={icon} /> {t.apps[id][0]}
             </button>)}
-            {home && <button type="button" onClick={() => onAction({open:"pop"})}>{ar ? "محتار؟ جرّب آلة الأفكار" : "Help me find an idea"}</button>}
             <button type="button" data-pixel-play ref={playButton} onClick={() => { buddy.startPlay(); setPlay(true); }}><Glyph name="spark" />{ar ? "العب مع بيكسل" : "Play with Pixel"}</button>
-            {home && <button type="button" onClick={onDismiss}>{ar ? "هستكشف بنفسي" : "I’ll explore on my own"}</button>}
           </div>
         </div>
       </>}
+      {!play && <form className={styles.ask} data-pixel-ask onSubmit={(event) => {
+        event.preventDefault();
+        const field = event.currentTarget.elements.namedItem("question") as HTMLInputElement;
+        const question = field.value.trim();
+        if (!question) return;
+        field.value = "";
+        buddy.soundFx("talk");
+        setAsked({ question, reply: answer(question, lang, projects) });
+      }}>
+        <input name="question" dir="auto" maxLength={160} autoComplete="off" enterKeyHint="send"
+          aria-label={ar ? "اسأل بيكسل" : "Ask Pixel"} placeholder={ar ? "اسألني: السعر؟ الخبرة؟" : "Ask me: pricing? experience?"} />
+        <button type="submit">{ar ? "اسأل" : "Ask"}</button>
+      </form>}
     </aside>
   );
 }

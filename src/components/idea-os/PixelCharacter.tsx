@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { withBase } from "@/lib/site";
 import styles from "./PixelCharacter.module.css";
 
 export type Pose = keyof typeof frames;
 
-type PixelSize = "scene" | "guide" | "dock" | "roam";
+type PixelSize = "scene" | "guide" | "dock" | "roam" | "show";
 
 // Each cel is a separate, fully inked drawing. The two motion rows are
 // contact, passing and high poses on alternating strides.
@@ -19,6 +19,20 @@ const sheets = {
   play: withBase("/images/idea-os/pixel-play.webp"),
   antics: withBase("/images/idea-os/pixel-antics.webp"),
 };
+// Sheets that are decoded and can be drawn without a blank frame.
+const ready = new Set<string>([sheets.classic]);
+const loading = new Map<string, Promise<void>>();
+function loadSheet(url: string) {
+  let job = loading.get(url);
+  if (!job) {
+    const sheet = new Image();
+    sheet.fetchPriority = "low";
+    sheet.src = url;
+    job = sheet.decode().then(() => { ready.add(url); }, () => { loading.delete(url); });
+    loading.set(url, job);
+  }
+  return job;
+}
 type Cel = readonly [keyof typeof sheets, number];
 const frames = {
   run: ["motion", 0], leap: ["motion", 4], scramble: ["motion", 8], balance: ["motion", 12],
@@ -37,7 +51,7 @@ const frames = {
   walk: ["step", 0], hang: ["step", 6], land: ["step", 7], climb: ["step", 8],
   shy: ["antics", 0], cool: ["antics", 1], dizzy: ["antics", 2],
   tea: ["antics", 3], photo: ["antics", 4], tune: ["antics", 5],
-  dance: ["antics", 6], dust: ["classic", 7], peek: ["classic", 2],
+  dance: ["antics", 6], up: ["step", 8], dust: ["classic", 7], peek: ["classic", 2],
 } satisfies Record<string, Cel>;
 const animated = new Set<Pose>(["run", "leap", "scramble", "balance", "push", "polish", "cap", "magic"]);
 
@@ -142,14 +156,52 @@ function Face({ id, profile, talking }: { id: string; profile: keyof typeof face
   </svg>;
 }
 
-export function PixelCharacter({ pose, size, costume = false }: { pose: Pose; size: PixelSize; costume?: boolean }) {
+// Mouth corners and jaw depth measured on each drawing in 360-unit cel space.
+// Multi-frame action strips keep their original ink instead of a floating mouth.
+const lipMarks: Partial<Record<Pose, [number, number, number, number, number]>> = {
+  talk: [173, 121, 220, 111, 34], wave: [173, 121, 220, 111, 34],
+  wink: [135, 133, 188, 118, 32], peek: [135, 133, 188, 118, 32],
+  fly: [215, 101, 258, 94, 31], sit: [168, 125, 213, 115, 20],
+  think: [141, 95, 190, 110, 12], point: [182, 133, 211, 128, 22],
+  tea: [175, 110, 222, 102, 29], surrender: [186, 112, 233, 103, 33],
+  sneak: [200, 136, 249, 131, 12], suspicious: [163, 145, 173, 147, 10],
+};
+
+function SpeechMouth({ pose }: { pose: Pose }) {
+  const mark = lipMarks[pose];
+  if (!mark) return null;
+  const [x, y, right, top, depth] = mark;
+  const angle = Math.atan2(top - y, right - x) * 180 / Math.PI;
+  const width = Math.hypot(right - x, top - y);
+  return <svg viewBox="0 0 360 360" className={styles.speech} focusable="false">
+    <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${width / 48} ${depth / 34})`}>
+      <path d="M0 0Q24 6 48 0Q45 34 26 34Q8 34 0 0" fill="#ed9458" />
+      <g className={styles.jaw}>
+        <path d="M0 0Q23 6 48 0Q43 31 26 31Q9 31 0 0Z" fill="#42180f" stroke="#31140d" strokeWidth="2.2"/>
+        <path d="M4 2Q24 8 44 2Q42 10 25 11Q9 10 4 2" fill="#fff3ce" />
+        <path d="M15 24Q24 18 35 25Q28 33 15 24" fill="#ed6250" />
+      </g>
+    </g>
+  </svg>;
+}
+
+export function PixelCharacter({ pose: wanted, size, costume = false }: { pose: Pose; size: PixelSize; costume?: boolean }) {
   const frame = useRef<HTMLSpanElement>(null);
+  // Hold the last drawing until the next one has arrived, so he never blinks out.
+  const wantedSheet = sheets[frames[wanted][0]];
+  const [pose, setPose] = useState<Pose>(wanted);
+  if (pose !== wanted && ready.has(wantedSheet)) setPose(wanted);
+  useEffect(() => {
+    let current = true;
+    void loadSheet(wantedSheet).then(() => { if (current && ready.has(wantedSheet)) setPose(wanted); });
+    return () => { current = false; };
+  }, [wanted, wantedSheet]);
   const id = `pixel-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
 
   useEffect(() => {
     const element = frame.current;
     const scene = element?.closest<HTMLElement>("[data-pixel-track]");
-    if (!element || !scene || size === "dock") return;
+    if (!element || !scene || size === "dock" || size === "show") return;
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const listeners = new AbortController();
@@ -177,15 +229,18 @@ export function PixelCharacter({ pose, size, costume = false }: { pose: Pose; si
         if (!width || !height) return;
         const dx = Math.max(-1, Math.min(1, (x - left - width / 2) / (width / 2)));
         const dy = Math.max(-1, Math.min(1, (y - top - height / 2) / (height / 2)));
-        element.style.setProperty("--look-x", `${dx * 3}px`);
+        element.style.setProperty("--look-x", `${dx * 3 * (scene?.dataset.facing === "-1" ? -1 : 1)}px`);
         element.style.setProperty("--look-y", `${dy * 1.8}px`);
         element.style.setProperty("--look-active", "1");
       });
     }
 
     const options = { passive: true, signal: listeners.signal };
-    scene.addEventListener("pointermove", move, options);
-    scene.addEventListener("pointerleave", reset, options);
+    // On the home page he watches the visitor anywhere, not only when they touch him.
+    const everywhere = size === "scene" || !!element.closest("[data-pixel-resident]");
+    const watched = everywhere ? document : scene;
+    watched.addEventListener("pointermove", move as EventListener, options);
+    (everywhere ? document.documentElement : scene).addEventListener("pointerleave", reset, options);
     preference.addEventListener("change", reset, options);
     return () => {
       listeners.abort();
@@ -194,16 +249,21 @@ export function PixelCharacter({ pose, size, costume = false }: { pose: Pose; si
   }, [size]);
 
   useEffect(() => {
-    if (size !== "scene") return;
+    if (size !== "scene" || !frame.current) return;
+    const shell = frame.current.closest("main");
     // Queue the smaller gesture and step sheets after the first paint.
     const timer = window.setTimeout(() => {
-      for (const url of [sheets.step, sheets.antics, sheets.play]) {
-        const sheet = new Image();
-        sheet.fetchPriority = "low";
-        sheet.src = url;
-      }
+      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        shell?.matches('[data-motion="essential"], [data-pixel-personality="quiet"], [data-pixel-personality="offline"]')) return;
+      for (const url of [sheets.step, sheets.play]) void loadSheet(url);
     }, 1100);
-    return () => clearTimeout(timer);
+    // The rest follow once the page is quiet, so no pose appears late.
+    const later = window.setTimeout(() => {
+      const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      if (saving || shell?.matches('[data-motion="essential"], [data-pixel-personality="offline"]')) return;
+      for (const url of [sheets.antics, sheets.mischief, sheets.motion]) void loadSheet(url);
+    }, 4500);
+    return () => { clearTimeout(timer); clearTimeout(later); };
   }, [size]);
 
   const [sheet, frameIndex] = frames[pose];
@@ -229,7 +289,8 @@ export function PixelCharacter({ pose, size, costume = false }: { pose: Pose; si
       </svg>}
       <span className={styles.cel} data-sheet={activeSheet} data-frame={cel}
         data-strip={strip ? animated.has(pose) ? "sequence" : "still" : undefined} style={style}>
-        {face && <Face id={id} profile={cel === 0 ? "greeting" : "idle"} talking={pose === "talk"} />}
+        {face && <Face id={id} profile={cel === 0 ? "greeting" : "idle"} talking={pose === "talk" && size !== "show"} />}
+        {size === "show" && <SpeechMouth pose={pose} />}
       </span>
     </span>
   );

@@ -1,9 +1,12 @@
 import type { Point, Step } from "./PixelFlight";
 
 type RoamingSpace = {
+  origin?: Point;
   scene?: DOMRect;
   character?: DOMRect;
   frame?: DOMRect;
+  edgeOnly?: boolean;
+  shortcuts: DOMRect[];
   others: DOMRect[];
   top: number;
   bottom: number;
@@ -45,7 +48,7 @@ function exposedRoof(box: DOMRect, spot: Point, spriteWidth: number) {
 }
 
 export function planRoam(space: RoamingSpace) {
-  const { frame, character, scene, top, bottom, dock, width, turn, cursor } = space;
+  const { origin, frame, character, scene, shortcuts, top, bottom, dock, width, turn, cursor } = space;
   const viewportWidth = window.innerWidth;
   const height = bottom - top;
   if (height < 72) return;
@@ -53,7 +56,8 @@ export function planRoam(space: RoamingSpace) {
   const home = character ? center(character) : dock;
   const homeSize = character ? character.width / width : .34;
   const route: Step[] = [];
-  const spriteWidth = Math.min(117, Math.max(65, viewportWidth * .081), height * .23, viewportWidth * .23);
+  const compact = viewportWidth <= 820 || height < 340;
+  const spriteWidth = Math.min(compact ? 57 : 117, Math.max(48, viewportWidth * .081), height * .23, viewportWidth * .23);
   const size = spriteWidth / width;
   const halfHeight = spriteWidth * .42;
   const limit = spriteWidth / 2 + 6;
@@ -65,24 +69,54 @@ export function planRoam(space: RoamingSpace) {
     x: between(x, limit, viewportWidth - limit),
     y: between(y, upper, floor),
   });
-  const highNear = point(across(.19), top + height * .21);
-  const highFar = point(across(.86), top + height * .21);
-  const midFar = point(across(.78), top + height * .59);
+  const highNear = point(across(compact ? .11 : .19), top + height * .17);
+  const highFar = point(across(compact ? .91 : .86), top + height * .17);
+  const midFar = point(across(compact ? .91 : .78), top + height * .59);
   const floorFar = point(across(.86), floor);
   const floorNear = point(across(.24), floor);
   const lookAt = (destination: Point) => () => cursor().x - destination.x;
-  let previous = home;
+  let previous = origin ?? home;
 
   function move(destination: Point, step: Omit<Step, "to">) {
     const stepWidth = (step.size ?? size) * width;
     const headroom = Math.max(0, Math.min(previous.y, destination.y) - top - stepWidth * .42 - 5);
-    route.push({ size, ...step, arc: step.arc ? Math.min(step.arc, headroom) : undefined, to: () => destination });
+    const flightTime = step.pose === "fly" ? Math.min(distance(previous, destination) * 1.3, 1700) : 0;
+    route.push({
+      size, ...step,
+      duration: Math.max(step.duration, flightTime),
+      arc: step.arc ? Math.min(step.arc, headroom) : undefined,
+      to: () => destination,
+    });
     previous = destination;
   }
 
   function spring(destination: Point, stepWidth: number, arc: number) {
     move(destination, { duration: 560, pose: "leap", size: stepWidth / width, arc });
     move(destination, { duration: 155, pose: "land", size: stepWidth / width });
+  }
+
+  // Without a free margin beside the window there is nowhere to go politely.
+
+  if (frame && (space.edgeOnly || compact)) {
+    const leftRoom = Math.max(0, frame.left);
+    const rightRoom = Math.max(0, viewportWidth - frame.right);
+    const preferredSide = space.rtl ? -1 : 1;
+    const side = leftRoom === rightRoom ? preferredSide * (turn % 2 ? -1 : 1) : leftRoom > rightRoom ? -1 : 1;
+    const sideRoom = Math.max(leftRoom, rightRoom);
+    const edgeWidth = Math.min(spriteWidth, Math.max(35, sideRoom - 12));
+    const edgeSize = edgeWidth / width;
+    const inset = Math.max(edgeWidth / 2 + 4, sideRoom * .5);
+    const x = side < 0 ? inset : viewportWidth - inset;
+    const ledge = { x, y: bottom - edgeWidth * .39 };
+    const high = { x, y: top + height * (turn % 2 === 0 ? .24 : .14) };
+    const nearby = previous.y < top + height * .47 ? high : ledge;
+    move(nearby, { duration: 640, pose: "fly", size: edgeSize, easing: "arrive", arc: 16 });
+    if (nearby === ledge) move(high, { duration: 1050, pose: "fly", size: edgeSize, easing: "arrive" });
+    if (sideRoom > edgeWidth && clearPause(high, edgeWidth)) {
+      move(high, { duration: 1050, pose: "wink", size: edgeSize, look: () => -side, catchable: true });
+    }
+    move(ledge, { duration: 1500, pose: "parachute", size: edgeSize, easing: "fall" });
+    return { home, homeSize, route };
   }
 
   function climbWindow() {
@@ -149,13 +183,34 @@ export function planRoam(space: RoamingSpace) {
     return landings.find((spot) => clearPause(spot, spriteWidth));
   }
 
-  if (turn % 4 === 3) {
+  function inspectShortcut() {
+    const inspectWidth = Math.min(65, spriteWidth);
+    const towardIcons = space.rtl ? 1 : -1;
+    const visible = shortcuts.filter((box) => box.top >= top && box.bottom <= bottom);
+    const start = turn % Math.max(1, visible.length);
+    const ordered = [...visible.slice(start), ...visible.slice(0, start)];
+    for (const icon of ordered) {
+      const beside = point(towardIcons < 0 ? icon.right + inspectWidth * .65 : icon.left - inspectWidth * .65, center(icon).y);
+      const below = point(center(icon).x, icon.bottom + inspectWidth * .55);
+      const spot = [beside, below].find((candidate) =>
+        distance(candidate, center(icon)) < inspectWidth * 2 && clearPause(candidate, inspectWidth));
+      if (!spot) continue;
+      move(spot, { duration: 680, pose: "fly", size: inspectWidth / width, arc: 30, easing: "arrive" });
+      move(spot, { duration: 980, pose: "peek", size: inspectWidth / width, look: () => center(icon).x - spot.x });
+      return true;
+    }
+    return false;
+  }
+
+
+  if (turn % 4 === 3 || (!frame && turn % 4 === 1)) {
     // A little peek around the outside of the desktop, away from the icon rail.
     const side = space.rtl ? 1 : -1;
     const edge = { x: side === 1 ? spriteWidth * .17 : viewportWidth - spriteWidth * .17, y: highNear.y };
     const sign = point(across(.26), floor);
-    move(highNear, { duration: 520, pose: "sneak", arc: 18 });
-    if (clearPause(edge, spriteWidth)) {
+    const visited = inspectShortcut();
+    if (!visited) move(highNear, { duration: 520, pose: "fly", arc: 18 });
+    if (!compact && clearPause(edge, spriteWidth)) {
       move(edge, { duration: 420, pose: "run", easing: "arrive" });
       move(edge, { duration: 1140, pose: "edge", look: () => -side });
     }
@@ -163,7 +218,7 @@ export function planRoam(space: RoamingSpace) {
     if (clearPause(sign, spriteWidth)) move(sign, { duration: 1230, pose: "point", look: () => direction, catchable: true });
     move(highFar, { duration: 940, pose: "fly", arc: 24 });
   } else if (turn % 4 === 0) {
-    const aim = point(across(.13), home.y - spriteWidth * .7);
+    const aim = point(across(.13), previous.y - spriteWidth * .7);
     const candidates = [
       aim,
       ...[aim.x, home.x, highNear.x, across(.32), across(.43), scene?.left, scene?.right]
@@ -172,7 +227,7 @@ export function planRoam(space: RoamingSpace) {
     ];
     const reach = Math.max(175, viewportWidth * .35);
     const pause = candidates
-      .filter((candidate) => distance(home, candidate) >= spriteWidth * .48 && distance(home, candidate) <= reach)
+      .filter((candidate) => distance(previous, candidate) >= spriteWidth * .48 && distance(previous, candidate) <= reach)
       .sort((a, b) => distance(aim, a) - distance(aim, b))
       .find((candidate) => clearPause(candidate, spriteWidth));
 
@@ -203,7 +258,7 @@ export function planRoam(space: RoamingSpace) {
     }
   } else if (turn % 4 === 1) {
     const roofRoom = frame ? frame.top - top : 0;
-    const roofWidth = Math.min(spriteWidth, (roofRoom - 7) / .81);
+    const roofWidth = Math.min(spriteWidth, (roofRoom + 7) / .81);
     const canPerch = frame && roofWidth >= 36 && frame.width >= roofWidth * 3;
     if (canPerch) {
       const offset = roofWidth * .63;
@@ -214,7 +269,7 @@ export function planRoam(space: RoamingSpace) {
       const seat = { x: direction === 1 ? right : left, y };
       const clearRoof = right - left >= roofWidth * 2 && space.others.every((box) =>
         box.bottom <= y - roofWidth * .45 || box.top >= frame.top || box.right <= left - offset || box.left >= right + offset);
-      if (clearRoof && clearPause(seat, roofWidth)) {
+      if (clearRoof && [entry, { x: (entry.x + seat.x) / 2, y }, seat].every((spot) => exposedRoof(frame, spot, roofWidth))) {
         const roofSize = roofWidth / width;
         move(entry, { duration: 655, pose: "fly", size: roofSize, easing: "arrive" });
         move(seat, { duration: 1770, pose: "walk", size: roofSize, easing: "linear", catchable: true });
