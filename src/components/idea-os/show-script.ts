@@ -27,19 +27,26 @@ export const holds = [
 ] as const;
 export type Hold = typeof holds[number]["id"];
 export const cursorFound = 59.9;
+const voices = { ar: arVoice, en: enVoice };
 export const actAt = (seconds: number) => Math.max(0, acts.findLastIndex(act => seconds >= act.at));
 
 // Each sample represents the strength of the voice alone on the final timeline.
 export function voiceLevel(seconds: number, lang: Language) {
-  const { levels, fps } = lang === "ar" ? arVoice : enVoice;
-  const index = Math.floor(seconds * fps);
-  return parseInt(levels[index] ?? "0", 16) / 15;
+  const { levels, fps } = voices[lang];
+  return loudness(levels, seconds * fps);
+}
+
+// The samples are 40 ms apart, so the mouth travels between them.
+function loudness(levels: string, at: number) {
+  const index = Math.floor(at);
+  const [now, next] = [index, index + 1].map((sample) => parseInt(levels[sample] ?? "0", 16) / 15);
+  return now + (next - now) * (at - index);
 }
 
 // What Pixel says while the show waits. The recordings share these names.
 export const prompts = {
   files: ["ابدأ بالملف الأخضر، وأنا معاك خطوة بخطوة.", "Start with the green folder. I’ll guide you through it."],
-  "files-lost": ["الماوس في ملف من دول. ابدأ بالأخضر، وأنا معاك.", "Your cursor’s in one of these. Start with the green one. I’m with you."],
+  "files-lost": ["ممم… الماوس في ملف من دول. ابدأ بالأخضر، وأنا معاك.", "Your cursor’s in one of these. Start with the green one. I’m with you."],
   guard: ["لأ لأ لأ! ده مفاجأة! خلّيه للآخر.", "Not yet, that’s the surprise! Save it for last."],
   clinic: ["دوس على شاشة التليفون، وهنفتح الخدمات.", "Tap the phone, and we’ll open the services."],
   book: ["دوس على الغلاف، ونفتح الكتاب سوا.", "Tap the cover, and we’ll open it together."],
@@ -55,8 +62,8 @@ export const prompts = {
 export type Prompt = keyof typeof prompts;
 
 export function promptLevel(seconds: number, lang: Language, name: Prompt) {
-  const voice = lang === "ar" ? arVoice : enVoice;
-  return parseInt(voice.prompts[name][Math.floor(seconds * voice.fps)] ?? "0", 16) / 15;
+  const voice = voices[lang];
+  return loudness(voice.prompts[name], seconds * voice.fps);
 }
 
 // Absolute foreground time, shared with the dialogue and foley mix.
@@ -83,7 +90,22 @@ const script = [
   [71.75, 75, "إنت عليك الفكرة… والشاي عليّا!", "You bring the idea. I’ll bring the tea!"],
 ] as const;
 
+const spokenLines = script.filter((cue) => !cue[4]);
+
 export function dialogue(seconds: number, lang: Language) {
-  const cue = script.find(([from, until]) => seconds >= from && seconds < until);
-  return { text: cue?.[lang === "ar" ? 2 : 3], speaking: Boolean(cue && !cue[4]) };
+  let cue = script.find(([from, until]) => seconds >= from && seconds < until);
+  // A line that runs into a sound effect finishes first.
+  const running = spokenLines.findLastIndex(([from]) => seconds >= from);
+  if (cue?.[4] && seconds < (voices[lang].words[running]?.at(-1) ?? 0)) cue = spokenLines[running];
+  return {
+    text: cue?.[lang === "ar" ? 2 : 3], speaking: Boolean(cue && !cue[4]),
+    said: cue && !cue[4] ? wordsBy(voices[lang].words[running], seconds) : undefined,
+  };
 }
+
+// How many words he has begun. Reading leads the ear by a blink.
+const wordsBy = (times: number[], seconds: number) => times.slice(0, -1).filter((time) => time <= seconds + .06).length;
+
+/** How many words of a spoken direction have been heard. */
+export const promptWords = (seconds: number, lang: Language, name: Prompt) => wordsBy(voices[lang].promptWords[name], seconds);
+

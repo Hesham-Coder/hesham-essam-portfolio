@@ -3,7 +3,6 @@
   "url": "https://www.satt-eg.org/ar",
   "published": true,
   "live": true,
-<<<<<<< HEAD
   "repoUrl": "https://github.com/Hesham-Coder/SATT",
   "stack": [
     "Next.js 15",
@@ -15,9 +14,7 @@
     "Playwright"
   ],
   "tech": "Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 · PostgreSQL · Jose JWT · bcryptjs · Zod · UploadThing · Sharp · Jest · React Testing Library · Playwright",
-=======
   "order": 3,
->>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
   "ar": {
     "title": "منصة مؤسسة SATT",
     "headline": "منصة علمية ثنائية اللغة (عربي/إنجليزي) مع لوحة إدارة محمية بالكامل.",
@@ -25,11 +22,8 @@
     "sector": "مؤسسة غير ربحية · نظام محتوى ثنائي",
     "status": "يعمل في الإنتاج",
     "facts": "32 التزامًا · مطوّر وحيد",
-<<<<<<< HEAD
     "altDesktop": "لقطة سطح المكتب لموقع مؤسسة SATT المباشر بالنسخة العربية",
     "altMobile": "لقطة الجوال لموقع مؤسسة SATT المباشر بالنسخة العربية",
-=======
->>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
     "problem": "احتاجت الجمعية العلمية للعلاج الموجه منصة موحدة بالعربية والإنجليزية تتيح للفريق غير التقني إدارة المؤتمرات والأبحاث والأطباء والرسائل.",
     "role": "مطوّر Full-Stack وحيد (32 التزامًا) مسؤول عن المعمارية، قاعدة البيانات، لوحة الإدارة، الأمان، والاختبارات.",
     "decisions": "اختيار Next.js App Router وServer Actions مع Prisma للحفاظ على تزامن الحقول العربية والإنجليزية ضمن مخطط علائقي صارم الأنواع.",
@@ -52,11 +46,8 @@
     "sector": "Non-Profit · Bilingual CMS",
     "status": "In production",
     "facts": "32 commits · Solo developer",
-<<<<<<< HEAD
     "altDesktop": "Desktop view of the live SATT Foundation Arabic homepage",
     "altMobile": "Mobile view of the live SATT Foundation Arabic homepage",
-=======
->>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
     "problem": "The Scientific Association for Targeted Therapy needed a unified Arabic and English digital platform where non-technical staff could manage conferences, research articles, doctors, and incoming messages.",
     "role": "Solo full-stack developer (32 commits) owning architecture, schema design, CMS UI, security, and testing.",
     "decisions": "Chose Next.js App Router with Server Actions and Prisma over a headless third-party CMS so bilingual fields (*Ar/*En) stayed strongly typed inside one PostgreSQL schema.",

@@ -241,7 +241,8 @@ export default function ShowActor({ time, paused, reduced, lang, onTap, speaking
         write("--body-clip", mask > 0 ? `inset(-15% -15% ${mask.toFixed(2)}% -15%)` : "none");
         write("--actor-facing", String(facing));
         write("--lean-x", `${(lean.x * 7 * bodyMotion).toFixed(2)}px`);
-        write("--lean-y", `${(lean.y * 4 * bodyMotion).toFixed(2)}px`);
+        // Louder syllables lift him a little.
+        write("--lean-y", `${(lean.y * 4 * bodyMotion - (reducedMotion ? 0 : level * 2.6)).toFixed(2)}px`);
         write("--lean-angle", `${(lean.x * 3.7 * bodyMotion).toFixed(2)}deg`);
         write("--look-x", `${(gazeX * 11).toFixed(2)}px`);
         write("--look-y", `${(gazeY * 7).toFixed(2)}px`);

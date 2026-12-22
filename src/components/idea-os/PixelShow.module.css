@@ -99,6 +99,8 @@
 
 .panel { grid-area:2/1; display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; position:relative; padding:16px 20px 13px; border-top:1.5px solid #372a40; background:#fff9ee; color:#261c2c; }
 .caption { flex:1 1 365px; display:flex; align-items:center; gap:12px; font:600 clamp(16px,1.87cqw,20px)/1.48 var(--os-sans); min-height:3em; }
+.word { transition:opacity .12s ease-out; }
+.word[data-said="false"] { opacity:0; }
 .caption strong { flex:none; font:750 .84em/1.5 var(--os-display); border:1.5px solid; border-radius:8px; padding:4px 10px; background:#dccaff; box-shadow:0 2px 0; }
 .controls { display:flex; align-items:center; justify-content:flex-end; gap:6px; }
 .controls button { display:flex; align-items:center; justify-content:center; gap:5px; font:700 14px/1.2 var(--os-sans); min-height:41px; min-width:41px; border-radius:8px; border:1px solid #5c4f63; background:#fffdf7; box-shadow:0 2px 0 #3f3147; padding-inline:7px; }

@@ -164,6 +164,86 @@ def speech_bounds(path):
     return start, end
 
 
+def captions(language):
+    """The words shown on screen, from show-script.ts: one line per take, in the same order."""
+    script = (SCRIPT.parents[2] / "src/components/idea-os/show-script.ts").read_text(encoding="utf8")
+    column = 0 if language == "ar" else 1
+    prompts = {
+        name: lines[column] for name, *lines in
+        re.findall(r'^  "?([\w-]+)"?: \["([^"]+)", "([^"]+)"\],$', script, re.M)
+    }
+    spoken = [
+        lines[column] for *lines, effect in
+        re.findall(r'^  \[[\d.]+, [\d.]+, "([^"]+)", "([^"]+)"(, true)?\],$', script, re.M) if not effect
+    ]
+    if len(spoken) != len(DIALOGUE):
+        raise ValueError(f"{len(spoken)} captions for {len(DIALOGUE)} lines")
+    return spoken + [prompts[name] for name in PROMPTS]
+
+
+def word_times(path, start, end, text):
+    """When each word begins, then when the last one ends, in seconds from the start of the take.
+
+    The pauses in the recording are matched to gaps between words. Between two
+    pauses, every word takes its share of the time by length.
+    """
+    words = text.split()
+    weights = [len(re.sub(r"[^\w]|[\u064b-\u0652]", "", word)) + 1.2 for word in words]
+    report = command(
+        "ffmpeg", "-hide_banner", "-i", path, "-af", "silencedetect=noise=-38dB:d=0.09", "-f", "null", "-", capture=True
+    ).stderr
+    marks = [float(value) for value in re.findall(r"silence_(?:start|end): (-?[\d.]+)", report)]
+    quiet_parts = [(max(0, a - start), b - start) for a, b in zip(marks[::2], marks[1::2])]
+    # A breath may come before the first word.
+    opening = max((b for a, b in quiet_parts if a <= .16 and b < (end - start) / 2), default=0)
+    length = min((a for a, b in quiet_parts if b > end - start - .12), default=end - start - 0.05)
+    pauses = []
+    for a, b in quiet_parts:
+        if a <= opening or a >= length:
+            continue
+        if pauses and a - pauses[-1][1] < .1:
+            pauses[-1] = (pauses[-1][0], b)
+        else:
+            pauses.append((a, b))
+    pace = (length - opening - sum(b - a for a, b in pauses)) / sum(weights)
+
+    def misfit(first, last, duration):
+        expected = sum(weights[first:last]) * pace
+        return (duration - expected) ** 2 / expected
+
+    # best[(word, pause)]: the cheapest way to speak everything before `word`, ending at `pause`.
+    best = {(0, -1): (0, None)}
+    for index, (quiet, resume) in enumerate(pauses):
+        for word in range(1, len(words)):
+            options = []
+            for (before, last), (cost, _) in best.items():
+                if before >= word or last >= index:
+                    continue
+                since = pauses[last][1] if last >= 0 else opening
+                skipped = sum(b - a for a, b in pauses[last + 1:index])
+                comma = 0 if re.search(r"[،,.…؟?!]$", words[word - 1]) else (resume - quiet) * 1.2
+                options.append((cost + misfit(before, word, quiet - since - skipped * .5) + skipped * 1.4 + comma, (before, last)))
+            if options:
+                best[(word, index)] = min(options)
+    final = min(
+        (cost + misfit(word, len(words), length - (pauses[last][1] if last >= 0 else opening)) + sum(b - a for a, b in pauses[last + 1:]) * 1.4, (word, last))
+        for (word, last), (cost, _) in best.items()
+    )[1]
+    chain = [(len(words), None)]
+    while final is not None:
+        chain.append(final)
+        final = best[final][1]
+    chain.reverse()
+    times = []
+    for (first, pause), (last, following) in zip(chain, chain[1:]):
+        opens = pauses[pause][1] if pause is not None and pause >= 0 else opening
+        closes = pauses[following][0] if following is not None else length
+        share = (closes - opens) / sum(weights[first:last])
+        for word in range(first, last):
+            times.append(opens + share * sum(weights[first:word]))
+    return [*times, length]
+
+
 def voice_levels(levels, duration):
     samples = array("h", levels.read_bytes())
     if sys.byteorder != "little":
@@ -182,6 +262,8 @@ def render_mix(language, takes, effects, work):
     inputs = ["-i", effects]
     filters = ["[0:a]volume=-1dB[effects]"]
     tracks = []
+    lines = captions(language)
+    words = []
     for index, (path, (at, *unused)) in enumerate(zip(takes, DIALOGUE), start=1):
         start, end = speech_bounds(path)
         next_at = DIALOGUE[index][0] if index < len(DIALOGUE) else DURATION
@@ -190,6 +272,7 @@ def render_mix(language, takes, effects, work):
         tempo = max(1, (end - start + 0.055) / window)
         length = (end - start) / tempo
         delay = round(at * 1_000)
+        words.append([round(at + time / tempo, 2) for time in word_times(path, start, end, lines[index - 1])])
         print(f"{language} {at:05.2f}–{at + length:05.2f}s at {tempo:.2f}×", flush=True)
         inputs.extend(["-i", path])
         filters.append(
@@ -215,6 +298,11 @@ def render_mix(language, takes, effects, work):
     data = {
         "fps": FPS, "levels": voice_levels(levels, DURATION),
         "prompts": render_prompts(language, takes[len(DIALOGUE):], work),
+        "words": words,
+        "promptWords": {
+            name: [round(time, 2) for time in word_times(path, *speech_bounds(path), line)]
+            for name, path, line in zip(PROMPTS, takes[len(DIALOGUE):], lines[len(DIALOGUE):], strict=True)
+        },
     }
     (OUTPUT / f"{language}.json").write_text(json.dumps(data) + "\n", encoding="utf8")
     return mix

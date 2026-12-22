@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Project } from "@/content/types";
 import { withBase } from "@/lib/site";
@@ -26,6 +26,13 @@ type Props = {
   onScene: (app: string) => void;
   onClose: (contact?: boolean) => void;
 };
+
+/** A line that appears word by word as he says it. The full text is there from the start, so nothing moves. */
+function Words({ text, said }: { text: string; said?: number }) {
+  return text.split(" ").map((word, index) => <Fragment key={`${text}-${index}`}>
+    {index > 0 && " "}<span className={styles.word} data-said={said === undefined || index < said}>{word}</span>
+  </Fragment>);
+}
 
 function Folder({ index, opened = false }: { index: number; opened?: boolean }) {
   return <svg className={styles.folder} viewBox="0 0 168 138" aria-hidden="true" data-open={opened}>
@@ -179,7 +186,7 @@ export default function PixelShow({ lang, projects, slot, start, stolen, reduced
   const { caught, release } = useCursorBox(time, act, !still && !held && !reduced && !stolen);
   const line = dialogue(seconds, lang);
   const move = held && !exploring ? turn(held, ar, !!stolen, seen) : undefined;
-  const { spoken, resting, level } = useShowPrompt({ ask: move?.ask, guarding, audible, stopped, lang });
+  const { spoken, resting, level, heard } = useShowPrompt({ ask: move?.ask, guarding, audible, stopped, lang });
   const native = exploring || act === 6;
   const exit = useEffectEvent(() => {
     if (caught) release();
@@ -290,7 +297,8 @@ export default function PixelShow({ lang, projects, slot, start, stolen, reduced
       <div className={styles.panel} data-show-controls data-inviting={!!move} data-finale={act === 6}>
         <div className={styles.caption}>
           <strong>{ar ? "بيكسل" : "Pixel"}</strong>
-          <span aria-live="polite">{exploring ? (ar ? "جرّب براحتك، أنا مستنّيك." : "Take your time. I’ll wait here.") : (spoken && prompts[spoken][ar ? 0 : 1]) ?? line.text ?? acts[act][lang]}</span>
+          <span aria-live="polite">{exploring ? (ar ? "جرّب براحتك، أنا مستنّيك." : "Take your time. I’ll wait here.") : spoken ? <Words text={prompts[spoken][ar ? 0 : 1]} said={reduced ? undefined : heard} />
+            : line.text ? <Words text={line.text} said={reduced ? undefined : line.said} /> : acts[act][lang]}</span>
         </div>
         <div className={styles.controls}>
           {move?.choices.map((choice, i) => <button key={choice.label} type="button" className={styles.choice}

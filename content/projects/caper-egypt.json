@@ -3,7 +3,6 @@
   "url": "https://caper-egypt.org",
   "published": true,
   "live": true,
-<<<<<<< HEAD
   "repoUrl": "",
   "stack": [
     "Django · Wagtail",
@@ -14,9 +13,7 @@
     "pytest"
   ],
   "tech": "Python · Django · Wagtail · FastAPI · Jinja2 · Gunicorn · WhiteNoise · Caddy · Docker · PostgreSQL 16 · Render · REDCap API · pytest",
-=======
   "order": 1,
->>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
   "ar": {
     "title": "CAPER Egypt — منصة التوعية الصحية",
     "headline": "نطاق واحد يجمع التوعية الطبية الثنائية وثلاث بوابات محمية.",
@@ -24,11 +21,8 @@
     "sector": "صحة عامة · معمارية متعددة الطبقات",
     "status": "يعمل في الإنتاج",
     "facts": "254 اختبارًا · مطوّر وحيد",
-<<<<<<< HEAD
     "altDesktop": "لقطة سطح المكتب لموقع CAPER Egypt التوعوي المباشر",
     "altMobile": "لقطة الجوال لموقع CAPER Egypt التوعوي المباشر",
-=======
->>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
     "problem": "احتاجت مبادرة صحة عامة إلى موقع توعوي ثنائي اللغة مع بوابات منفصلة للمشاركين والأطباء والمرضى دون نسخ بيانات المرضى من REDCap.",
     "role": "المطوّر الوحيد من بنية النشر والتوجيه إلى نمذجة المحتوى والاختبارات.",
     "decisions": "فصل بوابة /participant/* في خدمة FastAPI مستقلة مع إبقاء المحتوى التحريري خادميًا عبر Wagtail لسرعة النشر والأمان.",
@@ -51,11 +45,8 @@
     "sector": "Public Health · Multi-Service",
     "status": "In production",
     "facts": "254 tests · Sole developer",
-<<<<<<< HEAD
     "altDesktop": "Desktop view of the live CAPER Egypt public health awareness homepage",
     "altMobile": "Mobile view of the live CAPER Egypt homepage",
-=======
->>>>>>> 99f3201931d7ffe2438b33258072e4b24fbdb23f
     "problem": "A public-health initiative needed evidence-based bilingual awareness content alongside isolated participant, doctor, and patient portals—without copying sensitive REDCap records into the web database.",
     "role": "Sole developer from deployment topology and edge routing to Wagtail content modeling and test suite.",
     "decisions": "Isolated the /participant/* survey flow into a standalone FastAPI service while keeping Wagtail server-rendered for fast, accessible bilingual editorial publishing.",

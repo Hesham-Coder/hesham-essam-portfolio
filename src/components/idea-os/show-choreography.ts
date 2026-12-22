@@ -28,8 +28,8 @@ export const beats: readonly Beat[] = [
   { at: 4.85, pose: "startled", mark: ["rim", -.26, -.02], to: ["rim", -.43, .15, .96, -16], until: 5.21, locked: true, effect: "slip" },
   { at: 5.21, pose: "leap", mark: ["rim", -.43, .15, .96, -16], to: perch, until: 6.1, arc: .08, locked: true },
   { at: 6.1, pose: "land", mark: ["perch", 0, 0, .93], to: perch, until: 6.5, locked: true, effect: "dust" },
-  { at: 6.55, pose: "polish", mark: perch, locked: true },
-  { at: 7.8, pose: "wink", mark: perch, locked: true, effect: "glint" },
+  { at: 6.55, pose: "suspicious", mark: perch, locked: true },
+  { at: 8.1, pose: "wink", mark: perch, locked: true, effect: "glint" },
 
   // From here he keeps his feet on his mark. He only moves toward what he is
   // talking about, points on the words that name it, and faces the visitor otherwise.
@@ -74,7 +74,7 @@ export const beats: readonly Beat[] = [
   { at: 57.65, pose: "startled", mark: beside, locked: true },
   { at: 58.6, pose: "suspicious", mark: beside },
   { at: 59.9, pose: "cheer", mark: beside, effect: "glint" },
-  { at: 62.2, pose: "point", mark: beside },
+  { at: 60.85, pose: "point", mark: beside },
 
   { at: 65, pose: "leap", mark: perch, to: perch, until: 65.83, arc: .11, handoff: true, faceTravel: true, locked: true },
   { at: 65.83, pose: "sit", mark: perch },
