@@ -5,6 +5,8 @@ import type { Project } from "@/content/types";
 import { withBase } from "@/lib/site";
 import { careLinkNotes, screenshotNotes, type PreviewDevice } from "./project-notes";
 import { animateProjectPreview, captureProjectPreview, type ProjectPreviewOrigin } from "./project-transition";
+import { playUi } from "@/lib/ui-sound";
+import { TryIt } from "./TryIt";
 import styles from "./Portfolio.module.css";
 
 type Language = "ar" | "en";
@@ -116,6 +118,22 @@ export function Work({
   lang?: Language;
 }) {
   const t = copy[lang];
+  const grid = useRef<HTMLDivElement>(null);
+  const [front, setFront] = useState(0);
+  const hover = useRef(0);
+
+  function bring(index: number) {
+    window.clearTimeout(hover.current);
+    if (index === front) return;
+    setFront(index);
+    playUi("tap");
+  }
+
+  function skipToProjects() {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    grid.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+    grid.current?.querySelector<HTMLButtonElement>("article[data-open] > button")?.focus({ preventScroll: true });
+  }
 
   function openPreview(slug: string, button: HTMLButtonElement) {
     const image = button.closest("article")?.querySelector<HTMLImageElement>("[data-project-card-image]");
@@ -132,48 +150,54 @@ export function Work({
         <span className={styles.label}>{t.count(projects.length)}</span>
       </header>
 
-      <div className={styles.projectGrid}>
-        {projects.map((project) => (
-          <article className={styles.projectCard} key={project.slug}>
-            <button
-              className={styles.cardPreview}
-              type="button"
-              onClick={(event) => openPreview(project.slug, event.currentTarget)}
-              aria-label={project.screenshots ? t.openNamed(project.title) : `${t.openNamed(project.title)}. ${project.stack.slice(0, 3).join(", ")}`}
-            >
-              {project.screenshots ? (
-                <>
+      <TryIt lang={lang} onSkip={skipToProjects} />
+
+      {/* Three files in a drawer: the one you stand on comes to the front and shows its site. */}
+      <div className={styles.drawer} ref={grid}>
+        {projects.map((project, index) => {
+          const open = index === front;
+          return <article className={styles.file} key={project.slug} data-open={open || undefined} data-depth={(index - front + projects.length) % projects.length}
+            style={{ "--at": index, "--of": projects.length } as CSSProperties}>
+            <button type="button" className={styles.tab} aria-expanded={open} aria-controls={`file-${project.slug}`}
+              onClick={() => bring(index)} onFocus={() => bring(index)}
+              onPointerEnter={(event) => { if (event.pointerType === "mouse") hover.current = window.setTimeout(() => bring(index), 90); }}
+              onPointerLeave={() => window.clearTimeout(hover.current)}>
+              <bdi>{project.title.split(" — ")[0]}</bdi>
+            </button>
+            <div className={styles.sheet} id={`file-${project.slug}`} inert={!open}>
+              <button className={styles.peek} type="button" onClick={(event) => openPreview(project.slug, event.currentTarget)}
+                aria-label={project.screenshots ? t.openNamed(project.title) : `${t.openNamed(project.title)}. ${project.stack.slice(0, 3).join(", ")}`}>
+                {project.screenshots ? <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={withBase(project.screenshots.desktop)} alt="" width={1280} height={800} loading="lazy" data-project-card-image />
-                  <span className={styles.previewIndicator} aria-hidden="true"><span className={styles.directional}>↗</span></span>
-                </>
-              ) : (
-                <span className={styles.blueprint} aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className={styles.phoneShot} src={withBase(project.screenshots.mobile)} alt="" width={390} height={844} loading="lazy" />
+                </> : <span className={styles.blueprint} aria-hidden="true">
                   {project.stack.slice(0, 3).map((technology) => (
                     <Fragment key={technology}><span><bdi>{technology}</bdi></span>{" "}</Fragment>
                   ))}
-                </span>
-              )}
-            </button>
-            <div className={styles.cardContent}>
-              {project.sector && <p className={styles.label}>{project.sector}</p>}
-              <h3>{project.title}</h3>
-              <p>{project.headline}</p>
-              <span className={styles.status}>{project.status}</span>
-              <div className={styles.cardActions}>
-                <button className={styles.button} type="button" onClick={(event) => openPreview(project.slug, event.currentTarget)}>
-                  {t.open} <span className={styles.directional} aria-hidden="true">→</span>
-                </button>
-                {project.embeddable && project.screenshots ? (
-                  <button className={`${styles.button} ${styles.cardLiveButton}`} type="button" aria-label={t.livePreviewNamed(project.title)} onClick={() => onProject(project.slug, undefined, true)}>
-                    <span className={styles.liveDot} aria-hidden="true" />{t.livePreview}
+                </span>}
+              </button>
+              <div className={styles.cardContent}>
+                {project.sector && <p className={styles.label}>{project.sector}</p>}
+                <h3>{project.title}</h3>
+                <p>{project.headline}</p>
+                <span className={styles.status}>{project.status}</span>
+                <div className={styles.cardActions}>
+                  <button className={styles.button} type="button" onClick={(event) => openPreview(project.slug, event.currentTarget)}>
+                    {t.open} <span className={styles.directional} aria-hidden="true">→</span>
                   </button>
-                ) : project.url !== project.repoUrl && <LiveSiteLink project={project} lang={lang} className={styles.button} showDomain />}
-                {project.dossier.problem && <CaseLink project={project} lang={lang} />}
+                  {project.embeddable && project.screenshots ? (
+                    <button className={`${styles.button} ${styles.cardLiveButton}`} type="button" aria-label={t.livePreviewNamed(project.title)} onClick={() => onProject(project.slug, undefined, true)}>
+                      <span className={styles.liveDot} aria-hidden="true" />{t.livePreview}
+                    </button>
+                  ) : project.url !== project.repoUrl && <LiveSiteLink project={project} lang={lang} className={styles.button} showDomain />}
+                  {project.dossier.problem && <CaseLink project={project} lang={lang} />}
+                </div>
               </div>
             </div>
-          </article>
-        ))}
+          </article>;
+        })}
       </div>
     </section>
   );

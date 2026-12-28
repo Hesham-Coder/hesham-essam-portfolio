@@ -17,6 +17,12 @@ export function contactMessage(lang: "ar" | "en", projectTitle?: string) {
     : "Hi Hesham, I saw your portfolio and would like to discuss digital transformation for my organization.";
 }
 
+/** From the example in the projects window. A name the visitor did not type is left out. */
+export function trialMessage(lang: "ar" | "en", kind: string, name: string) {
+  if (lang === "ar") return `أهلًا هشام، جرّبت المثال اللي على موقعك ${name ? `باسم «${name}» (${kind})` : `(${kind})`}، وعايز حاجة زيه لمنشأتي. ممكن أعرف نبدأ منين؟`;
+  return `Hi Hesham, I tried the example on your site ${name ? `as “${name}” (${kind})` : `(${kind})`} and want something like it for my organization. Where do we start?`;
+}
+
 /** In the film Pixel does the talking, so Hesham is named. The site cannot know that a message was sent. */
 export const filmReply = {
   before: "هشام هيرد عليك في أقرب وقت",

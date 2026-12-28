@@ -6,6 +6,8 @@ import type { Project, SiteContent } from "@/content/types";
 import { ContactDock } from "@/components/ContactDock";
 import { filmMessage } from "@/lib/contact";
 import { person, withBase } from "@/lib/site";
+import { playUi, SOUND_KEY } from "@/lib/ui-sound";
+import { DeskNote } from "./DeskNote";
 import { copy, type Language } from "./copy";
 import { desktopReducer, initialDesktop } from "./desktop-state";
 import { Glyph, TileIcon, type IconName } from "./icons";
@@ -23,6 +25,7 @@ const Inbox = lazy(() => import("./Inbox"));
 const Collaborate = lazy(() => import("./Collaborate"));
 const Film530 = lazy(() => import("./Film530"));
 const About = lazy(() => import("./About"));
+const Games = lazy(() => import("./Games"));
 
 type Experiment = "design" | "interaction" | "automation" | "comparison";
 type SavedIdea = { id: string; title: string; detail: string };
@@ -93,6 +96,7 @@ const appLayout: { id: AppId; icon: IconName; width: number; height: number }[] 
   { id: "pop", icon: "pop", width: 970, height: 710 },
   { id: "lab", icon: "lab", width: 1010, height: 680 },
   { id: "inbox", icon: "inbox", width: 720, height: 575 },
+  { id: "games", icon: "games", width: 660, height: 660 },
   { id: "contact", icon: "contact", width: 920, height: 695 },
   { id: "settings", icon: "settings", width: 600, height: 460 },
 ];
@@ -231,6 +235,7 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
   const launcherPanel = useRef<HTMLDivElement>(null);
   const prefs = readPreferences(useStoredString("idea-os:preferences", defaultPrefsJSON));
   const ideas = readIdeas(useStoredString("idea-os:ideas", "[]"));
+  const sound = useStoredString(SOUND_KEY, "on") !== "off";
   const active = desktop.windows.findLast((entry) => !entry.minimized)?.id;
   const latestFocus = useRef(0);
 
@@ -246,6 +251,7 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
   }, [launcher]);
 
   const open = useCallback((id: string) => {
+    playUi("open");
     setLauncher(false);
     setAnnouncement("");
     dispatch({ type: "open", id });
@@ -264,12 +270,14 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
   }, [open, projects]);
 
   function dismiss(kind: "close" | "minimize", id: string) {
+    playUi(kind);
     if (projectOpening?.id === id) setProjectOpening(undefined);
     dispatch({ type: kind, id });
     queueFocus();
   }
 
   function showDesktop() {
+    playUi("minimize");
     setLauncher(false);
     setProjectOpening(undefined);
     dispatch({ type: "desktop" });
@@ -324,9 +332,13 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
       case "work": return <Work lang={lang} projects={projects} onProject={openProject} />;
       case "pop": return <IdeaPop lang={lang} onContact={openContact} onSave={saveIdea} onProject={openProject} onPlayground={openExperiment} essential={prefs.motion === "essential"} />;
       case "lab": return <Playground lang={lang} initialExperiment={experiment?.name} experimentRequest={experiment?.revision} onSave={saveIdea} onContact={openContact} />;
+      case "games": return <Games lang={lang} />;
       case "inbox": return <Inbox lang={lang} ideas={ideas} onRemove={removeIdea} onContact={openContact} />;
       case "contact": return <Collaborate lang={lang} contexts={contexts} onRemoveContext={(value) => setContexts((items) => items.filter((item) => item !== value))} />;
-      case "settings": return <PreferencesApp lang={lang} prefs={prefs} onChange={(value) => writeStorage("idea-os:preferences", JSON.stringify(value))} />;
+      case "settings": return <PreferencesApp lang={lang} prefs={prefs} onChange={(value) => {
+        playUi("tap");
+        writeStorage("idea-os:preferences", JSON.stringify(value));
+      }} />;
       default: {
         const project = projects.find((item) => id === `project-${item.slug}`);
         return project && <ProjectDetail
@@ -397,6 +409,11 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
               ? <span key={code} lang={code} aria-current="page">{label}</span>
               : <a key={code} href={withBase(`${path}${languageHash}`)} lang={code} hrefLang={code}>{label}</a>)}
           </nav>
+          <button className={styles.topControl} aria-label={lang === "ar" ? "أصوات الموقع" : "Site sounds"} aria-pressed={sound} title={sound ? (lang === "ar" ? "اكتم الصوت" : "Mute") : (lang === "ar" ? "شغّل الصوت" : "Unmute")}
+            data-site-sound onClick={() => {
+              writeStorage(SOUND_KEY, sound ? "off" : "on");
+              playUi("tap");
+            }}><Glyph name={sound ? "sound" : "mute"} /></button>
           <button className={styles.topControl} aria-label={d.openPreferences} title={t.apps.settings[0]} onClick={() => open("settings")}><Glyph name="settings" /></button>
         </div>
       </header>
@@ -407,7 +424,7 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
             <TileIcon name={app.icon} /><span>{app.title}</span>
           </button>)}
         </nav>
-        <ContactDock lang={lang} shortcut />
+        <DeskNote lang={lang} active={active} explored={desktop.windows.length + Object.keys(desktop.closed).length} onOpen={open} />
         <div className={styles.stage} ref={stage}>
           {[...desktop.windows].sort((a, b) => a.id.localeCompare(b.id)).map((entry) => {
             const app = describe(entry.id);
@@ -434,8 +451,13 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
 
       {slip && slip(prefs.motion === "essential")}
 
+      <ContactDock lang={lang} shortcut />
+
       <footer className={styles.taskbar}>
-        <button ref={launcherButton} className={styles.launcherButton} aria-expanded={launcher} aria-controls="idea-launcher" onClick={() => setLauncher((shown) => !shown)}>
+        <button ref={launcherButton} className={styles.launcherButton} aria-expanded={launcher} aria-controls="idea-launcher" onClick={() => {
+          playUi("menu");
+          setLauncher((shown) => !shown);
+        }}>
           <Glyph name="logo" /><span>{d.launcher}</span><Glyph name="chevron" />
         </button>
         <nav className={styles.tasks} aria-label={d.taskbar}>{[...pinned, ...extra].map(task)}</nav>

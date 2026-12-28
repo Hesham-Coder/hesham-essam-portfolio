@@ -44,7 +44,7 @@ async function checkDesktop(path, phone) {
       assert.doesNotMatch(await page.locator("main").innerText(), /\bpixel\b|بيكسل/i, id);
       assert.equal(await panel.evaluate(el => el.scrollWidth > el.clientWidth + 1), false, id);
     }
-    const apps = ["welcome", "work", "about", "pop", "lab", "inbox", "contact", "settings"];
+    const apps = ["welcome", "work", "about", "pop", "lab", "inbox", "games", "contact", "settings"];
     await checkWindow("welcome");
     for (const [index, id] of apps.entries()) {
       if (id === "welcome") continue;

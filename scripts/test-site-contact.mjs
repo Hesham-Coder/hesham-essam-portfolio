@@ -148,11 +148,8 @@ try {
       await clearDesktop(page);
       check((await fallback.innerText()).trim().length > 0, "fallback group has no visible guidance");
       await fallback.locator("summary").click();
-      const copy = fallback.getByRole("button").first();
-      check(await copy.count() > 0 && await copy.isEnabled(), "fallback copy action is not available");
-      await copy.click();
-      await page.waitForFunction(() => (document.querySelector('[data-site-contact-fallback] [role="status"]')?.textContent ?? "").trim().length > 0, null, { timeout: 3000 });
-      check((await fallback.getByRole("status").innerText()).trim().length > 0, "copy action did not report feedback");
+      check(await fallback.locator('a[href^="tel:"]').count() === 1, "fallback lacks telephone");
+      check(await fallback.getByRole("button", { name: /انسخ|Copy/ }).count() === 0, "the copy button is back");
       const mailto = fallback.locator('a[href^="mailto:"]').first();
       check(await mailto.count() > 0 && (await mailto.getAttribute("href")).includes("body="), "email fallback lacks a prefilled mailto link");
     }

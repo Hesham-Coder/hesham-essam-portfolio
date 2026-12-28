@@ -8,6 +8,7 @@ const artwork = {
   work: <><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5H9l2.2 2H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M3 11h18m-11 3.5h4"/></>,
   pop: <><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 6.5h8v6H8zm0 10h4m3 0h1m-5-10v6"/></>,
   lab: <><path d="M9 3h6m-5 0v7l-5.5 8a1.8 1.8 0 0 0 1.5 3h12a1.8 1.8 0 0 0 1.5-3L14 10V3M7 15h10"/><path d="M11 17.5h.1m3 1h.1"/></>,
+  games: <><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 10.5v4m-2-2h4"/><path d="M15.5 11.5h.01M17.5 14h.01"/></>,
   inbox: <><path d="M3 13 6 5h12l3 8v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h6l1.4 2h3.2l1.4-2h6m-9-6v4m-2-2h4"/></>,
   contact: <><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></>,
   settings: <><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4m8 2v4m-5 2v4" strokeWidth="3"/></>,

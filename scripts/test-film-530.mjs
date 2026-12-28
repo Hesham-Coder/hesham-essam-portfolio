@@ -176,19 +176,7 @@ async function contact(viewport) {
   check(await dock.count() === 0 && await ways.locator('a[href^="tel:"]').isVisible(), `${name}: the last paper does not offer the other ways`);
   check(decodeURIComponent((await ways.locator('a[href^="mailto:"]').getAttribute("href")).split("body=")[1]) === full, `${name}: the email does not carry the same message`);
   const boxes = await ways.locator("a, button").evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
-  check(boxes.length === 3 && boxes.every((box) => box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= viewport.width && box.bottom <= viewport.height), `${name}: a contact way is small or cut: ${JSON.stringify(boxes)}`);
-  await page.evaluate(() => { window.__copied = []; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (value) => { window.__copied.push(value); } } }); });
-  await ways.locator("button").click();
-  await ways.getByText("الرسالة اتنسخت.").waitFor({ timeout: 1500 }).catch(() => check(false, `${name}: copying is not confirmed`));
-  check((await page.evaluate(() => window.__copied))[0] === full, `${name}: the copied message differs`);
-  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("blocked")) } }));
-  await ways.locator("button").click();
-  const written = ways.locator("textarea");
-  await written.waitFor({ timeout: 1500 });
-  const place = await written.boundingBox();
-  check(await written.inputValue() === full && place.x >= 0 && place.y >= 0 && place.x + place.width <= viewport.width, `${name}: a blocked copy does not leave the message on screen`);
-  await page.mouse.click(4, 4); // Pressing anywhere else puts it away.
-  await written.waitFor({ state: "detached", timeout: 1500 }).catch(() => check(false, `${name}: the written message cannot be closed`));
+  check(boxes.length === 2 && boxes.every((box) => box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= viewport.width && box.bottom <= viewport.height), `${name}: a contact way is small or cut: ${JSON.stringify(boxes)}`);
   check(await press(page.locator("[data-530-send]")) === full, `${name}: the paper's own button opens a different message`);
   check((await page.locator("[data-530-answer] [role=status]").innerText()).includes("دوس إرسال"), `${name}: the paper does not say that the message still has to be sent`);
 
@@ -196,7 +184,7 @@ async function contact(viewport) {
   check(await text() === full, `${name}: the viewer's choices are lost when they go back`);
   check(errors.length === 0, `${name} contact: browser errors: ${errors.join("; ")}`);
   await context.close();
-  console.log(`DONE ${name} contact: one press, same message everywhere, three other ways`);
+  console.log(`DONE ${name} contact: one press, same message everywhere, two other ways`);
 }
 
 // Listens to what the page really plays, next to the second the picture is showing.

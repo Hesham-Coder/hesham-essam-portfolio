@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { contactMessage, filmReply, whatsappLink } from "@/lib/contact";
-import { person } from "@/lib/site";
-import { Glyph, TileIcon } from "./idea-os/icons";
+import { person, withBase } from "@/lib/site";
+import { playUi } from "@/lib/ui-sound";
+import { Glyph } from "./idea-os/icons";
 import styles from "./ContactDock.module.css";
 
 const copy = {
@@ -15,9 +16,8 @@ const copy = {
     alternatives: "طرق تانية",
     phone: "اتصال",
     email: "إيميل",
-    copy: "انسخ الرسالة",
-    copied: "الرسالة اتنسخت.",
-    manual: "حدّد الرسالة وانسخها من جهازك.",
+    name: "هشام عصام",
+    close: "إغلاق",
   },
   en: {
     label: "Contact Hesham",
@@ -27,9 +27,8 @@ const copy = {
     alternatives: "Other options",
     phone: "Call",
     email: "Email",
-    copy: "Copy message",
-    copied: "Message copied.",
-    manual: "Select and copy the message on your device.",
+    name: "Hesham Essam",
+    close: "Close",
   },
 };
 
@@ -49,94 +48,77 @@ type DockProps = {
 export function ContactDock({ lang, projectTitle, filmLines, sendAbove = false, shortcut = false }: DockProps) {
   const t = filmLines ? filmCopy : copy[lang];
   const message = filmLines ?? contactMessage(lang, projectTitle);
-  // Both answers belong to one message. A changed message is neither copied nor opened yet.
-  const [copied, setCopied] = useState<{ message: string; result: "copied" | "manual" }>();
+  // A changed message has not been opened yet.
   const [opened, setOpened] = useState<string>();
-  const copyResult = copied?.message === message ? copied.result : undefined;
-  const draft = useRef<HTMLTextAreaElement>(null);
   const summary = useRef<HTMLElement>(null);
   const tile = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
-    if (!shortcut) return;
+    // An open panel lies over the page, so a press anywhere else puts it away.
     const leave = (event: PointerEvent) => {
       if (tile.current?.open && !tile.current.contains(event.target as Node)) tile.current.open = false;
     };
     document.addEventListener("pointerdown", leave);
     return () => document.removeEventListener("pointerdown", leave);
-  }, [shortcut]);
+  }, []);
 
-  async function copyMessage() {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied({ message, result: "copied" });
-    } catch {
-      setCopied({ message, result: "manual" });
-      requestAnimationFrame(() => {
-        draft.current?.focus();
-        draft.current?.select();
-      });
-    }
-  }
-
-  const feedback = copyResult === "copied" ? t.copied : copyResult === "manual" ? t.manual : "";
   const actions = <div className={styles.actions}>
     <a href={`tel:${person.telephone}`}><Glyph name="phone" />{t.phone}</a>
     <a href={`mailto:${person.email}?body=${encodeURIComponent(message)}`}><Glyph name="contact" />{t.email}</a>
-    <button type="button" onClick={copyMessage}><Glyph name="copy" />{t.copy}</button>
   </div>;
-  const written = copyResult === "manual" && <textarea ref={draft} aria-label={t.copy} value={message} readOnly
-    rows={filmLines?.split("\n").length ?? 3} {...(sendAbove && {
-      onBlur: () => setCopied(undefined),
-      onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => event.key === "Escape" && event.currentTarget.blur(),
-    })} />;
-
-  if (sendAbove) return (
-    <aside aria-label={t.label} className={styles.dock} data-site-contact-ways>
-      <div className={styles.inner}>
-        <p className={styles.reply} role="status">{feedback || "واتساب مش عندك؟"}</p>
-        {actions}
-        {written && <div className={styles.panel}>{written}</div>}
-      </div>
-    </aside>
-  );
-
   const closeOnEscape = (event: KeyboardEvent<HTMLDetailsElement>) => {
     if (event.key !== "Escape" || !event.currentTarget.open) return;
     event.currentTarget.open = false;
     summary.current?.focus();
   };
+  const face = <span className={styles.face} aria-hidden="true" style={{ backgroundImage: `url(${withBase("/portrait.jpg")})` }} />;
   const whatsapp = (text: string) => <a className={styles.whatsapp} href={whatsappLink(message)} target="_blank" rel="noopener noreferrer"
     aria-label={t.whatsappLabel} data-site-whatsapp onClick={() => setOpened(message)}>
     <Glyph name="whatsapp" /> <span>{text}</span>
   </a>;
 
+  if (sendAbove) return (
+    <aside aria-label={t.label} className={styles.dock} data-cinema data-site-contact-ways>
+      <div className={styles.inner}>
+        {face}
+        <p className={styles.reply}>واتساب مش عندك؟</p>
+        {actions}
+      </div>
+    </aside>
+  );
+
   if (shortcut) return (
     <aside aria-label={t.label} className={styles.shortcut} data-site-contact-shortcut>
-      <details ref={tile} data-site-contact-fallback onKeyDown={closeOnEscape}>
-        <summary ref={summary}><TileIcon name="phone" /><span>{t.whatsapp}</span></summary>
+      <details ref={tile} data-site-contact-fallback onKeyDown={closeOnEscape} onToggle={(event) => playUi(event.currentTarget.open ? "call" : "close")}>
+        <summary ref={summary}><span className={styles.ring} data-icon="phone"><Glyph name="phone" /></span><span>{t.whatsapp}</span></summary>
         <div className={styles.panel}>
-          <p className={styles.head}><strong>{t.label}</strong><span><i />{t.reply}</span></p>
-          {whatsapp(t.whatsappLabel)}
-          {actions}
-          <p role="status">{feedback}</p>
-          {written}
+          <div className={styles.head}>
+            {face}
+            <p><strong>{t.name}</strong><span><i />{t.reply}</span></p>
+          </div>
+          <div className={styles.body}>
+            {whatsapp(t.whatsappLabel)}
+            {actions}
+          </div>
+          <button type="button" className={styles.close} aria-label={t.close} onClick={() => {
+            if (tile.current) tile.current.open = false;
+            summary.current?.focus();
+          }}><Glyph name="close" /></button>
         </div>
       </details>
     </aside>
   );
 
   return (
-    <aside aria-label={t.label} className={styles.dock}>
+    <aside aria-label={t.label} className={styles.dock} data-cinema={filmLines ? true : undefined}>
       <div className={styles.inner}>
+        {filmLines && face}
         {whatsapp(t.whatsapp)}
         <p className={styles.reply} role={filmLines && "status"}>{filmLines && opened === message ? filmReply.opened : t.reply}</p>
-        <details className={styles.alternatives} data-site-contact-fallback onKeyDown={closeOnEscape}>
+        <details ref={tile} className={styles.alternatives} data-site-contact-fallback onKeyDown={closeOnEscape}>
           <summary ref={summary}>{t.alternatives}</summary>
           <div className={styles.panel}>
             {actions}
-            <p role="status">{feedback}</p>
-            {written}
           </div>
         </details>
       </div>

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { withBase } from "@/lib/site";
+import { soundOn } from "@/lib/ui-sound";
 import styles from "./FilmSlip.module.css";
 
 /* The way into «٥:٣٠». A slip of paper falls on the desktop and nobody mentions it, as in the film.
@@ -12,6 +14,11 @@ export const turnTime = { falling: 3100, open: 750, closing: 420, returning: 210
 
 const FIRST_LOOK = 3500, STILL_WAITING = 26000;
 
+/** The paper itself. A browser stays silent until the visitor has pressed something on the page, and that is fine. */
+function rustle(name: "fall" | "pick") {
+  if (soundOn()) void new Audio(withBase(`/media/slip/${name}.mp3`)).play().catch(() => undefined);
+}
+
 export function FilmSlip({ arrived, phase, onPick }: { arrived: boolean; phase?: FilmTurnPhase; onPick: (spot: SlipSpot) => void }) {
   const [seen, setSeen] = useState(false);
   const [picked, setPicked] = useState(false);
@@ -19,7 +26,10 @@ export function FilmSlip({ arrived, phase, onPick }: { arrived: boolean; phase?:
   const paper = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const fall = window.setTimeout(() => setSeen(true), FIRST_LOOK);
+    const fall = window.setTimeout(() => {
+      setSeen(true);
+      rustle("fall");
+    }, FIRST_LOOK);
     const wait = window.setTimeout(() => setWaiting(true), STILL_WAITING);
     return () => { window.clearTimeout(fall); window.clearTimeout(wait); };
   }, []);
@@ -33,6 +43,7 @@ export function FilmSlip({ arrived, phase, onPick }: { arrived: boolean; phase?:
         // Where it lies, not where a hovering pointer has lifted it.
         const node = event.currentTarget, floor = node.parentElement!.getBoundingClientRect();
         setPicked(true);
+        rustle("pick");
         onPick({ x: floor.x + node.offsetLeft + node.offsetWidth / 2, y: floor.y + node.offsetTop + node.offsetHeight / 2 });
       }}>
       <Face note={arrived ? "وصلت ✓" : waiting ? "لسه مستنية…" : ""} />

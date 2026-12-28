@@ -95,46 +95,88 @@
 .dock[data-site-contact-ways] .reply { white-space: nowrap; }
 .dock[data-site-contact-ways] .actions > * { min-height: 44px; white-space: nowrap; }
 .dock[data-site-contact-ways] .panel { inset-inline: 0; margin-inline: auto; }
-.dock[data-site-contact-ways] textarea { display: block; margin: 0; resize: none; }
-.panel textarea { width: 100%; margin-block-start: 6px; padding: 5px; border: 1px solid var(--rule); }
-.panel [role="status"]:not(:empty) { margin-block-start: 6px; }
 
-/* The phone shortcut on the desktop, in its far lower corner. Its panel opens over the windows. */
-.shortcut { position: absolute; inset-inline-end: 16px; bottom: 14px; }
-.shortcut:has([open]) { z-index: 50; }
+/* On the desktop: a button that stays over the windows, in the far lower corner above the taskbar. */
+.shortcut { position: absolute; z-index: 3; inset-inline-end: 16px; bottom: 80px; }
 .shortcut summary {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  width: 94px;
-  padding: 7px 2px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: .77rem;
-  font-weight: 680;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding-inline: 8px 20px;
+  border: 1px solid #16382a;
+  border-radius: 999px;
+  background: var(--live);
+  color: var(--on-dark);
+  font-size: .95rem;
+  font-weight: 750;
+  white-space: nowrap;
   list-style: none;
   cursor: pointer;
+  box-shadow: 0 3px 0 #16382a, 0 12px 24px #16382a4d;
+  transition: translate .15s ease-out;
 }
 .shortcut summary::-webkit-details-marker { display: none; }
-.shortcut summary:hover, .shortcut [open] summary { background: #faf8f0ab; border-color: #aca3b6; }
-.shortcut .panel { width: min(304px, calc(100vw - 32px)); padding: 14px; border-radius: 13px; border-color: #2c2631; box-shadow: 0 4px 0 #37313a, 0 14px 30px #40334f33; }
-.shortcut [open] .panel { animation: rise .18s ease-out; }
-@keyframes rise { from { opacity: 0; translate: 0 8px; } }
-.head { display: grid; gap: 2px; margin: 0 0 12px; line-height: 1.4; }
-.head strong { font-size: 1rem; }
-.head span { display: flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--ink-soft); }
-.head i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #3f8a5f; }
-.shortcut .whatsapp { display: flex; min-height: 48px; margin-block-end: 8px; }
-.shortcut .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.shortcut .actions > * { flex-direction: column; gap: 4px; min-height: 62px; padding: 8px 4px; border-radius: 8px; font-size: .75rem; line-height: 1.3; text-align: center; }
+.shortcut summary:hover { translate: 0 -2px; }
+.ring { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fffaf2; color: #1f4d39; animation: ringing .9s 1.2s 2; }
+.ring svg { width: 19px; height: 19px; }
+@keyframes ringing { 0%, 100% { rotate: 0deg; } 15%, 45% { rotate: -16deg; } 30%, 60% { rotate: 16deg; } 75% { rotate: -6deg; } }
+.shortcut .panel { width: 336px; max-width: calc(100vw - 16px); max-height: calc(100dvh - 164px); overflow: auto; padding: 0; border: 1px solid #2c2631; border-radius: 18px; box-shadow: 0 18px 40px #2c1d3840; }
+.shortcut [open] .panel { animation: rise .22s ease-out; }
+@keyframes rise { from { opacity: 0; translate: 0 12px; } }
+.head { display: flex; align-items: center; gap: 11px; padding: 14px; padding-inline-end: 52px; background: #24222a; color: #faf8f0; }
+/* The face, out of the whole portrait. */
+.face { width: 52px; height: 52px; flex: none; border-radius: 50%; border: 2px solid #faf8f0; background: #faf8f0 44.5% 37% / 290% no-repeat; }
+.head p { display: grid; gap: 3px; margin: 0; line-height: 1.35; }
+.head strong { font-size: 1.02rem; }
+.head span { display: flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 500; color: #d9d2df; }
+.head i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #5fd08f; }
+.close { position: absolute; top: 16px; inset-inline-end: 8px; display: grid; place-items: center; width: 44px; height: 44px; color: #faf8f0; cursor: pointer; }
+.close svg { width: 20px; height: 20px; }
+.body { display: grid; gap: 9px; padding: 14px; }
+.shortcut .whatsapp { display: flex; min-height: 48px; border-radius: 999px; }
+.shortcut .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.shortcut .actions > * { flex-direction: column; gap: 4px; min-height: 58px; padding: 7px 4px; border-radius: 12px; font-size: .74rem; line-height: 1.3; text-align: center; }
 .shortcut .actions svg { width: 19px; height: 19px; }
-.shortcut p[role="status"] { margin: 0; font-size: .8rem; }
 .dock .actions svg { display: none; }
-@media (max-height: 480px) {
-  .shortcut .panel { bottom: -8px; inset-inline-end: calc(100% + 8px); padding: 10px; }
-  .head { margin-block-end: 8px; }
-  .shortcut .actions > * { min-height: 48px; }
+@media (max-width: 820px) {
+  .shortcut { inset-inline-end: 12px; bottom: 72px; }
+  .shortcut .panel { position: fixed; inset: auto 8px 68px; width: auto; max-width: none; max-height: calc(100dvh - 130px); }
 }
+@media (max-height: 480px) {
+  .head { padding-block: 8px; }
+  .close { top: 8px; }
+  .body { padding: 10px; }
+  .shortcut .actions > * { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .ring, .shortcut [open] .panel { animation: none; } .shortcut summary { transition: none; } }
+
+/* Under «٥:٣٠» the bar belongs to the film: the same dark, his face, and one round button. */
+.dock[data-cinema] { background: linear-gradient(#1b1520, #0f0b12); color: #f6ead8; border-top-color: #ffffff1f; }
+.dock[data-cinema] .inner { gap: clamp(8px, 1.6vw, 14px); }
+.dock[data-cinema] .face { width: 38px; height: 38px; border-color: #f6ead8; box-shadow: 0 0 0 2px #5fd08f66; }
+.dock[data-cinema] .reply { order: 1; color: #d9cddc; font-size: .8rem; font-weight: 600; }
+.dock[data-cinema] .whatsapp { order: 2; min-height: 44px; padding-inline: 18px; border-radius: 999px; background: #2f7a55; box-shadow: 0 0 0 1px #5fd08f59, 0 6px 18px #2f7a5566; }
+.dock[data-cinema] .whatsapp:hover { background: #378f64; }
+.dock[data-cinema] .alternatives { order: 3; }
+.dock[data-cinema] .alternatives summary { color: #f6ead8; padding-inline: 10px; }
+.dock[data-cinema] .panel { padding: 12px; border-color: #ffffff29; border-radius: 16px; background: #1b1520; box-shadow: 0 16px 36px #000000a6; }
+.dock[data-cinema] .actions > * { min-height: 44px; gap: 6px; border-color: #ffffff29; border-radius: 999px; padding-inline: 12px; color: #f6ead8; background: #ffffff0f; }
+.dock[data-cinema] .panel .actions { justify-content: stretch; }
+.dock[data-cinema] .panel .actions > * { flex: 1; }
+.dock[data-cinema] .actions > *:hover { background: #ffffff1f; }
+.dock[data-cinema] .actions svg { display: block; width: 17px; height: 17px; }
+.dock[data-cinema] :focus-visible { outline-color: #faab81; }
+@media (max-width: 560px) {
+  .dock[data-cinema] .inner { gap: 7px; padding-inline: 8px; font-size: .8rem; }
+  .dock[data-cinema] .face { width: 32px; height: 32px; }
+  .dock[data-cinema] .reply { font-size: .7rem; }
+  .dock[data-cinema] .whatsapp { padding-inline: 11px; }
+  .dock[data-site-contact-ways] .actions > * { padding-inline: 8px; }
+  .dock[data-site-contact-ways] .actions svg { display: none; }
+}
+@media (max-width: 440px) { .dock[data-site-contact-ways] .face { display: none; } }
+@media (max-width: 370px) { .dock[data-cinema] .face { display: none; } }
 
 .shortcut :focus-visible, .dock :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
