@@ -81,9 +81,9 @@ export function ContactDock({ lang, projectTitle, filmLines, sendAbove = false, 
 
   const feedback = copyResult === "copied" ? t.copied : copyResult === "manual" ? t.manual : "";
   const actions = <div className={styles.actions}>
-    <a href={`tel:${person.telephone}`}>{t.phone}</a>
-    <a href={`mailto:${person.email}?body=${encodeURIComponent(message)}`}>{t.email}</a>
-    <button type="button" onClick={copyMessage}>{t.copy}</button>
+    <a href={`tel:${person.telephone}`}><Glyph name="phone" />{t.phone}</a>
+    <a href={`mailto:${person.email}?body=${encodeURIComponent(message)}`}><Glyph name="contact" />{t.email}</a>
+    <button type="button" onClick={copyMessage}><Glyph name="copy" />{t.copy}</button>
   </div>;
   const written = copyResult === "manual" && <textarea ref={draft} aria-label={t.copy} value={message} readOnly
     rows={filmLines?.split("\n").length ?? 3} {...(sendAbove && {
@@ -116,6 +116,7 @@ export function ContactDock({ lang, projectTitle, filmLines, sendAbove = false, 
       <details ref={tile} data-site-contact-fallback onKeyDown={closeOnEscape}>
         <summary ref={summary}><TileIcon name="phone" /><span>{t.whatsapp}</span></summary>
         <div className={styles.panel}>
+          <p className={styles.head}><strong>{t.label}</strong><span><i />{t.reply}</span></p>
           {whatsapp(t.whatsappLabel)}
           {actions}
           <p role="status">{feedback}</p>

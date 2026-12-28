@@ -165,6 +165,8 @@
 .tileIcon[data-icon="contact"] { background: #eac3bf; }
 .tileIcon[data-icon="settings"] { background: #ddd9dd; }
 .tileIcon[data-icon="profile"] { background: #cad8c3; }
+/* The open contact panel lies over the fallen slip. */
+.shell:has([data-site-contact-shortcut] details[open]) .workspace { z-index: 3; }
 .stage { position: absolute; inset-block: 22px; inset-inline: 122px clamp(16px, 3vw, 48px); pointer-events: none; }
 .window {
   position: absolute;
