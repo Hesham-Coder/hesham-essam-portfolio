@@ -1,0 +1,138 @@
+.dock {
+  position: fixed;
+  z-index: 120;
+  inset-inline: 0;
+  bottom: 0;
+  background: var(--paper-elevated);
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 18px);
+  height: 54px;
+  padding-inline: 10px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  background: var(--live);
+  color: var(--on-dark);
+  font-weight: 750;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.whatsapp:hover { background: #204937; }
+.whatsapp svg { width: 19px; height: 19px; flex: none; }
+.reply { color: var(--ink-soft); margin: 0; line-height: 1.25; }
+.alternatives { position: relative; flex: none; }
+
+.alternatives summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.alternatives summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-block-start: 1px solid;
+  border-inline-end: 1px solid;
+  rotate: -45deg;
+}
+
+.alternatives[open] summary::after { rotate: 135deg; }
+:global([dir="rtl"]) .alternatives summary::after { rotate: 45deg; }
+:global([dir="rtl"]) .alternatives[open] summary::after { rotate: 225deg; }
+
+.panel {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  inset-inline-end: 0;
+  width: min(290px, calc(100vw - 20px));
+  padding: 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 9px;
+  background: var(--paper-elevated);
+  box-shadow: 0 6px 16px #18171524;
+}
+
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.actions > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding-inline: 7px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.actions > *:hover { background: var(--paper-deep); }
+.dock[data-site-contact-ways] .reply { white-space: nowrap; }
+.dock[data-site-contact-ways] .actions > * { min-height: 44px; white-space: nowrap; }
+.dock[data-site-contact-ways] .panel { inset-inline: 0; margin-inline: auto; }
+.dock[data-site-contact-ways] textarea { display: block; margin: 0; resize: none; }
+.panel textarea { width: 100%; margin-block-start: 6px; padding: 5px; border: 1px solid var(--rule); }
+.panel [role="status"]:not(:empty) { margin-block-start: 6px; }
+
+/* The phone shortcut on the desktop, in its far lower corner. Its panel opens over the windows. */
+.shortcut { position: absolute; inset-inline-end: 16px; bottom: 14px; }
+.shortcut:has([open]) { z-index: 50; }
+.shortcut summary {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 94px;
+  padding: 7px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: .77rem;
+  font-weight: 680;
+  list-style: none;
+  cursor: pointer;
+}
+.shortcut summary::-webkit-details-marker { display: none; }
+.shortcut summary:hover, .shortcut [open] summary { background: #faf8f0ab; border-color: #aca3b6; }
+.shortcut .whatsapp { display: flex; margin-block-end: 8px; }
+
+.shortcut :focus-visible, .dock :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 370px) {
+  .inner { font-size: .8rem; }
+  .whatsapp { padding-inline: 8px; }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .dock[data-film-contact-dock] {
+    inset: 0 auto auto 10px;
+    padding-block-end: 0;
+    border: 0;
+    background: transparent;
+  }
+  .dock[data-film-contact-dock] .inner { height: 49px; }
+  .dock[data-film-contact-dock] .panel { inset: calc(100% + 6px) auto auto 0; }
+}

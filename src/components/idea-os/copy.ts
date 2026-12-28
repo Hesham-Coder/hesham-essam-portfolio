@@ -35,12 +35,6 @@ export const copy = {
         ["Workflow automation", "Connect forms, internal tools, and APIs so information moves between teams with fewer manual steps."],
       ],
     },
-    pixel: {
-      name: "Pixel",
-      ask: "Ask Pixel",
-      suggestion: "Pixel’s guide",
-      dismiss: "Dismiss Pixel",
-    },
     desktop: {
       subtitle: "Developer portfolio", brand: "IDEA OS · Open Welcome",
       shortcuts: "Desktop shortcuts", taskbar: "Taskbar", showDesktop: "Show desktop",
@@ -56,7 +50,6 @@ export const copy = {
       wallpapers: { lavender: "Lavender", sage: "Sage", ivory: "Ivory" },
       modes: { essential: ["Essential", "Minimal motion"], balanced: ["Balanced", "Standard motion"], enhanced: ["Enhanced", "Extra depth"] },
       reduced: "IDEA OS also respects your device’s reduced-motion preference.",
-      pixel: "Show Pixel’s desktop companion",
     },
     window: {
       maximize: "Maximize window", restore: "Restore window size", layout: "Window layout",
@@ -98,12 +91,6 @@ export const copy = {
         ["أتمتة سير العمل", "ربط النماذج والأدوات الداخلية وواجهات البرمجة لنقل المعلومات بين الفرق وتقليل الخطوات اليدوية."],
       ],
     },
-    pixel: {
-      name: "بيكسل",
-      ask: "اسأل بيكسل",
-      suggestion: "دليل بيكسل",
-      dismiss: "إغلاق دليل بيكسل",
-    },
     desktop: {
       subtitle: "معرض الأعمال", brand: "فتح نافذة الترحيب في IDEA OS",
       shortcuts: "اختصارات سطح المكتب", taskbar: "شريط المهام", showDesktop: "إظهار سطح المكتب",
@@ -119,7 +106,6 @@ export const copy = {
       wallpapers: { lavender: "لافندر", sage: "أخضر هادئ", ivory: "عاجي" },
       modes: { essential: ["أساسي", "حركة محدودة"], balanced: ["متوازن", "حركة عادية"], enhanced: ["محسّن", "ظلال أعمق"] },
       reduced: "يراعي IDEA OS أيضًا إعداد تقليل الحركة على جهازك.",
-      pixel: "إظهار بيكسل على سطح المكتب",
     },
     window: {
       maximize: "تكبير النافذة", restore: "استعادة حجم النافذة", layout: "تخطيط النافذة",

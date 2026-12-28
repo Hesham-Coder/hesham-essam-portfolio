@@ -6,7 +6,7 @@ import { person } from "@/lib/site";
 
 const title = "IDEA OS — هشام عصام، مطوّر ويب متكامل";
 const description = "استكشف مشاريع هشام عصام، وجرّب أدوات التصميم والأتمتة، وابدأ التعاون من سطح مكتب IDEA OS بالعربية.";
-const image = "/images/idea-os/pixel-flying.webp";
+const image = "/og-monograph.png";
 
 export const metadata: Metadata = {
   title,
@@ -18,9 +18,9 @@ export const metadata: Metadata = {
     locale: person.locale.ar,
     title,
     description,
-    images: [{ url: image, width: 418, height: 418, alt: "بيكسل، رفيق سطح مكتب IDEA OS" }],
+    images: [{ url: image, width: 1200, height: 630, alt: title }],
   },
-  twitter: { card: "summary", title, description, images: [image] },
+  twitter: { card: "summary_large_image", title, description, images: [image] },
 };
 
 export default function Page() {

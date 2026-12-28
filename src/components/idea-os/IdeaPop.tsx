@@ -160,12 +160,11 @@ type IdeaPopProps = {
   onSave: (idea: SavedIdea) => void;
   onProject: (slug: string) => void;
   onPlayground: (experiment: Experiment) => void;
-  onTicket?: (title: string) => void;
   essential?: boolean;
   lang?: IdeaLanguage;
 };
 
-export default function IdeaPop({ onContact, onSave, onProject, onPlayground, onTicket, essential = false, lang = "en" }: IdeaPopProps) {
+export default function IdeaPop({ onContact, onSave, onProject, onPlayground, essential = false, lang = "en" }: IdeaPopProps) {
   const [goal, setGoal] = useState<Goal>("presence");
   const [ticket, setTicket] = useState<Concept | null>(null);
   const [dispensing, setDispensing] = useState(false);
@@ -194,7 +193,6 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, on
       setSaved(false);
       setDispensing(false);
       setIssue(issue + 1);
-      onTicket?.(conceptText(concept, lang).title);
     }
 
     if (essential || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -239,7 +237,7 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, on
             <span className={styles.slotLabel}>{copy.slot}</span>
             <div className={styles.slotOpening}>{dispensing && <span className={styles.printing} />}</div>
           </div>
-          <button type="button" className={styles.dispense} data-pixel-target="dispense" disabled={dispensing} onClick={dispense}>
+          <button type="button" className={styles.dispense} disabled={dispensing} onClick={dispense}>
             <span>{dispensing ? copy.dispensing : ticket ? copy.again : copy.dispense}</span><b aria-hidden="true">↓</b>
           </button>
         </div>
@@ -260,7 +258,7 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, on
             <div><dt>{copy.next}</dt><dd>{text.nextStep}</dd></div>
           </dl>
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} data-pixel-target="save" disabled={saved} onClick={() => {
+            <button type="button" className={styles.primary} disabled={saved} onClick={() => {
               onSave(saveConcept(ticket, lang));
               setSaved(true);
             }}>{saved ? copy.saved : copy.save}</button>

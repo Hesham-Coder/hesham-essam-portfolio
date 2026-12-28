@@ -5,12 +5,11 @@ import { Glyph, TileIcon, type IconName } from "./icons";
 import styles from "./Desktop.module.css";
 
 export default function About({
-  lang, profile, onContact, onServices,
+  lang, profile, onContact,
 }: {
   lang: Language;
   profile: SiteContent["origin"];
   onContact: (context: string) => void;
-  onServices: (node: HTMLElement | null) => void;
 }) {
   const t = copy[lang];
   const serviceIcons = ["welcome", "work", "lab"] as const satisfies readonly IconName[];
@@ -31,14 +30,14 @@ export default function About({
         </div>
       </header>
       <p className={styles.profileBio}>{t.about.bio}</p>
-      <section ref={onServices} aria-labelledby="idea-services-heading">
+      <section aria-labelledby="idea-services-heading">
         <h3 id="idea-services-heading">{t.about.services}</h3>
         <div className={styles.serviceGrid}>
           {t.about.offers.map(([service, details], index) => <div className={styles.serviceCard} key={service}>
             <TileIcon name={serviceIcons[index]} />
             <h4>{service}</h4>
             <p>{details}</p>
-            <button data-pixel-target="services" onClick={() => onContact(t.about.request(service))}>{t.about.discuss} <Glyph name="arrow" /></button>
+            <button onClick={() => onContact(t.about.request(service))}>{t.about.discuss} <Glyph name="arrow" /></button>
           </div>)}
         </div>
       </section>

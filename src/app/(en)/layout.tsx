@@ -87,7 +87,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" dir="ltr" className={fontClass}>
+    <html lang="en" dir="ltr" className={fontClass} suppressHydrationWarning>
       <body className="min-h-dvh bg-paper text-ink antialiased">
         <script
           type="application/ld+json"

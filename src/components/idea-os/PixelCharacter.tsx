@@ -1,17 +1,29 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { withBase } from "@/lib/site";
 import { stillMarks, type LipMark } from "./speech-marks";
+import { clipStyle, motionClips } from "./pixel-motion.mjs";
+import { LivingPixel } from "./pixel60/Living";
+import { beforeDrawings, currentArt, watchArt } from "./pixel60/stage";
 import styles from "./PixelCharacter.module.css";
 
 export type Pose = keyof typeof frames;
 
 type PixelSize = "scene" | "guide" | "dock" | "roam" | "show";
 
+// He is drawn live, sixty times a second, from the approved moves in docs/pixel-60.
+// `false` brings his first drawings back everywhere.
+export const livePixel = true;
+
 // Each cel is a separate, fully inked drawing. The two motion rows are
 // contact, passing and high poses on alternating strides.
 const sheets = {
+  v5: withBase("/images/idea-os/pixel-v5.webp"),
+  actions: withBase("/images/idea-os/pixel-v5-actions.webp"),
+  sports: withBase("/images/idea-os/pixel-v5-sports.webp"),
+  emotes: withBase("/images/idea-os/pixel-v5-emotes.webp"),
+  props: withBase("/images/idea-os/pixel-v5-props.webp"),
   motion: withBase("/images/idea-os/pixel-motion.webp"),
   mischief: withBase("/images/idea-os/pixel-mischief.webp"),
   club: withBase("/images/idea-os/pixel-club.webp"),
@@ -34,13 +46,18 @@ function loadSheet(url: string) {
   }
   return job;
 }
+/** Where his head is in every drawing of the old sheets. Only a browser that cannot draw him live needs it. */
+let anchors: typeof import("./pixel-anchors.json") | undefined;
+const loadAnchors = () => import("./pixel-anchors.json").then((all) => { anchors = all.default; });
+if (!livePixel) void loadAnchors();
+beforeDrawings(() => Promise.all([loadSheet(sheets.classic), loadAnchors()]));
 type Cel = readonly [keyof typeof sheets, number];
 const frames = {
   run: ["motion", 0], leap: ["motion", 4], scramble: ["motion", 8], balance: ["motion", 12],
   push: ["mischief", 0], sneak: ["mischief", 4], suspicious: ["mischief", 5], startled: ["mischief", 6],
   surrender: ["mischief", 7], polish: ["mischief", 8], snooze: ["mischief", 12],
-  oneEye: ["mischief", 13], stretch: ["mischief", 14], edge: ["mischief", 15],
-  kick: ["club", 0], knee: ["club", 1], header: ["club", 2], save: ["club", 3],
+  oneEye: ["mischief", 13], stretch: ["mischief", 14], edge: ["mischief", 15], knock: ["mischief", 15],
+  strike: ["club", 0], kick: ["club", 0], knee: ["club", 1], header: ["club", 2], save: ["club", 3],
   cap: ["club", 4], magic: ["club", 8], breakfast: ["club", 12], lunch: ["club", 13],
   book: ["club", 14], night: ["club", 15],
   net: ["play", 0], ladder: ["play", 1], parachute: ["play", 2], exercise: ["play", 3],
@@ -55,6 +72,7 @@ const frames = {
   dance: ["antics", 6], up: ["step", 8], dust: ["classic", 7], peek: ["classic", 2],
 } satisfies Record<string, Cel>;
 const animated = new Set<Pose>(["run", "leap", "scramble", "balance", "push", "polish", "cap", "magic"]);
+const hasClip = (pose: Pose): pose is keyof typeof motionClips => Object.hasOwn(motionClips, pose);
 
 function Cape({ id }: { id: string }) {
   return (
@@ -109,7 +127,9 @@ const faces = {
   },
 };
 
-function Face({ id, profile, talking }: { id: string; profile: keyof typeof faces; talking: boolean }) {
+function Face({ id, profile, talking, transform }: {
+  id: string; profile: keyof typeof faces; talking: boolean; transform?: string;
+}) {
   const face = faces[profile];
   return <svg className={styles.face} viewBox="0 0 360 360" focusable="false">
     <defs>
@@ -126,34 +146,36 @@ function Face({ id, profile, talking }: { id: string; profile: keyof typeof face
         <path d={sclera} />
       </clipPath>)}
     </defs>
-    {face.brows.map(brow => <g key={brow} className={styles.brow}>
-      <path d={brow} fill={face.browColor} stroke={face.browColor} strokeWidth="2.6" strokeLinejoin="round" />
-      <path d={brow} fill="#301808" transform="translate(0 -1.9)" />
-    </g>)}
-    {face.eyes.map(({ sclera, crease, pupil: [x, y, rx, ry] }, index) => <g key={index} clipPath={`url(#${id}-eye-${index})`}>
-      <g className={styles.gaze}>
-        <path d={sclera} fill={`url(#${id}-sclera)`} />
-        <g className={styles.pupil}>
-          <g transform={`translate(${x} ${y}) rotate(-17)`}>
-            <ellipse rx={rx} ry={ry} fill="#2c190d" />
-            <ellipse cx={rx * .65} cy={ry * -.57} rx={rx * .39} ry={ry * .32} fill="#fff7dd" />
+    <g transform={transform}>
+      {face.brows.map(brow => <g key={brow} className={styles.brow}>
+        <path d={brow} fill={face.browColor} stroke={face.browColor} strokeWidth="2.6" strokeLinejoin="round" />
+        <path d={brow} fill="#301808" transform="translate(0 -1.9)" />
+      </g>)}
+      {face.eyes.map(({ sclera, crease, pupil: [x, y, rx, ry] }, index) => <g key={index} clipPath={`url(#${id}-eye-${index})`}>
+        <g className={styles.gaze}>
+          <path d={sclera} fill={`url(#${id}-sclera)`} />
+          <g className={styles.pupil}>
+            <g transform={`translate(${x} ${y}) rotate(-17)`}>
+              <ellipse rx={rx} ry={ry} fill="#2c190d" />
+              <ellipse cx={rx * .65} cy={ry * -.57} rx={rx * .39} ry={ry * .32} fill="#fff7dd" />
+            </g>
           </g>
         </g>
-      </g>
-      <g className={styles.lid}>
-        <path d={sclera} fill={`url(#${id}-lid)`} />
-        <path d={crease} fill="none" stroke="#6a3219" strokeWidth="2.1" strokeLinecap="round" />
-      </g>
-    </g>)}
-    {talking && <g className={styles.mouth}>
-      <path d="M174 122c9-4 19-1 32-6l15-5c-1 9-3 18-4 27-2 9-5 15-12 15-15 0-26-14-31-31Z"
-        fill={`url(#${id}-lip)`} />
-      <g className={styles.syllable}>
-        <path d="M175 123c12 2 31-2 45-10-2 14-4 21-11 25-9 6-26-2-34-15Z" fill="#3c170d" />
-        <path d="M179 124c15 0 29-4 37-8-2 6-7 10-15 12-8 2-16 1-22-4Z" fill="#f8e8b7" />
-        <path d="M193 135c4-3 11-4 17 1-4 4-11 3-17-1Z" fill="#d45e43" />
-      </g>
-    </g>}
+        <g className={styles.lid}>
+          <path d={sclera} fill={`url(#${id}-lid)`} />
+          <path d={crease} fill="none" stroke="#6a3219" strokeWidth="2.1" strokeLinecap="round" />
+        </g>
+      </g>)}
+      {talking && <g className={styles.mouth}>
+        <path d="M174 122c9-4 19-1 32-6l15-5c-1 9-3 18-4 27-2 9-5 15-12 15-15 0-26-14-31-31Z"
+          fill={`url(#${id}-lip)`} />
+        <g className={styles.syllable}>
+          <path d="M175 123c12 2 31-2 45-10-2 14-4 21-11 25-9 6-26-2-34-15Z" fill="#3c170d" />
+          <path d="M179 124c15 0 29-4 37-8-2 6-7 10-15 12-8 2-16 1-22-4Z" fill="#f8e8b7" />
+          <path d="M193 135c4-3 11-4 17 1-4 4-11 3-17-1Z" fill="#d45e43" />
+        </g>
+      </g>}
+    </g>
   </svg>;
 }
 
@@ -213,16 +235,42 @@ function InkedMouth({ mark, index }: { mark: LipMark; index: number }) {
     <path d={cover} fill={`url(#${tone})`} stroke={`url(#${tone})`} strokeOpacity=".45"
       strokeWidth="2" strokeLinejoin="round" style={{ filter: "blur(.75px)" }} />
     <g transform={`matrix(${width / 48} ${(top-y) / 48} ${shift / 34} ${depth / 34} ${x} ${y})`}>
-      <g className={styles.closed}>
+      <g className={styles.mouthMorph}>
+        <defs><clipPath id={`${tone}-mouth`}><path className={styles.mouthContour} /></clipPath></defs>
+        <path className={styles.mouthContour} data-mouth-contour fill="#42180f" stroke="#31140d" strokeWidth="1.8" />
+        <g clipPath={`url(#${tone}-mouth)`}>
+          <path className={styles.mouthTeeth} d={frown ? "M4 19Q24 32 44 19Q40 29 25 30Q10 27 4 19Z" : "M3 0Q24 7 45 0Q40 11 25 12Q10 10 3 0Z"} fill="#fff3ce" />
+          <g transform={frown ? "translate(0 38) scale(1 -1)" : undefined}>
+            <path className={styles.mouthTongue} d="M11 26Q24 18 38 25Q31 34 11 26Z" fill="#ed6250" />
+          </g>
+        </g>
+      </g>
+      <g className={styles.closed} data-mouth-shape="closed">
         <path d={frown ? "M2 6Q23 24 46 6Q23 32 2 6" : "M0 0Q21 12 48 0Q27 19 0 0"}
           fill="#3b180e" stroke="#3b180e" strokeWidth="1.4" strokeLinejoin="round" />
         <path d={frown ? "M17 7Q22 10 31 7" : "M17 15Q22 18 31 15"} fill="none" stroke="#a94f26" strokeWidth="1.4" strokeLinecap="round" />
       </g>
-      <g className={styles.round}>
+      <g className={styles.bilabial} data-mouth-shape="bilabial">
+        <path d="M7 7Q17 7 25 8Q34 7 43 7Q25 18 7 7Z" fill="#3b180e" stroke="#3b180e" strokeWidth="1.4" />
+      </g>
+      <g className={styles.bite} data-mouth-shape="bite">
+        <path d="M3 3Q24 10 45 3Q37 13 25 11Q13 11 3 3Z" fill="#42180f" stroke="#31140d" strokeWidth="1.7" />
+        <path d="M9 5Q25 9 39 5Q34 10 25 10Q15 10 9 5Z" fill="#fff3ce" transform={frown ? "translate(0 15) scale(1 -1)" : undefined} />
+      </g>
+      <g className={styles.half} data-mouth-shape="half">
+        <path d="M5 5Q24 8 45 4Q38 23 25 23Q12 23 5 5Z" fill="#42180f" stroke="#31140d" strokeWidth="1.8" />
+        <path d="M13 7Q25 10 37 6Q32 12 25 12Q17 12 13 7Z" fill="#fff3ce" transform={frown ? "translate(0 28) scale(1 -1)" : undefined} />
+      </g>
+      <g className={styles.round} data-mouth-shape="round">
         <ellipse cx="25" cy="14" rx="11" ry="13" fill="#3a150f" stroke="#36160d" strokeWidth="1.7"/>
         <path d="M17 21Q24 15 32 21Q26 29 17 21" fill="#e96c54" transform={frown ? "translate(0 28) scale(1 -1)" : undefined}/>
       </g>
-      <g className={styles.open}>
+      <g className={styles.spread} data-mouth-shape="spread">
+        <path d={frown ? "M2 5Q23 15 46 5Q27 27 3 11Z" : "M1 1Q23 8 47 1Q39 18 25 18Q11 17 1 1Z"}
+          fill="#42180f" stroke="#31140d" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d={frown ? "M10 12Q25 19 38 12Q26 22 10 12Z" : "M6 3Q23 9 42 3Q37 10 25 11Q13 9 6 3Z"} fill="#fff3ce" />
+      </g>
+      <g className={styles.open} data-mouth-shape="open">
         <path d={frown ? "M1 6Q1 1 7 3Q24 8 41 3Q48 2 47 9Q43 32 25 32Q6 32 1 6Z" : "M0 0Q23 6 48 0Q43 32 25 32Q9 32 0 0Z"}
           fill="#42180f" stroke="#31140d" strokeWidth="2.2" strokeLinejoin="round"/>
         <path d={frown ? "M13 26Q24 34 36 26Q26 27 13 26" : "M4 2Q24 8 44 2Q42 10 25 11Q9 10 4 2"} fill="#fff3ce" />
@@ -240,17 +288,82 @@ function SpeechMouth({ pose }: { pose: Pose }) {
   </svg>;
 }
 
-export function PixelCharacter({ pose: wanted, size, costume = false }: { pose: Pose; size: PixelSize; costume?: boolean }) {
+function motionSheet(pose: keyof typeof motionClips) {
+  return motionClips[pose][2];
+}
+
+export async function preparePixelPose(pose: Pose): Promise<boolean> {
+  if (livePixel && currentArt() !== "drawn") return true;
+  const url = sheets[hasClip(pose) ? motionSheet(pose) : frames[pose][0]];
+  if (!ready.has(url)) await loadSheet(url);
+  return ready.has(url);
+}
+
+// The sprite and the mouth share a single integer frame clock. Accumulate
+// the changes between head anchors up to that frame, including skipped cels
+// in short jumps. Keeping one live SVG path lets speech animate independently.
+function TrackedMouth({ pose }: { pose: keyof typeof motionClips }) {
+  const [first, count] = motionClips[pose];
+  if (!anchors) return null;
+  const track = anchors[motionSheet(pose)].slice(first, first + count);
+  function axis(index: number, unit: string) {
+    let value = track[0][index] + unit;
+    for (let i = 1; i < track.length; i++) {
+      const delta = +(track[i][index] - track[i-1][index]).toFixed(2);
+      if (delta) value += ` + ${delta}${unit} * clamp(0, var(--pixel-v5-frame) - ${first+i-1}, 1)`;
+    }
+    return `calc(${value})`;
+  }
+  const transform = `translate(${axis(0,"px")}, ${axis(1,"px")}) rotate(${axis(2,"deg")})`;
+  return <svg viewBox="0 0 360 360" className={styles.speech} focusable="false">
+    <g transform="translate(180 309) scale(.75)">
+      <g style={{ transform }}>
+        <g transform="scale(.935) translate(-203 -149)">
+          <InkedMouth mark={stillMarks.watch![0]} index={0} />
+        </g>
+      </g>
+    </g>
+  </svg>;
+}
+
+type Character = { pose: Pose; size: PixelSize; costume?: boolean; speech?: boolean };
+
+export function PixelCharacter({ pose, size, costume = false, speech }: Character) {
+  const art = useSyncExternalStore(watchArt, currentArt, currentArt);
+  // Film Draft passes speech explicitly to keep its timed original artwork.
+  if (!livePixel || art === "drawn" || (size === "roam" && speech !== undefined)) return <DrawnPixel pose={pose} size={size} costume={costume} speech={speech} />;
+  return <LivingPixel pose={pose} size={size} costume={costume} cape={costume && size !== "dock"} speech={!!speech} />;
+}
+
+/** His first drawings, for browsers that cannot draw him live. */
+function DrawnPixel({ pose: wanted, size, costume = false, speech }: Character) {
   const frame = useRef<HTMLSpanElement>(null);
-  // Hold the last drawing until the next one has arrived, so he never blinks out.
-  const wantedSheet = sheets[frames[wanted][0]];
+  const setFrame = useCallback((element: HTMLSpanElement | null) => {
+    frame.current = element;
+    if (element && typeof globalThis.CSS?.registerProperty === "function" &&
+      CSS.supports("background-position", "calc(mod(25, 20) * 1%) calc(round(down, 25 / 20, 1) * 1%)")) {
+      element.setAttribute("data-v5-animate", "");
+    }
+  }, []);
+  // Film Draft passes speech explicitly to keep its timed original artwork.
+  const useV5 = size !== "roam" || speech === undefined;
+  const wantedClip = useV5 && hasClip(wanted);
+  const wantedSheet = sheets[wantedClip ? motionSheet(wanted) : frames[wanted][0]];
   const [pose, setPose] = useState<Pose>(wanted);
+  const [decoded, setDecoded] = useState<string | null>(null);
+  // Hold the last drawing until the next one has decoded.
   if (pose !== wanted && ready.has(wantedSheet)) setPose(wanted);
   useEffect(() => {
+    if (wantedClip && document.documentElement.dataset.film) return;
+    if (decoded === wantedSheet) return;
     let current = true;
-    void loadSheet(wantedSheet).then(() => { if (current && ready.has(wantedSheet)) setPose(wanted); });
+    void (ready.has(wantedSheet) ? Promise.resolve() : loadSheet(wantedSheet)).then(() => {
+      if (!current || !ready.has(wantedSheet)) return;
+      setDecoded(wantedSheet);
+      setPose(wanted);
+    });
     return () => { current = false; };
-  }, [wanted, wantedSheet]);
+  }, [wanted, wantedClip, wantedSheet, decoded]);
   const id = `pixel-${useId().replace(/[^a-z0-9_-]/gi, "")}`;
 
   useEffect(() => {
@@ -306,19 +419,16 @@ export function PixelCharacter({ pose: wanted, size, costume = false }: { pose: 
   useEffect(() => {
     if (size !== "scene" || !frame.current) return;
     const shell = frame.current.closest("main");
-    // Queue the smaller gesture and step sheets after the first paint.
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saving || document.documentElement.dataset.film || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Prepare frequent gestures after the first paint.
     const timer = window.setTimeout(() => {
       if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
         shell?.matches('[data-motion="essential"], [data-pixel-personality="quiet"], [data-pixel-personality="offline"]')) return;
-      for (const url of [sheets.step, sheets.play]) void loadSheet(url);
+      for (const url of [sheets.v5, sheets.actions, sheets.emotes]) void loadSheet(url);
     }, 1100);
-    // The rest follow once the page is quiet, so no pose appears late.
-    const later = window.setTimeout(() => {
-      const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-      if (saving || shell?.matches('[data-motion="essential"], [data-pixel-personality="offline"]')) return;
-      for (const url of [sheets.antics, sheets.mischief, sheets.motion]) void loadSheet(url);
-    }, 4500);
-    return () => { clearTimeout(timer); clearTimeout(later); };
+    // Load sports and props only for interactions that use them.
+    return () => clearTimeout(timer);
   }, [size]);
 
   const [sheet, frameIndex] = frames[pose];
@@ -328,25 +438,38 @@ export function PixelCharacter({ pose: wanted, size, costume = false }: { pose: 
   const activeSheet = dock && pose !== "cool" && !showGesture ? "classic" : sheet;
   const cel = dock && !showGesture ? (pose === "cool" ? 1 : pose === "sleep" ? 8 : pose === "wink" || pose === "cheer" ? 2 : 0) : frameIndex;
   const strip = activeSheet === "motion" || activeSheet === "mischief" || activeSheet === "club";
-  const style: CSSProperties & { "--column"?: string; "--row"?: string } = { backgroundImage: `url("${sheets[activeSheet]}")` };
-  if (strip) {
-    style["--column"] = (cel % 4) * 100 / 3 + "%";
-    style["--row"] = Math.floor(cel / 4) * 100 / 3 + "%";
+  const portrait = useV5 && !hasClip(pose);
+  const image = `url("${sheets[activeSheet]}")`;
+  const style: CSSProperties & { "--column"?: string; "--row"?: string; "--portrait-ink"?: string } = { backgroundImage: image };
+  if (portrait) style["--portrait-ink"] = image;
+  if (strip || portrait) {
+    const grid = strip ? 4 : 3;
+    style["--column"] = (cel % grid) * 100 / (grid-1) + "%";
+    style["--row"] = Math.floor(cel / grid) * 100 / (grid-1) + "%";
   }
   const face = !dock && (pose === "wave" || pose === "talk" || pose === "watch" || pose === "still");
+  const motion = useV5 && hasClip(pose) && ready.has(sheets[motionSheet(pose)]) ? pose : null;
+  const clip = motion && motionClips[motion];
   return (
-    <span key={size === "show" ? pose : undefined} ref={frame} className={styles.character} data-pose={pose} data-size={size} data-costume={costume || undefined} aria-hidden="true">
+    <span key={size === "show" ? pose : undefined} ref={setFrame} className={styles.character} data-pose={pose} data-size={size}
+      data-costume={costume || undefined} data-animated={!!motion || undefined} data-original-art={!useV5 || undefined} aria-hidden="true">
       {showCape && <svg className={styles.outfit} viewBox="0 0 240 201" focusable="false">
         <defs><linearGradient id={`${id}-cape`} x1=".2" y1=".25" x2=".75" y2=".8">
           <stop stopColor="#b842bc" /><stop offset="1" stopColor="#50215e" />
         </linearGradient></defs>
         <Cape id={id} />
       </svg>}
-      <span className={styles.cel} data-sheet={activeSheet} data-frame={cel}
+      {motion && clip ? <span key={pose} className={styles.cel} data-sheet="v5" data-frame={clip[0]}
+        style={{ backgroundImage: `url("${sheets[motionSheet(motion)]}")`, ...clipStyle(motion) }}>
+        {face && <Face id={`${id}-v5`} profile="idle" talking={pose === "talk" && size !== "show" && !speech}
+          transform="translate(180 144.75) scale(.70125) translate(-203 -149)" />}
+        {(size === "show" || speech) && <TrackedMouth pose={motion} />}
+      </span> : <span className={styles.cel} data-sheet={activeSheet} data-frame={cel}
+        data-portrait={portrait || undefined}
         data-strip={strip ? animated.has(pose) ? "sequence" : "still" : undefined} style={style}>
-        {face && <Face id={id} profile={cel === 0 ? "greeting" : "idle"} talking={pose === "talk" && size !== "show"} />}
-        {size === "show" && <SpeechMouth pose={pose} />}
-      </span>
+        {face && <Face id={id} profile={cel === 0 ? "greeting" : "idle"} talking={pose === "talk" && size !== "show" && !speech} />}
+        {(size === "show" || speech) && <SpeechMouth pose={pose} />}
+      </span>}
     </span>
   );
 }

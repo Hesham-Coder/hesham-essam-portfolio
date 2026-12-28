@@ -1,9 +1,18 @@
 import type { SiteContent } from "@/content/types";
+import { contactMessage, whatsappLink } from "@/lib/contact";
 import { person } from "@/lib/site";
 
-export function Footer({ c }: { c: SiteContent }) {
+export function Footer({ c, projectTitle }: { c: SiteContent; projectTitle?: string }) {
+  const caseStudy = projectTitle !== undefined;
+  const channels = caseStudy
+    ? c.contact.channels.flatMap((channel) => channel.href === `tel:${person.telephone}` ? [
+      { ...channel, label: c.lang === "ar" ? "واتساب" : "WhatsApp", href: whatsappLink(contactMessage(c.lang, projectTitle)), external: true },
+      { ...channel, label: c.lang === "ar" ? "اتصال" : "Call" },
+    ] : [channel])
+    : c.contact.channels;
+
   return (
-    <footer className="border-t border-rule-dark bg-ink text-on-dark">
+    <footer className="border-t border-rule-dark bg-ink text-on-dark" style={caseStudy ? { paddingBlockEnd: "var(--contact-dock-height)" } : undefined}>
       <div className="mx-auto max-w-[1360px] px-5 py-12 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-start justify-between gap-8">
           <div>
@@ -17,9 +26,9 @@ export function Footer({ c }: { c: SiteContent }) {
             </p>
           </div>
 
-          <nav aria-label={c.lang === "en" ? "Footer" : "التذييل"}>
+          <nav aria-label={c.lang === "en" ? "Footer" : "التذييل"} data-case-contact={caseStudy ? "" : undefined}>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
-              {c.contact.channels.map((ch) => (
+              {channels.map((ch) => (
                 <li key={ch.label}>
                   <a
                     href={ch.href}

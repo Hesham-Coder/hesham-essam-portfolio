@@ -454,7 +454,7 @@ export default function Playground({
       </header>
       <div className={styles.experiments} role="group" aria-label={copy.examples}>
         {experimentKeys.map((key) => (
-          <button key={key} type="button" data-pixel-target="experiment" aria-pressed={experiment === key} onClick={() => setSelection({ request: experimentRequest, current: key })}>
+          <button key={key} type="button" aria-pressed={experiment === key} onClick={() => setSelection({ request: experimentRequest, current: key })}>
             <span aria-hidden>{experimentIcons[key]}</span>{copy.experiments[key].title}
           </button>
         ))}

@@ -6,7 +6,7 @@ import { person } from "@/lib/site";
 
 const title = "IDEA OS — Hesham Essam, Full-Stack Developer";
 const description = "Explore Hesham Essam’s full-stack projects, try live design and engineering demos, and start a collaboration from the IDEA OS desktop.";
-const image = "/images/idea-os/pixel-flying.webp";
+const image = "/og-monograph.png";
 
 export const metadata: Metadata = {
   title,
@@ -18,9 +18,9 @@ export const metadata: Metadata = {
     locale: person.locale.en,
     title,
     description,
-    images: [{ url: image, width: 418, height: 418, alt: "Pixel, Hesham’s cartoon guide to IDEA OS" }],
+    images: [{ url: image, width: 1200, height: 630, alt: title }],
   },
-  twitter: { card: "summary", title, description, images: [image] },
+  twitter: { card: "summary_large_image", title, description, images: [image] },
 };
 
 export default function Page() {

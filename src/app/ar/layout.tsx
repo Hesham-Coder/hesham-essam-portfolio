@@ -95,7 +95,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ar" dir="rtl" className={`${fontClass} ${alexandria.variable}`}>
+    <html lang="ar" dir="rtl" className={`${fontClass} ${alexandria.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh bg-paper text-ink antialiased">
         <script
           type="application/ld+json"

@@ -45,6 +45,7 @@
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --margin-col: 14.5rem;
   --header-h: 4.25rem;
+  --contact-dock-height: calc(54px + env(safe-area-inset-bottom, 0px));
 
   /* Motion — Emil Kowalski / ease-out discipline */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

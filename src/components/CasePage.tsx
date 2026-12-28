@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { SiteContent, Project } from "@/content/types";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { ContactDock } from "./ContactDock";
 import { ProjectShowcase } from "./ProjectShowcase";
 
 export function CasePage({
@@ -163,7 +164,8 @@ export function CasePage({
           ) : null}
         </div>
       </main>
-      <Footer c={c} />
+      <Footer c={c} projectTitle={project.title} />
+      <ContactDock lang={c.lang} projectTitle={project.title} />
     </>
   );
 }

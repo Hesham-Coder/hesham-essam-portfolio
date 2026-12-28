@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { ContactDock } from "@/components/ContactDock";
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-paper px-6 py-16 text-ink">
+    <>
+    <main className="grid min-h-dvh place-items-center bg-paper px-6 py-16 text-ink" style={{ paddingBlockEnd: "calc(4rem + var(--contact-dock-height))" }}>
       <div className="w-full max-w-xl">
         <div className="opener">
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-ink" />
@@ -29,5 +31,7 @@ export default function NotFound() {
         </div>
       </div>
     </main>
+    <ContactDock lang="en" />
+    </>
   );
 }

@@ -2,14 +2,15 @@
 //   - desktop and mobile screenshots (unless you uploaded your own),
 //   - its title and description, used when the project has none,
 //   - whether it allows being shown live inside the portfolio.
+// A picture that you uploaded and that weighs too much gets a light copy.
 // Results go to public/images/projects/auto. A site that is down
 // keeps its previous capture, and never fails the build.
 //
 //   npm run projects:refresh            all projects
 //   npm run projects:refresh -- satt    one project
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { extname, join, parse } from "node:path";
 import { chromium } from "playwright-core";
 
 const SITE_ORIGIN = "https://hesham-coder.github.io";
@@ -66,6 +67,27 @@ const views = {
   mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
 
+// The pages show only the top of a picture, so that is all the light copy keeps.
+// A whole page of 9 MB held everything on the screen still while it was opened.
+async function lighten(browser, project) {
+  for (const [name, options] of Object.entries(views)) {
+    const path = project[`${name}Image`];
+    const file = join(process.cwd(), "public", path || ".");
+    if (!path?.startsWith("/images/projects/") || !existsSync(file) || statSync(file).size < 400_000) continue;
+    const context = await browser.newContext(options);
+    try {
+      const page = await context.newPage();
+      const type = extname(file).slice(1).replace("jpg", "jpeg");
+      await page.setContent(`<body style="margin:0"><img style="display:block;width:100%" src="data:image/${type};base64,${readFileSync(file, "base64")}">`);
+      await page.locator("img").evaluate((image) => image.decode());
+      writeFileSync(join(autoDir, `${parse(file).name}-light.jpg`), await page.screenshot({ type: "jpeg", quality: 80 }));
+      console.log(`${project.slug}: light copy of the uploaded ${name} picture`);
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function capture(browser, project) {
   const { slug, url } = project;
   const result = { url };
@@ -105,6 +127,7 @@ async function capture(browser, project) {
 if (projects.length) {
   const browser = await launch();
   await Promise.all(projects.map(async (project) => {
+    await lighten(browser, project).catch((error) => console.warn(`${project.slug}: no light copy, ${error.message.split("\n")[0]}`));
     try {
       manifest[project.slug] = await capture(browser, project);
       console.log(`${project.slug}: captured, live view ${manifest[project.slug].embeddable ? "allowed" : "blocked by the site"}`);

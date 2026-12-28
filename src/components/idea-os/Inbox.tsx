@@ -84,7 +84,7 @@ export default function Inbox({ ideas, onRemove, onContact, lang = "en" }: Inbox
               return (
                 <li key={idea.id} className={styles.inboxItem}>
                   <details>
-                    <summary data-pixel-target="idea"><bdi dir="auto">{idea.title}</bdi></summary>
+                    <summary><bdi dir="auto">{idea.title}</bdi></summary>
                     <p dir="auto">{idea.detail}</p>
                   </details>
                   <div className={styles.actions}>

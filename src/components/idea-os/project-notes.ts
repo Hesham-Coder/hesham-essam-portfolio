@@ -31,14 +31,14 @@ export const screenshotNotes: Partial<Record<string, ScreenshotNote[]>> = {
   ],
   "caper-egypt": [
     {
-      position: { desktop: [12, 5], mobile: [32, 6] },
+      position: { desktop: [22, 15], mobile: [32, 5] },
       en: { title: "One public entry point", body: "The homepage has one compact menu. Behind the shared domain, separate routes connect the public CMS and the participant survey service." },
       ar: { title: "مدخل موحّد للموقع", body: "الصفحة الرئيسية فيها قائمة واحدة واضحة. وخلف النطاق نفسه، مسارات منفصلة بتوصل لنظام إدارة المحتوى وخدمة استبيانات المشاركين." },
     },
     {
-      position: { desktop: [80, 69], mobile: [82, 49] },
-      en: { title: "A clear path to reading", body: "The primary button takes visitors straight to the early-detection content. Contact stays visible as a second option." },
-      ar: { title: "طريق واضح للمحتوى", body: "الزر الأساسي يوصل الزائر مباشرةً لمحتوى الكشف المبكر، وزر التواصل يفضل ظاهر كخيار ثانٍ." },
+      position: { desktop: [89, 56], mobile: [82, 46] },
+      en: { title: "Booking comes first", body: "The primary button opens the screening booking page. Early-detection reading and contact stay visible as second options." },
+      ar: { title: "الحجز أول خطوة", body: "الزر الأساسي يفتح صفحة حجز الفحص، ومحتوى الكشف المبكر والتواصل يفضلوا ظاهرين كخيارات تانية." },
     },
   ],
 };

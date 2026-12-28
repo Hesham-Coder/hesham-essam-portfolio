@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { fontClass } from "@/lib/fonts";
 import { withBase } from "@/lib/site";
+import { ContactDock } from "@/components/ContactDock";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="en" dir="ltr" className={fontClass}>
       <body className="min-h-dvh bg-paper text-ink antialiased">
-        <main className="grid min-h-dvh place-items-center px-6 py-16">
+        <main className="grid min-h-dvh place-items-center px-6 py-16" style={{ paddingBlockEnd: "calc(4rem + var(--contact-dock-height))" }}>
           <div className="w-full max-w-xl">
             <div className="opener">
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-ink" />
@@ -40,6 +41,7 @@ export default function GlobalNotFound() {
             </div>
           </div>
         </main>
+        <ContactDock lang="en" />
       </body>
     </html>
   );

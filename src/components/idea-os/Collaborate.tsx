@@ -2,15 +2,18 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { contactMessage, whatsappLink } from "@/lib/contact";
 import { person, withBase } from "@/lib/site";
 import { Glyph, type IconName } from "./icons";
-import type { Brief } from "./PixelChat";
 import base from "./Portfolio.module.css";
 import styles from "./Collaborate.module.css";
 
-const whatsapp = `https://wa.me/${person.telephone.replace(/\D/g, "")}`;
 const phoneLabel = "+20 155 676 6477";
 const bare = (url: string) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
+
+function emailLink(subject: string, body: string) {
+  return `mailto:${person.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r?\n/g, "\r\n"))}`;
+}
 
 const copy = {
   en: {
@@ -21,7 +24,7 @@ const copy = {
     contactPlaceholder: "Email or phone number",
     topic: "Topic",
     topics: ["Start a project", "Improve an existing site", "Discuss a role", "Something else"],
-    description: "Description",
+    description: "Details",
     descriptionPlaceholder: "What’s the problem, and what would success look like?",
     descriptionError: "Enter a brief description.",
     budget: "Budget",
@@ -34,7 +37,9 @@ const copy = {
     viaWhatsApp: "Send on WhatsApp",
     viaEmail: "Send by email",
     ready: "Your message is ready",
-    howToSend: "Finish sending it in the app that just opened. If nothing opened, copy the message and send it yourself.",
+    whatsAppHandoff: "Tap Send in WhatsApp.",
+    whatsAppFallback: "If WhatsApp doesn’t open, copy the message, email me, or call me.",
+    emailHandoff: "Tap Send in your email app. If it doesn’t open, copy the message and send it yourself.",
     fullDraft: "Full message",
     copyDraft: "Copy message",
     copied: "Message copied.",
@@ -78,7 +83,9 @@ const copy = {
     viaWhatsApp: "ابعت على واتساب",
     viaEmail: "ابعت بالإيميل",
     ready: "رسالتك جاهزة",
-    howToSend: "كمّل الإرسال من التطبيق اللي اتفتح. لو مافتحش حاجة، انسخ الرسالة وابعتها بنفسك.",
+    whatsAppHandoff: "دوس إرسال في واتساب",
+    whatsAppFallback: "لو واتساب مافتحش، انسخ الرسالة، أو ابعتها بالإيميل، أو اتصل بيّ.",
+    emailHandoff: "دوس إرسال في تطبيق الإيميل. لو مافتحش، انسخ الرسالة وابعتها بنفسك.",
     fullDraft: "نص الرسالة كامل",
     copyDraft: "انسخ الرسالة",
     copied: "الرسالة اتنسخت.",
@@ -104,45 +111,26 @@ const copy = {
 };
 
 export default function Collaborate({
-  brief,
   contexts,
-  onCopied,
   onRemoveContext,
   lang = "en",
 }: {
-  brief?: Brief;
   contexts: string[];
-  onCopied: () => void;
   onRemoveContext: (context: string) => void;
   lang?: "ar" | "en";
 }) {
   const t = copy[lang];
   const id = useId();
   const [contextEdits, setContextEdits] = useState<Record<string, string>>({});
-  const [prepared, setPrepared] = useState(false);
-  const [details, setDetails] = useState({ subject: "", body: "" });
+  const [draft, setDraft] = useState<{ subject: string; body: string; channel: "email" | "whatsapp" }>();
   const [addressStatus, setAddressStatus] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
   const preview = useRef<HTMLTextAreaElement>(null);
   const draftHeading = useRef<HTMLHeadingElement>(null);
-  const form = useRef<HTMLFormElement>(null);
-
-  // Pixel's answers become a first draft. Anything already written stays.
-  useEffect(() => {
-    if (!brief || !form.current) return;
-    const text = form.current.elements.namedItem("description");
-    if (!(text instanceof HTMLTextAreaElement) || text.value.includes(brief.text)) return;
-    const others = text.value.trim();
-    text.value = others ? `${others}\n\n${brief.text}` : brief.text;
-    const topic = form.current.querySelectorAll<HTMLInputElement>('input[name="topic"]')[brief.topic];
-    if (topic) topic.checked = true;
-    // On a phone the form sits below the contact list.
-    if (form.current.getBoundingClientRect().top > window.innerHeight * .6) form.current.scrollIntoView({ block: "start" });
-  }, [brief]);
 
   useEffect(() => {
-    if (prepared) draftHeading.current?.focus();
-  }, [prepared]);
+    if (draft) draftHeading.current?.focus();
+  }, [draft]);
 
   const references = contexts
     .map((context) => (contextEdits[context] ?? context).trim())
@@ -150,9 +138,11 @@ export default function Collaborate({
   const withReferences = (text: string) => references.length
     ? `${text}\n\n${t.references}\n${references.map((reference) => `• ${reference}`).join("\n")}`
     : text;
-  const body = withReferences(details.body);
+  const body = draft ? withReferences(draft.body) : "";
   const recipient = lang === "ar" ? `\u2066${person.email}\u2069` : person.email;
-  const fullDraft = `${t.to}: ${recipient}\n${t.subject}: ${details.subject}\n\n${body}`;
+  const fullDraft = draft?.channel === "email"
+    ? `${t.to}: ${recipient}\n${t.subject}: ${draft.subject}\n\n${body}`
+    : `${draft?.subject ?? ""}\n\n${body}`;
 
   function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -166,28 +156,27 @@ export default function Collaborate({
     const subject = `[IDEA OS] ${value("topic")}`;
     const body = [
       description,
-      `${t.name}: ${name}\n${t.contact}: ${contact}`,
+      [`${t.name}: ${name}`, contact && `${t.contact}: ${contact}`].filter(Boolean).join("\n"),
       [budget && `${t.budget}: ${budget}`, timeline && `${t.timeline}: ${timeline}`].filter(Boolean).join("\n"),
     ].filter(Boolean).join("\n\n");
 
     const message = withReferences(body);
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    if (submitter instanceof HTMLButtonElement && submitter.value === "email") {
-      window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message.replace(/\r?\n/g, "\r\n"))}`;
-    } else {
-      window.open(`${whatsapp}?text=${encodeURIComponent(`${subject}\n\n${message}`)}`, "_blank", "noopener,noreferrer");
-    }
-
-    setDetails({ subject, body });
-    setPrepared(true);
+    const channel = submitter instanceof HTMLButtonElement && submitter.value === "email" ? "email" : "whatsapp";
+    setDraft({ subject, body, channel });
     setCopyStatus("");
+
+    if (channel === "email") {
+      window.location.href = emailLink(subject, message);
+    } else {
+      window.open(whatsappLink(`${subject}\n\n${message}`), "_blank", "noopener,noreferrer");
+    }
   }
 
   async function copyDraft() {
     try {
       await navigator.clipboard.writeText(fullDraft);
       setCopyStatus(t.copied);
-      onCopied();
     } catch {
       preview.current?.focus();
       preview.current?.select();
@@ -199,7 +188,6 @@ export default function Collaborate({
     try {
       await navigator.clipboard.writeText(person.email);
       setAddressStatus(t.emailCopied);
-      onCopied();
     } catch {
       setAddressStatus(t.emailManual);
     }
@@ -225,7 +213,7 @@ export default function Collaborate({
       <div className={styles.layout}>
         <aside className={styles.direct} aria-labelledby={`${id}-direct`}>
           <h3 id={`${id}-direct`}>{t.direct}</h3>
-          <a className={styles.whatsapp} href={whatsapp} target="_blank" rel="noreferrer">
+          <a className={styles.whatsapp} href={whatsappLink(contactMessage(lang))} target="_blank" rel="noreferrer">
             <Glyph name="whatsapp" />
             <span><strong>{t.whatsApp}</strong><small>{t.whatsAppHint}</small></span>
             <Glyph name="external" />
@@ -255,12 +243,11 @@ export default function Collaborate({
         </aside>
 
         <form
-          ref={form}
           className={styles.form}
           aria-labelledby={`${id}-form`}
           onSubmit={sendMessage}
           onChange={(event) => {
-            if (event.target instanceof HTMLElement && event.target.hasAttribute("name")) setPrepared(false);
+            if (event.target instanceof HTMLElement && event.target.hasAttribute("name")) setDraft(undefined);
             setCopyStatus("");
           }}
         >
@@ -282,8 +269,8 @@ export default function Collaborate({
               <input dir="auto" name="name" autoComplete="name" maxLength={100} pattern=".*\S.*" required />
             </label>
             <label className={styles.field}>
-              <span>{t.contact}</span>
-              <input dir="auto" name="contact" autoComplete="email" placeholder={t.contactPlaceholder} maxLength={200} pattern=".*\S.*" required />
+              <span>{t.contact} <small>{t.optional}</small></span>
+              <input dir="auto" name="contact" autoComplete="email" placeholder={t.contactPlaceholder} maxLength={200} />
             </label>
           </div>
           <label className={styles.field}>
@@ -291,7 +278,6 @@ export default function Collaborate({
             <textarea
               dir="auto"
               name="description"
-              data-pixel-target="description"
               rows={4}
               placeholder={t.descriptionPlaceholder}
               maxLength={3000}
@@ -346,15 +332,23 @@ export default function Collaborate({
           </div>
           <p className={styles.hint}>{t.formHint}</p>
 
-          {prepared && (
+          {draft && (
             <section className={styles.draft} data-message-ready aria-labelledby={`${id}-draft`}>
               <h3 id={`${id}-draft`} ref={draftHeading} tabIndex={-1}>{t.ready}</h3>
-              <p>{t.howToSend}</p>
+              {draft.channel === "whatsapp" ? (
+                <p><strong>{t.whatsAppHandoff}</strong><br />{t.whatsAppFallback}</p>
+              ) : <p>{t.emailHandoff}</p>}
               <textarea dir="auto" ref={preview} rows={6} readOnly value={fullDraft} aria-label={t.fullDraft} />
               <div className={styles.send}>
                 <button className={styles.secondary} type="button" onClick={copyDraft}><Glyph name="copy" />{t.copyDraft}</button>
-                <span role="status">{copyStatus}</span>
+                {draft.channel === "whatsapp" && (
+                  <>
+                    <a className={styles.secondary} href={emailLink(draft.subject, body)}><Glyph name="contact" />{t.viaEmail}</a>
+                    <a className={styles.secondary} href={`tel:${person.telephone}`}><Glyph name="phone" />{t.phone}</a>
+                  </>
+                )}
               </div>
+              <span className={styles.addressStatus} role="status">{copyStatus}</span>
             </section>
           )}
         </form>

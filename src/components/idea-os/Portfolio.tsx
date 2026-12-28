@@ -138,7 +138,6 @@ export function Work({
             <button
               className={styles.cardPreview}
               type="button"
-              data-pixel-target="card"
               onClick={(event) => openPreview(project.slug, event.currentTarget)}
               aria-label={project.screenshots ? t.openNamed(project.title) : `${t.openNamed(project.title)}. ${project.stack.slice(0, 3).join(", ")}`}
             >
@@ -181,14 +180,13 @@ export function Work({
 }
 
 function Screenshot({
-  project, shots, lang, origin, initiallyLive, onExplore,
+  project, shots, lang, origin, initiallyLive,
 }: {
   project: Project;
   shots: NonNullable<Project["screenshots"]>;
   lang: Language;
   origin?: ProjectPreviewOrigin;
   initiallyLive: boolean;
-  onExplore?: () => void;
 }) {
   const [{ view, switched }, setPreview] = useState<{ view: PreviewDevice; switched: boolean }>({ view: "desktop", switched: false });
   const [live, setLive] = useState(initiallyLive && Boolean(project.embeddable));
@@ -222,7 +220,6 @@ function Screenshot({
 
   function selectNote(index: number, point: HTMLButtonElement, pointer: boolean) {
     setSelected(index);
-    onExplore?.();
     const panel = notePanel.current;
     const body = point.closest("[data-window-body]");
     if (pointer && panel && body && panel.getBoundingClientRect().top >= body.getBoundingClientRect().bottom - 50) {
@@ -237,10 +234,9 @@ function Screenshot({
           ? <LiveSiteLink project={project} lang={lang} className={`${styles.button} ${styles.previewSiteLink}`} showDomain />
           : <bdi className={styles.label}>{project.urlLabel}</bdi>}
         <div className={styles.switch} role="group" aria-label={t.previewView}>
-          {project.embeddable && <button type="button" data-pixel-target="live" aria-pressed={live} onClick={() => {
+          {project.embeddable && <button type="button" aria-pressed={live} onClick={() => {
             cancelFlight.current?.();
             setLive(true);
-            onExplore?.();
           }}><span className={styles.liveDot} aria-hidden="true" />{t.liveView}</button>}
           <button type="button" aria-pressed={!live && !mobile} onClick={() => switchDevice("desktop")}>{t.desktop}</button>
           <button type="button" aria-pressed={mobile} onClick={() => switchDevice("mobile")}>{t.mobile}</button>
@@ -273,7 +269,6 @@ function Screenshot({
                 key={point.title}
                 type="button"
                 className={styles.previewPoint}
-                data-pixel-target="note"
                 style={{ "--point-x": `${x}%`, "--point-y": `${y}%` } as CSSProperties}
                 aria-label={`${number}. ${point.title}`}
                 aria-pressed={selected === index}
@@ -297,7 +292,7 @@ function Screenshot({
   );
 }
 
-function Walkthrough({ project, lang, onExplore }: { project: Project; lang: Language; onExplore?: () => void }) {
+function Walkthrough({ project, lang }: { project: Project; lang: Language }) {
   const [view, setView] = useState<"architecture" | "role">("architecture");
   const [selected, setSelected] = useState(0);
   const noteId = useId();
@@ -312,7 +307,6 @@ function Walkthrough({ project, lang, onExplore }: { project: Project; lang: Lan
           <button
             type="button"
             aria-pressed={view === "architecture"}
-            data-pixel-target={view === "role" ? "note" : undefined}
             onClick={() => setView("architecture")}
           >{t.architecture}</button>
           <button type="button" aria-pressed={view === "role"} onClick={() => setView("role")}>{t.role}</button>
@@ -328,13 +322,9 @@ function Walkthrough({ project, lang, onExplore }: { project: Project; lang: Lan
             {careLinkNotes.map((item, index) => <button
               key={item[lang].title}
               type="button"
-              data-pixel-target="note"
               aria-pressed={selected === index}
               aria-controls={noteId}
-              onClick={() => {
-                setSelected(index);
-                onExplore?.();
-              }}
+              onClick={() => setSelected(index)}
             >
               <span className={styles.noteNumber} aria-hidden="true">{(index + 1).toLocaleString(lang)}</span>
               {item[lang].title}
@@ -354,7 +344,6 @@ export function ProjectDetail({
   origin,
   initiallyLive = false,
   previewRequest,
-  onExplore,
 }: {
   project: Project;
   onContact: (context: string) => void;
@@ -362,7 +351,6 @@ export function ProjectDetail({
   origin?: ProjectPreviewOrigin;
   initiallyLive?: boolean;
   previewRequest?: number;
-  onExplore?: () => void;
 }) {
   const { dossier, screenshots } = project;
   const t = copy[lang];
@@ -390,8 +378,8 @@ export function ProjectDetail({
       </header>
 
       {screenshots
-        ? <Screenshot key={`${project.slug}:${previewRequest ?? 0}`} project={project} shots={screenshots} lang={lang} origin={origin} initiallyLive={initiallyLive} onExplore={onExplore} />
-        : (dossier.architecture || dossier.role) && <Walkthrough key={project.slug} project={project} lang={lang} onExplore={onExplore} />}
+        ? <Screenshot key={`${project.slug}:${previewRequest ?? 0}`} project={project} shots={screenshots} lang={lang} origin={origin} initiallyLive={initiallyLive} />
+        : (dossier.architecture || dossier.role) && <Walkthrough key={project.slug} project={project} lang={lang} />}
 
       <div className={`${styles.cardActions} ${styles.projectLinks}`}>
         {project.repoUrl === project.url ? (
@@ -411,7 +399,7 @@ export function ProjectDetail({
       </dl>
 
       <div className={styles.projectContact}>
-        <button className={styles.primaryButton} type="button" data-pixel-target="project-contact" onClick={() => onContact(t.context(project.title))}>
+        <button className={styles.primaryButton} type="button" onClick={() => onContact(t.context(project.title))}>
           {t.build} <span className={styles.directional} aria-hidden="true">→</span>
         </button>
       </div>

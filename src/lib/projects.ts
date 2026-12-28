@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, parse } from "node:path";
 import type { Project } from "@/content/types";
 
 // Projects live in content/projects/*.json so they can be edited from Pages CMS
@@ -43,6 +43,12 @@ function readJson(file: string): Entry {
   }
 }
 
+/** The light copy of an uploaded picture that weighs too much, from scripts/capture-projects.mjs. */
+function light(path: string) {
+  const copy = `/images/projects/auto/${parse(path).name}-light.jpg`;
+  return path && existsSync(join(process.cwd(), "public", copy)) ? copy : path;
+}
+
 function parseUrl(value: string) {
   return /^https?:\/\//i.test(value) && URL.canParse(value) ? new URL(value) : undefined;
 }
@@ -84,8 +90,8 @@ export function getProjects(lang: Lang): Project[] {
     const title = pick("title") || text(site.title) || host;
     const headline = pick("headline") || text(site.description);
     const stack = list(data.stack);
-    const desktop = text(data.desktopImage) || text(site.desktop);
-    const mobile = text(data.mobileImage) || text(site.mobile) || desktop;
+    const desktop = light(text(data.desktopImage)) || text(site.desktop);
+    const mobile = light(text(data.mobileImage)) || text(site.mobile) || desktop;
     const captured = text(site.capturedAt) && !text(data.desktopImage)
       ? t.caption(host, new Date(text(site.capturedAt)).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeZone: "UTC" }))
       : host;

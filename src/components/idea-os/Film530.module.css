@@ -1,0 +1,252 @@
+.shell {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: calc(100dvh - var(--contact-dock-height, 55px));
+  background: #0b080d;
+  color: #f6ead8;
+  font-family: var(--font-plex-arabic), Tahoma, sans-serif;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 5px 14px;
+}
+
+.heading h1 { margin: 0; font-size: 23px; }
+.heading span { font-size: 14px; color: #a99aa6; }
+.space { container-type: size; display: grid; place-items: center; min-height: 0; }
+.stage {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  overflow: hidden;
+  /* Drops the half pixel at each side where the graded layers would show as a light line. */
+  clip-path: inset(0 1px);
+  container-type: inline-size;
+  background: #0b080d;
+}
+.space[data-portrait="true"] .stage {
+  width: min(100cqw, calc(100cqh * 3 / 4));
+  aspect-ratio: 3 / 4;
+}
+.layer {
+  position: absolute; inset: 0; display: block; font-family: var(--font-plex-arabic), Tahoma, sans-serif;
+  /* Otherwise every word in the drawing is laid out again on each frame of a moving lens. */
+  text-rendering: geometricPrecision;
+}
+
+/* He has a layer of his own between what is behind him and what is in front, under the same light. */
+.figure { overflow: hidden; pointer-events: none; }
+.figure canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+
+/* Light is graded over the drawing, so only opacity changes while the film runs. */
+.light { mix-blend-mode: multiply; pointer-events: none; }
+.light[data-look="morning"] { background: radial-gradient(95% 105% at 46% 46%, #fff 34%, #d9c3bb 66%, #6f5a76 112%); }
+.light[data-look="together"] { background: radial-gradient(105% 120% at 50% 44%, #fff 40%, #dccbd2 74%, #8b7596 118%); }
+.light[data-look="patient"] { background: radial-gradient(100% 110% at 62% 44%, #fff 26%, #c7c3d6 62%, #57506f 112%); }
+.light[data-look="dusk"] { background: linear-gradient(200deg, #ffd9a6, #d98a6e 55%, #6b4668); }
+.light[data-look="desk"] { background: radial-gradient(82% 98% at 57% 42%, #fff3d8 22%, #dba583 58%, #58395c 108%); }
+.light[data-look="reception"] { background: radial-gradient(90% 110% at 40% 40%, #fff2de 20%, #cf9f92 60%, #4a3659 112%); }
+.light[data-look="office"] { background: radial-gradient(84% 100% at 52% 40%, #fff6ee 24%, #c9a7ad 62%, #46385f 112%); }
+.light[data-look="race"] { background: radial-gradient(90% 105% at 50% 46%, #fff6e6 30%, #c99c92 68%, #43304f 114%); }
+.light[data-look="door"] { background: radial-gradient(96% 112% at 50% 48%, #fff 38%, #d8c4d2 74%, #7d6690 118%); }
+.light[data-look="paper"] { background: radial-gradient(100% 116% at 56% 40%, #fff 40%, #e6cdbd 74%, #8b6b78 120%); }
+.light[data-look="under"] { background: radial-gradient(66% 74% at 44% 66%, #fff8e6 24%, #a98395 60%, #2c1d38 112%); }
+.light[data-look="side"] { background: radial-gradient(78% 92% at 58% 50%, #fff4e0 28%, #cb9f90 64%, #4a3357 112%); }
+.light[data-look="evening"] { background: radial-gradient(100% 120% at 44% 54%, #fff 34%, #dcaca6 74%, #64456b 120%); }
+.light[data-look="found"] { background: radial-gradient(74% 92% at 54% 48%, #fff9ea 32%, #bd959c 68%, #35213f 116%); }
+.light[data-look="dawn"] { background: linear-gradient(160deg, #f3fbff, #cfdfe6 60%, #8f9bb4); }
+
+.grain { overflow: hidden; pointer-events: none; opacity: .13; mix-blend-mode: overlay; }
+.grain i {
+  position: absolute;
+  inset: -160px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .5s steps(1) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-73px, 41px); }
+  34% { transform: translate(58px, -96px); }
+  50% { transform: translate(-31px, -62px); }
+  67% { transform: translate(91px, 78px); }
+  84% { transform: translate(-104px, 17px); }
+}
+@media (prefers-reduced-motion: reduce) { .grain i { animation: none; } }
+
+.gate {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 93.6%;
+  translate: -50% -50%;
+  min-height: 44px;
+  width: 30%;
+  border: 2px solid #4f3b56;
+  border-radius: 9px;
+  background: #ee6c3b;
+  color: #2f1b33;
+  font-weight: 750;
+  font-size: clamp(13px, 2.65cqw, 34px);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.space[data-portrait="true"] .gate { top: 94.4%; width: 53%; font-size: clamp(13px, 4.72cqw, 32px); }
+.gate[data-film-530-gate="2"] { width: 41%; }
+.space[data-portrait="true"] .gate[data-film-530-gate="2"] { left: 42%; width: 74%; }
+.gate[data-film-530-gate="3"] { left: 46.875%; top: 65.56%; width: 41.02%; }
+.space[data-portrait="true"] .gate[data-film-530-gate="3"] { left: 50%; top: 53.75%; width: 62.5%; }
+.gate:focus-visible, .controls :focus-visible { outline: 3px solid #ffd996; outline-offset: 2px; }
+
+.work { position: absolute; z-index: 2; border-radius: 8px; }
+.work:focus-visible { outline: 3px solid #ee6c3b; outline-offset: 3px; }
+
+/* The answer sits under the paper. The send button keeps its place when the paper becomes a message. */
+.answer {
+  position: absolute;
+  z-index: 2;
+  right: 4.5%;
+  bottom: 1.6%;
+  width: 57%;
+  display: grid;
+  gap: clamp(5px, .8cqw, 12px);
+  color: #2f1b33;
+  font-size: clamp(14px, 1.72cqw, 26px);
+  text-align: center;
+  animation: arrive .4s cubic-bezier(.2, .8, .3, 1);
+}
+.answer[data-portrait="true"] { right: 3%; width: 94%; font-size: clamp(13px, 3.7cqw, 27px); gap: clamp(5px, 1.5cqw, 12px); }
+@keyframes arrive { from { transform: translateY(40%); } }
+.answer p { margin: 0; }
+.choices { display: grid; gap: inherit; }
+.choices[data-gone="true"] { visibility: hidden; }
+.problems { display: grid; grid-template-columns: 1fr 1fr; gap: inherit; }
+.facilities { display: grid; grid-template-columns: 1fr 1.35fr 1fr 1fr 1.05fr; gap: inherit; white-space: nowrap; }
+.facilities[data-other="true"] { grid-template-columns: 1fr 4fr; }
+.choices button, .choices input {
+  min-width: 0;
+  min-height: max(44px, 4.3cqw);
+  padding: 0 4px;
+  border: 2px solid #4f3b56;
+  border-radius: 99px;
+  background: #fffaf0;
+  color: #4f3b56;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+/* Under 16px, an iPhone zooms the whole page when the field is tapped. */
+.choices input { padding-inline: 18px; cursor: text; font-size: max(16px, 1em); }
+.choices button[aria-pressed="true"] { background: #4d3a5c; color: #fff6e4; }
+.answer .send {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 24em);
+  min-height: max(48px, 5.2cqw);
+  border: 2px solid #4f3b56;
+  border-radius: 12px;
+  background: #ee6c3b;
+  color: #2f1b33;
+  font-size: 1.3em;
+  font-weight: 750;
+  text-decoration: none;
+}
+.answer :focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #4f3b56; }
+.promise { font-weight: 650; }
+/* The message opens exactly where the paper was. */
+.message {
+  position: absolute;
+  z-index: 2;
+  top: 28%;
+  left: 60.3%;
+  width: 45%;
+  translate: -50% -50%;
+  padding: .9em 1.3em;
+  border: 2px solid #4f3b56;
+  border-radius: 20px 20px 20px 4px;
+  background: #dcf3dc;
+  box-shadow: 0 8px 0 #4f3b5626;
+  color: #22382f;
+  font-size: clamp(14px, 2.05cqw, 32px);
+  line-height: 1.8;
+  text-align: right;
+  animation: open .4s cubic-bezier(.2, .9, .3, 1.15);
+}
+/* On the tall frame Pixel stands on its top edge. */
+.message[data-portrait="true"] { top: 19.8%; left: 50%; width: 84%; translate: -50% 0; transform-origin: 50% 95%; font-size: clamp(14px, 4.1cqw, 30px); }
+.message p { margin: 0; }
+.message p:nth-last-child(2):not(:first-child) { font-weight: 750; }
+@keyframes open { from { transform: scaleY(.34); background: #fff6da; } }
+.steps { font-weight: 550; }
+.edit { justify-self: center; min-height: 44px; padding-inline: 18px; color: #4f3b56; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.plane { position: absolute; z-index: 2; left: 23%; top: 7%; width: 14%; animation: hover 3.4s ease-in-out infinite; }
+.plane[data-portrait="true"] { left: 70%; top: 3%; width: 21%; }
+.plane[data-gone="true"] { animation: leave 1.3s cubic-bezier(.5, 0, .8, .5) forwards; }
+@keyframes hover { 50% { transform: translateY(-9%) rotate(-3deg); } }
+@keyframes leave { 25% { transform: translate(-8%, 14%) rotate(6deg); } to { transform: translate(260%, -320%) rotate(-14deg) scale(.6); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .answer, .message, .plane { animation: none; }
+  .plane[data-gone="true"] { visibility: hidden; }
+}
+
+.caption {
+  display: grid;
+  align-content: center;
+  min-height: 62px;
+  padding: 5px 12px;
+  text-align: center;
+  font-size: clamp(18px, 2.4vw, 23px);
+  line-height: 1.45;
+}
+.caption p { margin: 0; }
+.caption span { color: #a99aa6; font-size: .82em; }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  background: #171219;
+}
+.controls button {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 6px;
+  border: 1px solid #5d4e5c;
+  color: #f6ead8;
+  cursor: pointer;
+}
+.controls button:first-child { background: #ee6c3b; color: #281729; font-weight: 750; }
+.controls .sound { display: grid; place-items: center; width: 44px; padding: 0; }
+.controls .sound svg { width: 22px; height: 22px; }
+.controls .sound[aria-pressed="false"] { color: #a99aa6; }
+.controls button:disabled { opacity: .55; cursor: default; }
+.controls input { min-width: 90px; flex: 1; accent-color: #faab81; }
+@media (max-height: 480px) {
+  .heading { display: none; }
+  .shell { grid-template-rows: minmax(0, 1fr) auto auto; }
+  .caption { min-height: 38px; font-size: 16px; }
+}
+/* Short screens: the choices go in single rows, so the written answer stays in view. */
+@media (max-height: 640px) {
+  .answer[data-portrait="false"] { right: 3%; width: 94%; gap: 5px; }
+  .answer[data-portrait="false"] .problems { grid-template-columns: repeat(4, 1fr); }
+  .answer[data-portrait="false"][data-530-answer="message"] { right: 4.5%; width: 57%; }
+}
+/* The question is already on the paper; a short phone needs the caption's row for the choices. */
+@media (max-height: 640px) and (orientation: portrait) {
+  .shell[data-530-shot="14"] .caption { position: absolute; clip-path: inset(50%); min-height: 0; }
+}
+@media (max-height: 480px) {
+  .shell[data-530-shot="14"] .caption, .promise:not([data-opened="true"]) { position: absolute; clip-path: inset(50%); min-height: 0; }
+  .answer[data-portrait="false"] .steps { display: none; }
+  .message[data-portrait="false"] { line-height: 1.45; padding-block: .5em; }
+}

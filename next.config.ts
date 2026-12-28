@@ -6,7 +6,6 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const nextConfig: NextConfig = {
   output: "export",
-  // The idle dev badge covers Pixel’s dock button on narrow RTL screens.
   devIndicators: false,
   trailingSlash: true,
   basePath,

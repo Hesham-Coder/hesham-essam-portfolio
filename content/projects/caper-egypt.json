@@ -72,5 +72,5 @@
   ],
   "tech": "Python · Django · Wagtail · FastAPI · Jinja2 · Gunicorn · WhiteNoise · Caddy · Docker · PostgreSQL 16 · Render · REDCap API · pytest",
   "desktopImage": "/images/projects/screencapture-caper-egypt-org-2026-12-22-01-26-14.png",
-  "mobileImage": "/images/projects/caper-mobile.jpg"
+  "mobileImage": "/images/projects/auto/caper-egypt-mobile.jpg"
 }

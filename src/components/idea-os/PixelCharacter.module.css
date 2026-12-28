@@ -26,6 +26,9 @@
   content: "";
 }
 .character:is([data-size="dock"], [data-pose="fly"], [data-pose="hang"], [data-pose="sit"], [data-pose="climb"])::before { display: none; }
+.character:not([data-original-art])::before {
+  background: radial-gradient(ellipse, #42192f57, #4e233e29 47%, transparent 72%);
+}
 
 .cel {
   position: absolute;
@@ -120,14 +123,31 @@
   0%, 100% { scale: 1; }
   35% { scale: 1.02 .97; }
 }
+/* Add follow-through to specialty artwork without moving between atlas cells. */
+@keyframes shimmy {
+  0%, 100% { rotate: -3deg; }
+  25%, 75% { translate: 0 -2%; }
+  50% { rotate: 3deg; }
+}
+@keyframes reach {
+  0%, 100% { scale: 1; }
+  45% { scale: .984 1.025; }
+}
+@keyframes recoil {
+  0%, 100% { scale: 1; }
+  35% { scale: 1.022 .974; }
+  68% { scale: .987 1.014; }
+}
+.cel { transform-origin: center 97%; }
+.character[data-original-art] { --pixel-follow-through: none; }
 @media (prefers-reduced-motion: no-preference) {
   .character[data-pose="walk"] .cel { animation: stride 530ms step-end 6; }
-  .character[data-pose="dance"] .cel { animation: jitterbug 740ms step-end 4; }
-  .character[data-pose="climb"] .cel { animation: climb 450ms step-end 4; }
-  .character[data-pose="dust"] .cel { animation: laugh 450ms step-end 2; }
-  .character[data-pose="five"] .cel { animation: greeting 900ms step-end; }
-  .character:is([data-pose="cheer"], [data-pose="wake"], [data-pose="five"]):where(:not([data-size="show"])) { animation: bounce 530ms ease-out; }
-  .character[data-pose="fly"]:where(:not([data-size="show"])) { animation: hover 980ms ease-in-out 3; }
+  .character[data-pose="dance"] .cel { animation: jitterbug 740ms step-end 4, var(--pixel-follow-through, shimmy) 740ms ease-in-out 4; }
+  .character[data-pose="climb"] .cel { animation: climb 450ms step-end 4, var(--pixel-follow-through, reach) 450ms ease-in-out 4; }
+  .character[data-pose="dust"] .cel { animation: laugh 450ms step-end 2, var(--pixel-follow-through, recoil) 450ms ease-in-out 2; }
+  .character[data-pose="five"] .cel { animation: greeting 900ms step-end, var(--pixel-follow-through, reach) 450ms ease-in-out 2; }
+  .character:is([data-pose="cheer"], [data-pose="wake"], [data-pose="five"]):where(:not([data-size="show"], [data-animated])) { animation: bounce 530ms ease-out; }
+  .character[data-pose="fly"]:where([data-original-art]:not([data-size="show"])) { animation: hover 980ms ease-in-out 3; }
   .character[data-size="show"] {
     transform-origin: center bottom;
     animation: settlePose 150ms ease-out;
@@ -138,8 +158,9 @@
   .gaze { transition: opacity 130ms ease-out; }
   .lid { animation: blink 5.4s ease-in-out infinite; }
   .brow { animation: browLift 7.3s ease-in-out infinite; }
-  .mouth { animation: speak 1.07s step-end 2; }
-  .syllable { animation: shapeSyllable 1.07s step-end 2; }
+  .mouth { animation: speak 1.07s ease-in-out 2; }
+  .syllable { animation: shapeSyllable 1.07s ease-in-out 2; }
+  .character[data-original-art] :is(.mouth, .syllable) { animation-timing-function: step-end; }
   .character:is([data-pose="still"], [data-pose="watch"], [data-pose="wave"]):where(:not([data-size="dock"])) :is(.cel, .outfit) {
     transform-origin: center bottom;
     animation: breathe 3.8s ease-in-out infinite;
@@ -151,7 +172,8 @@
 :global([data-motion="essential"]) .character,
 :global([data-motion="essential"]) .character :is(.cel, .outfit),
 :global([data-show-reduced="true"]) .character[data-size="show"] { animation: none; }
-:global([data-motion="essential"]) .character .face { display: none; }
+:global([data-motion="essential"]) .character .face,
+:global([data-show-reduced="true"]) .character[data-size="show"] .face { display: none; }
 .character .cel[data-sheet="play"] { height: 117%; top: -7%; }
 .character:is([data-pose="point"],[data-pose="football"]) .cel { top: 9%; }
 .character:is([data-pose="exercise"],[data-pose="heart"]) .cel { top: 16%; }
@@ -165,8 +187,8 @@
   50% { background-position: 100% 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global([data-motion]:not([data-motion="essential"])) .character[data-pose="exercise"] .cel { animation: pressUp 650ms step-end 3; }
-  :global([data-motion]:not([data-motion="essential"])) .character[data-pose="football"] .cel { animation: juggle 640ms step-end 3; }
+  :global([data-motion]:not([data-motion="essential"])) .character[data-pose="exercise"] .cel[data-sheet="play"] { animation: pressUp 650ms step-end 3, var(--pixel-follow-through, recoil) 650ms ease-in-out 3; }
+  :global([data-motion]:not([data-motion="essential"])) .character[data-pose="football"] .cel[data-sheet="play"] { animation: juggle 640ms step-end 3, var(--pixel-follow-through, shimmy) 640ms ease-in-out 3; }
 }
 
 /* Four hand-drawn frames in each new sequence, held between exposures. */
@@ -182,18 +204,21 @@
   75%, 100% { background-position-x: 100%; --lip-frame: 3; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .character[data-pose="run"] { --exposure: 340ms; --loops: infinite; }
-  .character[data-pose="leap"] { --exposure: 560ms; }
-  .character[data-pose="scramble"] { --exposure: 520ms; --loops: infinite; }
-  .character[data-pose="balance"] { --exposure: 620ms; --loops: infinite; }
+  .character[data-pose="run"] { --exposure: 340ms; --loops: infinite; --follow-through: reach; }
+  .character[data-pose="leap"] { --exposure: 560ms; --follow-through: reach; }
+  .character[data-pose="scramble"] { --exposure: 520ms; --loops: infinite; --follow-through: shimmy; }
+  .character[data-pose="balance"] { --exposure: 620ms; --loops: infinite; --follow-through: shimmy; }
   .character[data-pose="push"] { --exposure: 1050ms; }
   .character[data-pose="polish"] { --exposure: 1550ms; }
   .character:is([data-pose="cap"],[data-pose="magic"]) { --exposure: 1450ms; }
-  :global([data-motion]:not([data-motion="essential"])) .character .cel[data-strip="sequence"] { animation: strip var(--exposure) step-end var(--loops, 1) both; }
+  :global([data-motion]:not([data-motion="essential"])) .character .cel[data-strip="sequence"] {
+    animation: strip var(--exposure) step-end var(--loops, 1) both,
+      var(--pixel-follow-through, var(--follow-through, recoil)) var(--exposure) ease-in-out var(--loops, 1);
+  }
 }
 .character[data-size="dock"] .cel[data-strip] { height: 120%; top: -5%; }
 .character[data-size="dock"][data-pose="dance"] .cel { height: 110%; top: 0; }
-.speech {
+.cel .speech {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -201,18 +226,139 @@
   pointer-events: none;
 }
 .speechFrame {
-  --round-blend: clamp(0, (var(--voice, 0) - .1) / .32, 1);
-  --open-blend: clamp(0, (var(--voice, 0) - .42) / .58, 1);
   opacity: calc(1 - max(var(--lip-frame, 0) - var(--lip-index), var(--lip-index) - var(--lip-frame, 0)));
 }
-.speechFrame .closed { opacity: calc(1 - var(--round-blend)); }
-.speechFrame .round { opacity: calc(var(--round-blend) - var(--open-blend)); }
-.speechFrame .open { opacity: var(--open-blend); }
-@media (prefers-reduced-motion: no-preference) {
-  .speechFrame :is(.closed, .round, .open) { transition: opacity 55ms ease-out; }
-  :global([data-show-paused="true"]) .speechFrame :is(.closed, .round, .open),
-  :global([data-motion="essential"]) .speechFrame :is(.closed, .round, .open) {
-    transition: none;
-  }
+.mouthMorph { display: none; }
+.mouthContour { d: var(--pixel-mouth-outline); }
+.mouthTeeth { opacity: var(--pixel-mouth-teeth, 0); }
+.mouthTongue {
+  opacity: var(--pixel-mouth-tongue, 0);
+  transform: scaleY(var(--pixel-mouth-tongue-height, 1));
+  transform-origin: 0 0;
+}
+.speechFrame [data-mouth-shape]:not(.closed),
+:global([data-mouth]:not([data-mouth="closed"])) .speechFrame .closed { display: none; }
+:global([data-mouth="bilabial"]) .speechFrame .bilabial,
+:global([data-mouth="bite"]) .speechFrame .bite,
+:global([data-mouth="half"]) .speechFrame .half,
+:global([data-mouth="round"]) .speechFrame .round,
+:global([data-mouth="spread"]) .speechFrame .spread,
+:global([data-mouth="open"]) .speechFrame .open { display: inline; }
+@supports (d: path("M0 0")) {
+  :global([data-mouth-morph]) .speechFrame [data-mouth-shape] { display: none; }
+  :global([data-mouth-morph]) .speechFrame .mouthMorph { display: inline; }
 }
 :global([data-show-reduced="true"]) .speech { display: none; }
+
+/* The animated index selects one whole cell at a time, including across rows. */
+@property --pixel-v5-tick {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --pixel-v5-frame {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes v5 {
+  from { --pixel-v5-tick: var(--pixel-v5-first); }
+  to { --pixel-v5-tick: var(--pixel-v5-last); }
+}
+.character[data-pose] .cel[data-sheet="v5"] {
+  animation: none;
+  --pixel-v5-tick: var(--pixel-v5-first);
+  --pixel-v5-frame: var(--pixel-v5-tick);
+  top: -14.6%;
+  bottom: auto;
+  height: 130%;
+  background-size: 2000% calc(var(--pixel-v5-rows) * 100%);
+  background-position: var(--pixel-v5-start-x) var(--pixel-v5-start-y);
+}
+.character[data-pose]:where([data-v5-animate]) .cel[data-sheet="v5"] {
+  background-position:
+    calc(mod(var(--pixel-v5-frame), 20) * 100% / 19)
+    calc(round(down, var(--pixel-v5-frame) / 20, 1) * 100% / (var(--pixel-v5-rows) - 1));
+}
+:global([data-pixel-resident]) .character[data-pose] .cel[data-sheet="v5"] { top: -16.0833%; }
+.character[data-size="dock"] .cel[data-sheet="v5"] { top: -34%; height: 291.2%; }
+.character[data-size="show"] .cel[data-sheet="v5"] .speech { display: none; }
+:global([data-voicing="true"]) .character[data-size="show"] .cel[data-sheet="v5"] .speech { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .character[data-v5-animate][data-pose] .cel[data-sheet="v5"] {
+    animation: v5 calc(var(--pixel-v5-count) * 1s / 60) steps(var(--pixel-v5-count), jump-none) var(--pixel-v5-repeat) both;
+  }
+  /* When a foot is planted, the host advances the gait by distance. */
+  :is(:global([data-pixel-resident]), :global([data-pixel-flight-kind])) .character[data-v5-animate]:is([data-pose="walk"], [data-pose="run"]) .cel[data-sheet="v5"] {
+    --pixel-v5-frame: calc(var(--pixel-v5-first) + mod(var(--pixel-stride-index, var(--pixel-v5-tick) - var(--pixel-v5-first)), var(--pixel-v5-count)));
+  }
+  :global([data-pixel-resident]) .character[data-v5-animate][data-pose="strike"] .cel[data-sheet="v5"] {
+    --pixel-v5-frame: calc(var(--pixel-v5-first) + var(--pixel-strike-index, var(--pixel-v5-tick) - var(--pixel-v5-first)));
+  }
+  :global([data-pixel-resident]) .character[data-v5-animate][data-pose="push"] .cel[data-sheet="v5"] {
+    --pixel-v5-frame: calc(var(--pixel-v5-first) + var(--pixel-push-index, var(--pixel-v5-tick) - var(--pixel-v5-first)));
+  }
+  .character[data-v5-animate]:is([data-pose="still"], [data-pose="talk"], [data-pose="watch"]) .cel[data-sheet="v5"] {
+    animation-direction: alternate;
+  }
+  .character[data-pose="wave"]:not([data-size="dock"]) .cel[data-sheet="v5"] {
+    animation-fill-mode: backwards;
+  }
+  :global([data-motion="essential"]) .character[data-pose] .cel[data-sheet="v5"],
+  :global([data-show-reduced="true"]) .character[data-size="show"] .cel[data-sheet="v5"] { animation: none; }
+}
+
+/* Keep the original one-off drawings for the props and costumes. The
+   exposure clock also drives their breathing, weight shifts and glides. */
+.cel[data-portrait]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Use the already decoded drawing as a stencil. Leave the separate speech
+     layer, transparent gaps and the surrounding page untouched. */
+  mask-image: var(--portrait-ink);
+  mask-position: var(--column) var(--row);
+  mask-size: 300% 300%;
+  mask-repeat: no-repeat;
+  background:
+    radial-gradient(ellipse at 35% 19%, #fff09e47, transparent 30%),
+    radial-gradient(ellipse at 69% 62%, #40132c47, transparent 42%),
+    linear-gradient(130deg, #ffb45936, transparent 45%, #992a361f 74%, #ffcc9047);
+}
+.cel[data-portrait][data-strip]::before { mask-size: 400% 400%; }
+@property --pixel-phase {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes poseCycle {
+  from { --pixel-phase: 0; }
+  to { --pixel-phase: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .character:where(:not([data-original-art], [data-animated], [data-size="dock"])) .cel:where([data-portrait]) {
+    --pulse: calc(.5 - .5 * cos(var(--pixel-phase) * 1turn));
+    --sway: sin(calc(var(--pixel-phase) * 1turn));
+    animation: poseCycle calc(var(--beats, 108) * 1s / 60) steps(var(--beats, 108)) infinite;
+    rotate: calc(var(--sway) * var(--rock, .65deg));
+    translate: 0 calc(var(--pulse) * var(--lift, 0%));
+    scale: 1 calc(1 + var(--pulse) * var(--breath, .018));
+  }
+  .character:is([data-pose="fly"], [data-pose="parachute"]) {
+    --beats: 60; --rock: 2deg; --lift: -4%; --breath: 0;
+  }
+  .character:is([data-pose="sleep"], [data-pose="snooze"], [data-pose="sit"], [data-pose="oneEye"]) {
+    --beats: 168; --rock: .35deg; --breath: .027;
+  }
+  .character:is([data-pose="peek"], [data-pose="sneak"], [data-pose="suspicious"], [data-pose="edge"]) {
+    --beats: 96; --rock: 2deg; --breath: -.025;
+  }
+  .character:is([data-pose="startled"], [data-pose="stretch"], [data-pose="surrender"], [data-pose="heart"]) {
+    --beats: 48; --breath: .045; --rock: 1deg;
+  }
+  .character:is([data-pose="tune"], [data-pose="dizzy"]) {
+    --beats: 56; --rock: 4deg; --breath: -.03;
+  }
+  :global([data-show-reduced="true"]) .character .cel[data-portrait] { animation: none; }
+}
