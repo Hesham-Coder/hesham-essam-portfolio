@@ -30,11 +30,11 @@ async function inspectCta(path, viewport, tap = false) {
     await route.continue();
   });
   await page.goto(pathUrl(path), { waitUntil: "domcontentloaded" });
-  const cta = page.locator("[data-site-whatsapp]"), home = path === "/" || path === "/ar/";
+  const cta = page.locator("[data-site-whatsapp]"), home = path === "/" || path === "/en/";
   if (home) {
     await clearDesktop(page);
     const tile = page.locator("[data-site-contact-shortcut] summary");
-    if (path === "/ar/") check((await tile.innerText()).includes("كلّمني"), `${path}: the phone shortcut is missing كلّمني`);
+    if (path === "/") check((await tile.innerText()).includes("كلّمني"), `${path}: the phone shortcut is missing كلّمني`);
     check(await tile.locator('[data-icon="phone"]').isVisible(), `${path}: the contact shortcut has no phone icon`);
     await tile.click();
   }
@@ -45,7 +45,7 @@ async function inspectCta(path, viewport, tap = false) {
   if (!home) check(position === "fixed", `${path}: CTA position is ${position}, expected fixed`);
   check(box && box.width > 0 && box.height > 0 && box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height,
     `${path}: CTA is clipped at ${viewport.width}x${viewport.height}`);
-  if (viewport.mobile && path.startsWith("/ar")) check((await cta.innerText()).includes("كلّمني"), `${path}: mobile CTA text is missing كلّمني`);
+  if (viewport.mobile && !path.startsWith("/en")) check((await cta.innerText()).includes("كلّمني"), `${path}: mobile CTA text is missing كلّمني`);
   const href = await cta.getAttribute("href");
   const target = new URL(href, page.url());
   check(target.hostname === "wa.me" && target.pathname.replace(/\D/g, "") === phone, `${path}: unexpected WhatsApp destination ${href}`);
@@ -78,16 +78,16 @@ async function run(label, fn) {
 
 try {
   const homeMessages = {};
-  for (const langPath of ["/", "/ar/"]) {
+  for (const langPath of ["/", "/en/"]) {
     const home = await run(`${langPath} desktop visible`, () => inspectCta(langPath, { width: 1366, height: 768 }));
     await run(`${langPath} mobile tap`, () => inspectCta(langPath, { width: 390, height: 780, mobile: true }, true));
     if (home) homeMessages[langPath] = home.message;
   }
-  for (const slug of cases) for (const prefix of ["", "/ar"]) {
+  for (const slug of cases) for (const prefix of ["", "/en"]) {
     const path = `${prefix}/case/${slug}/`;
     await run(`${path} desktop + mobile WhatsApp`, async () => {
       const result = await inspectCta(path, { width: 1366, height: 768 });
-      check(result.message !== homeMessages[`${prefix || "/"}`], `${path}: WhatsApp message is same as home`);
+      check(result.message !== homeMessages[`${prefix}/`], `${path}: WhatsApp message is same as home`);
       await inspectCta(path, { width: 390, height: 780, mobile: true }, true);
       const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
       const page = await context.newPage();
@@ -102,7 +102,7 @@ try {
   }
   await run("the old draft film is gone", async () => {
     const page = await browser.newPage();
-    for (const path of ["/?film=draft", "/ar/?film=draft"]) {
+    for (const path of ["/?film=draft", "/en/?film=draft"]) {
       await page.goto(pathUrl(path));
       await page.locator('[data-window="welcome"]').waitFor({ state: "visible", timeout: 5000 });
       check(await page.locator("[data-film-draft]").count() === 0, `${path}: the draft still opens`);

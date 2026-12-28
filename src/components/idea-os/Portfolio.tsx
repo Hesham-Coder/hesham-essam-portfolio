@@ -84,7 +84,7 @@ const copy = {
 
 function CaseLink({ project, lang }: { project: Project; lang: Language }) {
   return (
-    <a className={styles.textLink} href={withBase(`${lang === "ar" ? "/ar" : ""}/case/${project.slug}/`)}>
+    <a className={styles.textLink} href={withBase(`${lang === "ar" ? "" : "/en"}/case/${project.slug}/`)}>
       {copy[lang].caseStudy} <span className={styles.directional} aria-hidden="true">↗</span>
     </a>
   );

@@ -24,10 +24,10 @@ export async function generateMetadata({
     title: `${p.title} — ${en.meta.title}`,
     description: p.summary,
     alternates: {
-      canonical: `/case/${p.slug}/`,
+      canonical: `/en/case/${p.slug}/`,
       languages: {
-        en: `/case/${p.slug}/`,
-        ar: `/ar/case/${p.slug}/`,
+        en: `/en/case/${p.slug}/`,
+        ar: `/case/${p.slug}/`,
         "x-default": `/case/${p.slug}/`,
       },
     },
@@ -36,7 +36,7 @@ export async function generateMetadata({
       siteName: person.name,
       title: `${p.title} — Hesham Essam`,
       description: p.summary,
-      url: `/case/${p.slug}/`,
+      url: `/en/case/${p.slug}/`,
       locale: person.locale.en,
       images: [{ url: ogImg, width: 1200, height: 630, alt: p.title }],
     },

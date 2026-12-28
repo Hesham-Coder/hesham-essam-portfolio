@@ -7,8 +7,11 @@ import { ContactDock } from "@/components/ContactDock";
 import { filmMessage } from "@/lib/contact";
 import { person, withBase } from "@/lib/site";
 import { playUi, SOUND_KEY } from "@/lib/ui-sound";
-import { DeskNote } from "./DeskNote";
 import { copy, type Language } from "./copy";
+import { DeskNote } from "./DeskNote";
+import type { CvExtras } from "./About";
+import { addStep, JOURNEY_KEY, readJourney } from "./journey-steps";
+import type { SavedIdea } from "./IdeaPop";
 import { desktopReducer, initialDesktop } from "./desktop-state";
 import { Glyph, TileIcon, type IconName } from "./icons";
 import { FilmSlip, FilmTurn, turnTime, type FilmTurnPhase, type SlipSpot } from "./FilmSlip";
@@ -28,7 +31,6 @@ const About = lazy(() => import("./About"));
 const Games = lazy(() => import("./Games"));
 
 type Experiment = "design" | "interaction" | "automation" | "comparison";
-type SavedIdea = { id: string; title: string; detail: string };
 type Preferences = { motion: "essential" | "balanced" | "enhanced"; wallpaper: "lavender" | "sage" | "ivory" };
 type App = { id: string; title: string; dock: string; icon: IconName; description: string; width: number; height: number };
 type AppId = keyof typeof copy.en.apps;
@@ -66,6 +68,10 @@ function writeStorage(key: string, value: string) {
     memory.set(key, value);
   }
   window.dispatchEvent(new Event("idea-os-storage"));
+}
+
+function recordStep(key: string, title?: string) {
+  writeStorage(JOURNEY_KEY, JSON.stringify(addStep(readJourney(readStorage(JOURNEY_KEY, "[]")), key, Date.now(), title)));
 }
 
 function readPreferences(raw: string): Preferences {
@@ -130,7 +136,7 @@ function PreferencesApp({ lang, prefs, onChange }: { lang: Language; prefs: Pref
   );
 }
 
-type DesktopProps = { lang: Language; projects: Project[]; profile: SiteContent["origin"] };
+type DesktopProps = { lang: Language; projects: Project[]; profile: SiteContent["origin"]; cv: CvExtras };
 
 function subscribeToLocation(change: () => void) {
   window.addEventListener("popstate", change);
@@ -215,7 +221,7 @@ export default function Desktop(props: DesktopProps) {
 
 type TurningProps = { turn?: FilmTurnPhase; busy: boolean; slip: false | ((still: boolean) => ReactNode) };
 
-function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: DesktopProps & TurningProps) {
+function PortfolioDesktop({ lang, projects, profile, cv, turn, busy, slip }: DesktopProps & TurningProps) {
   const t = copy[lang];
   const d = t.desktop;
   const apps = appLayout.map((app) => {
@@ -235,6 +241,8 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
   const launcherPanel = useRef<HTMLDivElement>(null);
   const prefs = readPreferences(useStoredString("idea-os:preferences", defaultPrefsJSON));
   const ideas = readIdeas(useStoredString("idea-os:ideas", "[]"));
+  const arrivedAtFilm = useStoredString("idea-os:film-530", "") === "arrived";
+  const journey = readJourney(useStoredString(JOURNEY_KEY, "[]"));
   const sound = useStoredString(SOUND_KEY, "on") !== "off";
   const active = desktop.windows.findLast((entry) => !entry.minimized)?.id;
   const latestFocus = useRef(0);
@@ -252,6 +260,8 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
 
   const open = useCallback((id: string) => {
     playUi("open");
+    if (id.startsWith("project-")) recordStep(`project:${id.slice("project-".length)}`);
+    else if (["work", "about", "pop", "lab", "contact"].includes(id)) recordStep(`app:${id}`);
     setLauncher(false);
     setAnnouncement("");
     dispatch({ type: "open", id });
@@ -307,15 +317,28 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
   function saveIdea(idea: SavedIdea) {
     const latest = readIdeas(readStorage("idea-os:ideas", "[]"));
     const updated = latest.some((item) => item.id === idea.id)
-      ? latest.map((item) => item.id === idea.id ? idea : item)
+      ? latest.map((item) => item.id === idea.id ? { ...item, ...idea } : item)
       : [...latest, idea];
     writeStorage("idea-os:ideas", JSON.stringify(updated));
+    recordStep(`save:${idea.id}`, idea.title);
     setAnnouncement(d.saved(idea.title));
   }
 
   function removeIdea(id: string) {
     writeStorage("idea-os:ideas", JSON.stringify(readIdeas(readStorage("idea-os:ideas", "[]")).filter((idea) => idea.id !== id)));
     setAnnouncement(d.removed);
+  }
+
+  // An undone removal goes back where it was.
+  function restoreIdea(idea: SavedIdea, index: number) {
+    const latest = readIdeas(readStorage("idea-os:ideas", "[]")).filter((item) => item.id !== idea.id);
+    latest.splice(index, 0, idea);
+    writeStorage("idea-os:ideas", JSON.stringify(latest));
+    setAnnouncement(d.saved(idea.title));
+  }
+
+  function changeIdea(id: string, change: Partial<SavedIdea>) {
+    writeStorage("idea-os:ideas", JSON.stringify(readIdeas(readStorage("idea-os:ideas", "[]")).map((idea) => idea.id === id ? { ...idea, ...change } : idea)));
   }
 
   function describe(id: string): App {
@@ -328,12 +351,12 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
   function renderApp(id: string) {
     switch (id) {
       case "welcome": return <Welcome lang={lang} onOpen={open} />;
-      case "about": return <About lang={lang} profile={profile} onContact={openContact} />;
+      case "about": return <About lang={lang} profile={profile} projects={projects} extras={cv} onContact={openContact} onProject={openProject} />;
       case "work": return <Work lang={lang} projects={projects} onProject={openProject} />;
-      case "pop": return <IdeaPop lang={lang} onContact={openContact} onSave={saveIdea} onProject={openProject} onPlayground={openExperiment} essential={prefs.motion === "essential"} />;
+      case "pop": return <IdeaPop lang={lang} onContact={openContact} onSave={saveIdea} onDraw={(id) => recordStep(`draw:${id}`)} onProject={openProject} onPlayground={openExperiment} essential={prefs.motion === "essential"} />;
       case "lab": return <Playground lang={lang} initialExperiment={experiment?.name} experimentRequest={experiment?.revision} onSave={saveIdea} onContact={openContact} />;
       case "games": return <Games lang={lang} />;
-      case "inbox": return <Inbox lang={lang} ideas={ideas} onRemove={removeIdea} onContact={openContact} />;
+      case "inbox": return <Inbox lang={lang} ideas={ideas} onRemove={removeIdea} onRestore={restoreIdea} onSave={saveIdea} onOpen={open} onContact={openContact} journey={journey} projects={projects} watched={arrivedAtFilm} onClearJourney={() => writeStorage(JOURNEY_KEY, "[]")} onChange={changeIdea} onSent={() => recordStep("app:contact")} />;
       case "contact": return <Collaborate lang={lang} contexts={contexts} onRemoveContext={(value) => setContexts((items) => items.filter((item) => item !== value))} />;
       case "settings": return <PreferencesApp lang={lang} prefs={prefs} onChange={(value) => {
         playUi("tap");
@@ -355,7 +378,7 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
 
   const pinned = apps.filter((app) => ["welcome", "work", "pop", "lab", "contact"].includes(app.id));
   const extra = desktop.windows.filter((entry) => !pinned.some((app) => app.id === entry.id) && entry.id !== "settings").map((entry) => describe(entry.id));
-  const home = lang === "ar" ? "/ar/" : "/";
+  const home = lang === "ar" ? "/" : "/en/";
   const languageHash = active && active !== "welcome" ? `#${active}` : "";
 
   function task(app: App) {
@@ -405,7 +428,7 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
         <div className={styles.topIdentity}>{t.welcome.name} <span /> {d.subtitle}</div>
         <div className={styles.topActions}>
           <nav className={styles.languages} aria-label={lang === "ar" ? "اللغة" : "Language"} dir="ltr">
-            {([["en", "English", "/"], ["ar", "العربية", "/ar/"]] as const).map(([code, label, path]) => code === lang
+            {([["en", "English", "/en/"], ["ar", "العربية", "/"]] as const).map(([code, label, path]) => code === lang
               ? <span key={code} lang={code} aria-current="page">{label}</span>
               : <a key={code} href={withBase(`${path}${languageHash}`)} lang={code} hrefLang={code}>{label}</a>)}
           </nav>
@@ -474,7 +497,7 @@ function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: Desktop
           <span><strong>{app.title}</strong><small>{app.description}</small></span>
           {desktop.windows.some((entry) => entry.id === app.id) && <i aria-label={d.running} />}
         </button>)}
-        <a href={withBase("/resume.pdf")} target="_blank" rel="noreferrer">{d.resume} <Glyph name="external" /></a>
+        <a href={withBase(lang === "ar" ? "/resume-ar.pdf" : "/resume.pdf")} target="_blank" rel="noreferrer">{d.resume} <Glyph name="external" /></a>
       </div>}
 
       <div className={styles.srOnly} role="status" aria-live="polite">{announcement}</div>

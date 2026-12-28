@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { businessKinds, fittedIdeas, kindCopy, type BusinessKind, type TicketText } from "./idea-kinds";
 import { arabicIdeas, ideaCopy } from "./ideas-ar";
 import styles from "./IdeaPop.module.css";
 
-export type SavedIdea = { id: string; title: string; detail: string };
+export type IdeaStep = { id: string; text: string; done: boolean };
+export type IdeaStatus = "new" | "thinking" | "go";
+export type SavedIdea = { id: string; title: string; detail: string; note?: string; status?: IdeaStatus; steps?: IdeaStep[] };
 export type IdeaLanguage = "en" | "ar";
 
 type Experiment = "design" | "interaction" | "automation" | "comparison";
@@ -139,33 +142,42 @@ const wildcard: Concept = {
   project: "satt", experiment: "interaction",
 };
 
-function conceptText(concept: Concept, lang: IdeaLanguage) {
-  return lang === "ar" ? arabicIdeas[concept.id] : concept;
+type Kind = BusinessKind | "other";
+const kinds: Kind[] = [...businessKinds, "other"];
+
+function conceptText(concept: Concept, lang: IdeaLanguage, kind: Kind): TicketText {
+  const general = lang === "ar" ? arabicIdeas[concept.id] : concept;
+  return kind === "other" ? general : { ...general, ...fittedIdeas[concept.id][kind][lang] };
 }
 
-function saveConcept(concept: Concept, lang: IdeaLanguage): SavedIdea {
+function saveConcept(concept: Concept, lang: IdeaLanguage, kind: Kind): SavedIdea {
   const copy = ideaCopy[lang];
-  const { title, problem, features, nextStep } = conceptText(concept, lang);
-  const detail = `${problem}\n\n${copy.features}\n${features.map((feature) => `• ${feature}`).join("\n")}\n\n${copy.next}\n${nextStep}`;
-  return { id: concept.id, title, detail };
+  const { title, problem, features, nextStep } = conceptText(concept, lang, kind);
+  const kindLine = kind === "other" ? "" : `\n\n${kindCopy[lang].line}: ${kindCopy[lang].names[kind]}`;
+  const detail = `${problem}\n\n${copy.features}\n${features.map((feature) => `• ${feature}`).join("\n")}\n\n${copy.next}\n${nextStep}${kindLine}`;
+  // The kind travels in the id, so a saved ticket can be written again in the other language.
+  return { id: kind === "other" ? concept.id : `${concept.id}@${kind}`, title, detail };
 }
 
 export function localizeSavedIdea(idea: SavedIdea, lang: IdeaLanguage): SavedIdea {
-  const concept = idea.id === wildcard.id ? wildcard : surpriseIdeas.find((item) => item.id === idea.id);
-  return concept ? saveConcept(concept, lang) : idea;
+  const [id, saved] = idea.id.split("@");
+  const concept = id === wildcard.id ? wildcard : surpriseIdeas.find((item) => item.id === id);
+  return concept ? saveConcept(concept, lang, businessKinds.find((kind) => kind === saved) ?? "other") : idea;
 }
 
 type IdeaPopProps = {
   onContact: (context: string) => void;
   onSave: (idea: SavedIdea) => void;
+  onDraw?: (id: string) => void;
   onProject: (slug: string) => void;
   onPlayground: (experiment: Experiment) => void;
   essential?: boolean;
   lang?: IdeaLanguage;
 };
 
-export default function IdeaPop({ onContact, onSave, onProject, onPlayground, essential = false, lang = "en" }: IdeaPopProps) {
+export default function IdeaPop({ onContact, onSave, onDraw, onProject, onPlayground, essential = false, lang = "en" }: IdeaPopProps) {
   const [goal, setGoal] = useState<Goal>("presence");
+  const [kind, setKind] = useState<Kind>("other");
   const [ticket, setTicket] = useState<Concept | null>(null);
   const [dispensing, setDispensing] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -173,12 +185,17 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, es
   const draws = useRef<Partial<Record<Goal, number>>>({});
   const timer = useRef<number | undefined>(undefined);
   const ticketHeading = useRef<HTMLHeadingElement>(null);
+  const ticketPaper = useRef<HTMLElement>(null);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  // The printed ticket is what the press was for, so it is brought up from under the machine.
   useEffect(() => {
-    if (issue > 0) ticketHeading.current?.focus();
-  }, [issue]);
+    if (issue === 0) return;
+    const calm = essential || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ticketHeading.current?.focus({ preventScroll: true });
+    ticketPaper.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  }, [issue, essential]);
 
   function dispense() {
     if (dispensing) return;
@@ -193,6 +210,7 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, es
       setSaved(false);
       setDispensing(false);
       setIssue(issue + 1);
+      onDraw?.(kind === "other" ? concept.id : `${concept.id}@${kind}`);
     }
 
     if (essential || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -206,8 +224,10 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, es
   }
 
   const copy = ideaCopy[lang];
-  const text = ticket && conceptText(ticket, lang);
+  const text = ticket && conceptText(ticket, lang, kind);
+  const fit = kindCopy[lang];
   const arrow = lang === "ar" ? "↖" : "↗";
+  const step = (number: number) => number.toLocaleString(lang === "ar" ? "ar-EG" : "en");
 
   return (
     <section className={styles.view} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} aria-label={copy.name}>
@@ -221,7 +241,22 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, es
         </div>
 
         <fieldset className={styles.selector} disabled={dispensing}>
-          <legend>{copy.goalPrompt}</legend>
+          <legend><i aria-hidden="true">{step(1)}</i>{fit.prompt}</legend>
+          <div className={styles.goals}>
+            {kinds.map((item) => (
+              <label className={styles.goal} key={item}>
+                <input name="idea-pop-kind" type="radio" value={item} checked={item === kind} onChange={() => {
+                  setKind(item);
+                  setSaved(false);
+                }} />
+                <span>{fit.names[item]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className={styles.selector} disabled={dispensing}>
+          <legend><i aria-hidden="true">{step(2)}</i>{copy.goalPrompt}</legend>
           <div className={styles.goals}>
             {goals.map((item) => (
               <label className={styles.goal} key={item.id}>
@@ -246,9 +281,9 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, es
       <p role="status" className={styles.srOnly}>{dispensing ? copy.printing : saved ? copy.savedStatus : ""}</p>
 
       {ticket && text && (
-        <article className={styles.ticket} key={issue}>
+        <article className={styles.ticket} key={issue} ref={ticketPaper}>
           <div className={styles.ticketMeta}>
-            <span>{ticket === wildcard ? copy.wildcard : copy.ticket}</span>
+            <span>{ticket === wildcard ? copy.wildcard : copy.ticket}{kind !== "other" && ` · ${fit.names[kind]}`}</span>
             <bdi>#{issue.toLocaleString(lang === "ar" ? "ar-EG" : "en", { minimumIntegerDigits: 3, useGrouping: false })}</bdi>
           </div>
           <h3 tabIndex={-1} ref={ticketHeading}>{text.title}</h3>
@@ -258,14 +293,17 @@ export default function IdeaPop({ onContact, onSave, onProject, onPlayground, es
             <div><dt>{copy.next}</dt><dd>{text.nextStep}</dd></div>
           </dl>
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} disabled={saved} onClick={() => {
-              onSave(saveConcept(ticket, lang));
-              setSaved(true);
-            }}>{saved ? copy.saved : copy.save}</button>
-            <button type="button" onClick={() => {
-              const { title, detail } = saveConcept(ticket, lang);
+            <button type="button" className={styles.primary} onClick={() => {
+              const { title, detail } = saveConcept(ticket, lang, kind);
               onContact(`${title}\n\n${detail}`);
             }}>{copy.discuss} <span aria-hidden="true">{arrow}</span></button>
+            <button type="button" disabled={saved} onClick={() => {
+              onSave(saveConcept(ticket, lang, kind));
+              setSaved(true);
+            }}>{saved ? copy.saved : copy.save}</button>
+          </div>
+          <div className={styles.more}>
+            <button type="button" onClick={dispense}>{copy.again} <span aria-hidden="true">↻</span></button>
             <button type="button" onClick={() => onProject(ticket.project)}>{copy.projects[ticket.project]} <span aria-hidden="true">{arrow}</span></button>
             <button type="button" onClick={() => onPlayground(ticket.experiment)}>{copy.demo} <span aria-hidden="true">{arrow}</span></button>
           </div>

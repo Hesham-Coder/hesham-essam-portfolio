@@ -14,8 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
     alternates: {
       languages: {
-        en: `${SITE_URL}/case/${p.slug}/`,
-        ar: `${SITE_URL}/ar/case/${p.slug}/`,
+        en: `${SITE_URL}/en/case/${p.slug}/`,
+        ar: `${SITE_URL}/case/${p.slug}/`,
       },
     },
   }));
@@ -27,16 +27,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 1,
       alternates: {
-        languages: { en: `${SITE_URL}/`, ar: `${SITE_URL}/ar/` },
+        languages: { en: `${SITE_URL}/en/`, ar: `${SITE_URL}/` },
       },
     },
     {
-      url: `${SITE_URL}/ar/`,
+      url: `${SITE_URL}/en/`,
       lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.9,
       alternates: {
-        languages: { en: `${SITE_URL}/`, ar: `${SITE_URL}/ar/` },
+        languages: { en: `${SITE_URL}/en/`, ar: `${SITE_URL}/` },
       },
     },
     ...cases,

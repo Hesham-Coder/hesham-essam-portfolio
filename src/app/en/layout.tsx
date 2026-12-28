@@ -9,16 +9,16 @@ export const metadata: Metadata = {
   title: en.meta.title,
   description: en.meta.description,
   alternates: {
-    canonical: "/",
+    canonical: "/en/",
     languages: {
-      en: "/",
-      ar: "/ar/",
+      en: "/en/",
+      ar: "/",
       "x-default": "/",
     },
   },
   openGraph: {
     type: "website",
-    url: "/",
+    url: "/en/",
     title: en.meta.ogTitle,
     description: en.meta.ogDescription,
     siteName: person.name,

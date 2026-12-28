@@ -56,11 +56,11 @@ async function play(label, path, viewport, name, kindIndex, kindName) {
 }
 
 const results = await Promise.allSettled([
-  play("Arabic desktop", "ar/", { width: 1366, height: 768 }, "عيادة النور", 0, "عيادة"),
-  play("English desktop, long name", "", { width: 1366, height: 768 }, "The Very Long Medical Centre", 2, "Medical centre"),
-  play("Arabic phone", "ar/", { width: 390, height: 780 }, "معمل الشروق", 1, "معمل"),
-  play("narrow phone without a name", "ar/", { width: 320, height: 640 }, "", 3, "شركة"),
-  play("phone on its side", "ar/", { width: 667, height: 375 }, "عيادة النور", 0, "عيادة"),
+  play("Arabic desktop", "", { width: 1366, height: 768 }, "عيادة النور", 0, "عيادة"),
+  play("English desktop, long name", "en/", { width: 1366, height: 768 }, "The Very Long Medical Centre", 2, "Medical centre"),
+  play("Arabic phone", "", { width: 390, height: 780 }, "معمل الشروق", 1, "معمل"),
+  play("narrow phone without a name", "", { width: 320, height: 640 }, "", 3, "شركة"),
+  play("phone on its side", "", { width: 667, height: 375 }, "عيادة النور", 0, "عيادة"),
 ]);
 await browser.close();
 for (const { reason } of results) if (reason) { console.error("FAIL", String(reason.stack ?? reason).slice(0, 500)); process.exitCode = 1; }

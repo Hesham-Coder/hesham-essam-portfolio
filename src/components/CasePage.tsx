@@ -15,9 +15,9 @@ export function CasePage({
   next?: Project;
 }) {
   const d = project.dossier;
-  const homeWork = c.lang === "ar" ? "/ar/#work" : "/#work";
-  const casePrefix = c.lang === "ar" ? "/ar/case" : "/case";
-  const translatedCase = c.lang === "ar" ? `/case/${project.slug}/` : `/ar/case/${project.slug}/`;
+  const homeWork = c.lang === "ar" ? "/#work" : "/en/#work";
+  const casePrefix = c.lang === "ar" ? "/case" : "/en/case";
+  const translatedCase = c.lang === "ar" ? `/en/case/${project.slug}/` : `/case/${project.slug}/`;
 
   const rows: { label: string; body: string }[] = [
     { label: c.work.problem, body: d.problem },

@@ -9,7 +9,7 @@ const base = process.argv[2] ?? "http://127.0.0.1:8530";
 const part = process.argv[3];
 if (part && !["scenes", "answers", "sound", "gates", "size"].includes(part)) throw new Error(`unknown part: ${part}`);
 const duration = 108.9;
-const filmUrl = new URL("/ar/?film=530", base).href;
+const filmUrl = new URL("/?film=530", base).href;
 const viewports = [
   { name: "desktop", width: 1366, height: 768 },
   { name: "phone", width: 390, height: 780, mobile: true, touch: true },
@@ -477,7 +477,7 @@ async function gates() {
 
 async function size() {
   // Verify lazy loading: the new film's code must not ship on the normal page.
-  const normal = await openPage(viewports[0], { url: new URL("/ar/", base).href });
+  const normal = await openPage(viewports[0], { url: new URL("/", base).href });
   check(await normal.page.locator("[data-film-530]").count() === 0, "film UI loaded without ?film=530");
   const normalScripts = await normal.page.evaluate(() => performance.getEntriesByType("resource").filter((entry) => entry.initiatorType === "script").map((entry) => entry.name));
   await normal.context.close();

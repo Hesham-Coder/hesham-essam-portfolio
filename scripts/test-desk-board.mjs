@@ -11,7 +11,7 @@ async function play(label, viewport, { calm = false, how = "tack" } = {}) {
   try {
     const page = await context.newPage(), errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(`${base}/ar/#about`);
+    await page.goto(`${base}/#about`);
     const front = page.locator('[data-desk-note="about"]'), pinned = page.locator('[data-pinned="about"]'), toggle = page.locator("[data-desk-toggle]");
     await front.waitFor({ timeout: 6000 });
     assert.equal(await pinned.count(), 0, "the note is on the board while it is still being read");

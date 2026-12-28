@@ -50,9 +50,9 @@ async function play(label, path, viewport) {
 }
 
 const results = await Promise.allSettled([
-  play("Arabic desktop", "ar/", { width: 1366, height: 768 }),
-  play("English phone", "", { width: 390, height: 780 }),
-  play("narrow phone", "ar/", { width: 320, height: 640 }),
+  play("Arabic desktop", "", { width: 1366, height: 768 }),
+  play("English phone", "en/", { width: 390, height: 780 }),
+  play("narrow phone", "", { width: 320, height: 640 }),
 ]);
 await browser.close();
 for (const { reason } of results) if (reason) { console.error("FAIL", String(reason.stack ?? reason).slice(0, 500)); process.exitCode = 1; }

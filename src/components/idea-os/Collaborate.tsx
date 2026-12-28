@@ -237,7 +237,7 @@ export default function Collaborate({
             })}
           </ul>
           <p className={styles.addressStatus} role="status">{addressStatus}</p>
-          <a className={styles.resume} href={withBase("/resume.pdf")} target="_blank" rel="noreferrer">
+          <a className={styles.resume} href={withBase(lang === "ar" ? "/resume-ar.pdf" : "/resume.pdf")} target="_blank" rel="noreferrer">
             <Glyph name="file" />{t.resume}
           </a>
         </aside>

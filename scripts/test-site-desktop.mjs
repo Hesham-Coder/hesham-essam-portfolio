@@ -63,7 +63,7 @@ async function checkDesktop(path, phone) {
 }
 
 try {
-  for (const path of ["/", "/ar/"]) for (const phone of [false, true]) await checkDesktop(path, phone);
+  for (const path of ["/", "/en/"]) for (const phone of [false, true]) await checkDesktop(path, phone);
 } finally {
   await browser.close();
 }

@@ -3,11 +3,12 @@
 import { useId, useState, type CSSProperties } from "react";
 import { playgroundCopy, playgroundNumbers, type PlaygroundLanguage } from "./Playground.copy";
 import styles from "./Playground.module.css";
+import StressDemo, { type Stress } from "./StressDemo";
 
-type Experiment = "design" | "interaction" | "automation" | "comparison";
+type Experiment = "design" | "interaction" | "automation" | "comparison" | "stress";
 type Idea = { id: string; title: string; detail: string };
 
-const experimentIcons = { design: "▦", interaction: "↳", automation: "⎇", comparison: "◧" } satisfies Record<Experiment, string>;
+const experimentIcons = { design: "▦", interaction: "↳", automation: "⎇", comparison: "◧", stress: "✸" } satisfies Record<Experiment, string>;
 
 const experimentKeys = Object.keys(experimentIcons) as Experiment[];
 
@@ -154,15 +155,19 @@ function PaletteControl({ lang, value, onChange }: { lang: PlaygroundLanguage; v
   );
 }
 
-function DesignDemo({ lang, design, onChange }: { lang: PlaygroundLanguage; design: Design; onChange: (design: Design) => void }) {
-  const labels = playgroundCopy[lang].design;
-  const name = design.name?.trim() || labels.name;
-  const radius = lang === "ar" ? `${playgroundNumbers.ar.number.format(design.radius)} بكسل` : `${design.radius}px`;
-  const siteStyle = {
+function siteVariables(lang: PlaygroundLanguage, design: Design) {
+  return {
     "--site-accent": palette[design.color],
     "--site-radius": `${design.radius}px`,
     "--site-type": typefaces[lang][design.font],
   } as CSSProperties;
+}
+
+function DesignDemo({ lang, design, onChange }: { lang: PlaygroundLanguage; design: Design; onChange: (design: Design) => void }) {
+  const labels = playgroundCopy[lang].design;
+  const name = design.name?.trim() || labels.name;
+  const radius = lang === "ar" ? `${playgroundNumbers.ar.number.format(design.radius)} بكسل` : `${design.radius}px`;
+  const siteStyle = siteVariables(lang, design);
 
   return (
     <div className={styles.workbench}>
@@ -412,6 +417,7 @@ export default function Playground({
   const [run, setRun] = useState(0);
   const [redesign, setRedesign] = useState<Redesign>("Creative studio");
   const [split, setSplit] = useState(48);
+  const [stress, setStress] = useState<Stress>({ build: "ordinary", on: [] });
   const [saved, setSaved] = useState<Partial<Record<Experiment, string>>>({});
   const headingId = useId();
 
@@ -438,6 +444,7 @@ export default function Playground({
     comparison: lang === "ar"
       ? `إعادة تصميم ${copy.comparison.examples[redesign].name} · ${formatSplit(split, lang)}`
       : `${redesign} redesign · ${split}% before and ${100 - split}% after`,
+    stress: [copy.stress.builds[stress.build], ...(stress.on.length ? stress.on.map((key) => copy.stress.challenges[key].label) : [copy.stress.none])].join(" · "),
   }[experiment];
   const isSaved = saved[experiment] === configuration;
 
@@ -483,6 +490,7 @@ export default function Playground({
           <AutomationDemo lang={lang} workflow={workflow} onChange={(value) => { setWorkflow(value); setRun(0); }} run={run} onRun={() => setRun((previous) => previous + 1)} />
         )}
         {experiment === "comparison" && <ComparisonDemo lang={lang} redesign={redesign} onRedesign={setRedesign} split={split} onSplit={setSplit} />}
+        {experiment === "stress" && <StressDemo lang={lang} name={name} theme={design.theme} siteStyle={siteVariables(lang, design)} stress={stress} onChange={setStress} />}
       </div>
 
       <footer className={styles.footer}>

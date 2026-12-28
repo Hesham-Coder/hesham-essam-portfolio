@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Desktop from "@/components/idea-os/Desktop";
-import { en } from "@/content/en";
+import { ar } from "@/content/ar";
 import { getProjects } from "@/lib/projects";
 import { person } from "@/lib/site";
 
-const title = "IDEA OS — Hesham Essam, Full-Stack Developer";
-const description = "Explore Hesham Essam’s full-stack projects, try live design and engineering demos, and start a collaboration from the IDEA OS desktop.";
-const image = "/og-pixel-en.jpg";
+const title = "IDEA OS — هشام عصام، مطوّر ويب متكامل";
+const description = "استكشف مشاريع هشام عصام، وجرّب أدوات التصميم والأتمتة، وابدأ التعاون من سطح مكتب IDEA OS بالعربية.";
+const image = "/og-pixel-ar.jpg";
 
 export const metadata: Metadata = {
   title,
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "IDEA OS",
-    locale: person.locale.en,
+    locale: person.locale.ar,
     title,
     description,
     images: [{ url: image, width: 1200, height: 630, alt: title }],
@@ -24,5 +24,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <Desktop lang="en" projects={getProjects("en")} profile={en.origin} />;
+  return <Desktop lang="ar" projects={getProjects("ar")} profile={ar.origin} cv={{ certs: ar.craft.certs }} />;
 }

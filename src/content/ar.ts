@@ -73,7 +73,7 @@ export const ar: SiteContent = {
     resume: "السيرة الذاتية (PDF)",
     hireMe: "تواصل معي",
     langSwitch: {
-      href: "/",
+      href: "/en/",
       label: "EN",
       ariaLabel: "التبديل إلى النسخة الإنجليزية",
     },
@@ -91,7 +91,7 @@ export const ar: SiteContent = {
     availability: "متاح لأدوار Full-Stack والفرق التقنية والتعاون الهندسي",
     ctaPrimary: { label: "استكشف أعمالي", href: "#work" },
     ctaSecondary: { label: "تواصل معي", href: "#next" },
-    ctaResume: { label: "تحميل السيرة الذاتية (PDF)", href: "/resume.pdf" },
+    ctaResume: { label: "تحميل السيرة الذاتية (PDF)", href: "/resume-ar.pdf" },
     stats: [
       { value: "4", label: "منصّات إنتاجية وجماعية مُسلَّمة" },
       { value: "165", label: "التزامًا كمطوّر وحيد (مركز الأورام)" },

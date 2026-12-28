@@ -83,7 +83,7 @@ export function Navbar({ c }: { c: SiteContent }) {
     return () => sheet.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const homePrefix = c.lang === "ar" ? "/ar/" : "/";
+  const homePrefix = c.lang === "ar" ? "/" : "/en/";
 
   return (
     <header className="masthead">
@@ -124,7 +124,7 @@ export function Navbar({ c }: { c: SiteContent }) {
 
         <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
           <a
-            href={withBase("/resume.pdf")}
+            href={withBase(c.lang === "ar" ? "/resume-ar.pdf" : "/resume.pdf")}
             className="btn btn-ghost hidden px-3 py-1.5 text-[11px] sm:inline-flex"
           >
             {c.nav.resume}
@@ -180,7 +180,7 @@ export function Navbar({ c }: { c: SiteContent }) {
 
         <div className="mt-5 flex flex-wrap gap-3">
           <a
-            href={withBase("/resume.pdf")}
+            href={withBase(c.lang === "ar" ? "/resume-ar.pdf" : "/resume.pdf")}
             onClick={() => setOpen(false)}
             className="btn btn-secondary"
           >

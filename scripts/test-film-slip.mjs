@@ -15,7 +15,7 @@ async function walk(name, options) {
   page.on("request", (request) => { if (!picked && /film-?530/i.test(new URL(request.url()).pathname)) early.push(request.url()); });
   const shot = (step) => pictures && page.screenshot({ path: `${pictures}/slip-${name}-${step}.png` });
   try {
-    await page.goto(at("ar/"));
+    await page.goto(at(""));
     await page.waitForTimeout(1500);
     assert.equal(await page.locator(slip).count(), 0, "the slip is there before it falls");
     // A window of the visitor's own, to find again afterwards.
@@ -76,9 +76,9 @@ try {
     walk("calm", { viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" }),
     (async () => {
       const page = await browser.newPage();
-      await page.goto(at("")); await page.waitForTimeout(5000);
+      await page.goto(at("en/")); await page.waitForTimeout(5000);
       assert.equal(await page.locator(slip).count(), 0, "the English desktop has an Arabic slip");
-      await page.goto(at("ar/?film=530")); await page.locator(`${film}[data-530-status="ready"]`).waitFor();
+      await page.goto(at("?film=530")); await page.locator(`${film}[data-530-status="ready"]`).waitFor();
       assert.equal(await page.locator("[data-530-leave]").count(), 0);
       console.log("PASS English desktop and direct address");
     })(),

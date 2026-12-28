@@ -73,7 +73,7 @@ export const en: SiteContent = {
     resume: "Resume (PDF)",
     hireMe: "Let's Connect",
     langSwitch: {
-      href: "/ar/",
+      href: "/",
       label: "عربي",
       ariaLabel: "Switch to the Arabic edition",
     },
