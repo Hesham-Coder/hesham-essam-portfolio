@@ -30,7 +30,6 @@ async function inspectCta(path, viewport, tap = false) {
     await route.continue();
   });
   await page.goto(pathUrl(path), { waitUntil: "domcontentloaded" });
-  if (path.includes("film=")) await page.locator('[data-film-contact-dock="true"]').waitFor({ state: "visible", timeout: 5000 });
   const cta = page.locator("[data-site-whatsapp]"), home = path === "/" || path === "/ar/";
   if (home) {
     await clearDesktop(page);
@@ -101,9 +100,15 @@ try {
       await context.close();
     });
   }
-  for (const path of ["/?film=draft", "/ar/?film=draft"]) {
-    await run(`${path} film preview contact`, () => inspectCta(path, { width: 390, height: 780, mobile: true }, true));
-  }
+  await run("the old draft film is gone", async () => {
+    const page = await browser.newPage();
+    for (const path of ["/?film=draft", "/ar/?film=draft"]) {
+      await page.goto(pathUrl(path));
+      await page.locator('[data-window="welcome"]').waitFor({ state: "visible", timeout: 5000 });
+      check(await page.locator("[data-film-draft]").count() === 0, `${path}: the draft still opens`);
+    }
+    await page.close();
+  });
 
   await run("contact form whitespace, optional email, and email fallback", async () => {
     const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });

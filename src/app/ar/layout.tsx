@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     locale: person.locale.ar,
     images: [
       {
-        url: "/og-monograph.png",
+        url: "/og-pixel-ar.jpg",
         width: 1200,
         height: 630,
         alt: "هشام عصام — مطوّر Full-Stack",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: ar.meta.ogTitle,
     description: ar.meta.ogDescription,
-    images: ["/og-monograph.png"],
+    images: ["/og-pixel-ar.jpg"],
   },
   robots: { index: true, follow: true },
 };

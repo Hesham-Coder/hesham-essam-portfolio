@@ -6,7 +6,7 @@ import { person } from "@/lib/site";
 
 const title = "IDEA OS — هشام عصام، مطوّر ويب متكامل";
 const description = "استكشف مشاريع هشام عصام، وجرّب أدوات التصميم والأتمتة، وابدأ التعاون من سطح مكتب IDEA OS بالعربية.";
-const image = "/og-monograph.png";
+const image = "/og-pixel-ar.jpg";
 
 export const metadata: Metadata = {
   title,

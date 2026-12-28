@@ -6,7 +6,7 @@ import { person } from "@/lib/site";
 
 const title = "IDEA OS — Hesham Essam, Full-Stack Developer";
 const description = "Explore Hesham Essam’s full-stack projects, try live design and engineering demos, and start a collaboration from the IDEA OS desktop.";
-const image = "/og-monograph.png";
+const image = "/og-pixel-en.jpg";
 
 export const metadata: Metadata = {
   title,

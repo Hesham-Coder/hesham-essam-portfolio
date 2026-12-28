@@ -21,7 +21,6 @@ const IdeaPop = lazy(() => import("./IdeaPop"));
 const Playground = lazy(() => import("./Playground"));
 const Inbox = lazy(() => import("./Inbox"));
 const Collaborate = lazy(() => import("./Collaborate"));
-const FilmDraftPage = lazy(() => import("./FilmDraftPage"));
 const Film530 = lazy(() => import("./Film530"));
 const About = lazy(() => import("./About"));
 
@@ -140,7 +139,7 @@ function subscribeToLocation(change: () => void) {
 
 function getFilmQuery() {
   const values = new URLSearchParams(window.location.search).getAll("film");
-  return values.length === 1 && (values[0] === "draft" || values[0] === "530") ? values[0] : null;
+  return values.length === 1 && values[0] === "530" ? values[0] : null;
 }
 
 const staticFilmQuery = () => null;
@@ -148,7 +147,6 @@ const staticFilmQuery = () => null;
 export default function Desktop(props: DesktopProps) {
   const film = useSyncExternalStore(subscribeToLocation, getFilmQuery, staticFilmQuery);
   const is530 = film === "530" && props.lang === "ar";
-  const isDraft = film === "draft";
   // From the slip, the desktop stays as it was left, out of sight, until the film is over.
   const [picked, setPicked] = useState<{ spot: SlipSpot; from: number; calm: boolean; audio?: AudioContext }>();
   const [turn, setTurn] = useState<FilmTurnPhase>();
@@ -198,14 +196,14 @@ export default function Desktop(props: DesktopProps) {
 
   return <>
     {/* A film address never paints the desktop underneath, or downloads its artwork. */}
-    <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{
-      __html: `(function(q){if(q.length===1&&/^(${props.lang === "ar" ? "draft|530" : "draft"})$/.test(q[0]))document.documentElement.dataset.film=q[0]})(new URLSearchParams(location.search).getAll("film"))`,
-    }} />
+    {props.lang === "ar" && <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{
+      __html: `(function(q){if(q.length===1&&q[0]==="530")document.documentElement.dataset.film=q[0]})(new URLSearchParams(location.search).getAll("film"))`,
+    }} />}
     {is530 ? <Suspense fallback={<ContactDock lang="ar" filmLines={filmMessage({ watched: false }).join("\n")} />}>
       <Film530 audio={behind ? picked?.audio : undefined} onBegin={behind ? () => setTurn("open") : undefined} onLeave={behind ? leave : undefined}
         onArrive={() => writeStorage("idea-os:film-530", "arrived")} />
-    </Suspense> : isDraft && <Suspense fallback={null}><FilmDraftPage lang={props.lang} /></Suspense>}
-    {(behind || !(is530 || isDraft)) && <PortfolioDesktop key="desktop" {...props} turn={calm ? undefined : phase} busy={Boolean(phase)}
+    </Suspense> : null}
+    {(behind || !is530) && <PortfolioDesktop key="desktop" {...props} turn={calm ? undefined : phase} busy={Boolean(phase)}
       slip={props.lang === "ar" && ((still) => <FilmSlip arrived={arrived} phase={phase} onPick={(spot) => void pick(spot, still)} />)} />}
     {phase && picked && <FilmTurn phase={phase} {...picked} arrived={arrived} />}
   </>;

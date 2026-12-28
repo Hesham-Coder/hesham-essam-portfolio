@@ -125,14 +125,3 @@
   .inner { font-size: .8rem; }
   .whatsapp { padding-inline: 8px; }
 }
-
-@media (max-height: 480px) and (orientation: landscape) {
-  .dock[data-film-contact-dock] {
-    inset: 0 auto auto 10px;
-    padding-block-end: 0;
-    border: 0;
-    background: transparent;
-  }
-  .dock[data-film-contact-dock] .inner { height: 49px; }
-  .dock[data-film-contact-dock] .panel { inset: calc(100% + 6px) auto auto 0; }
-}

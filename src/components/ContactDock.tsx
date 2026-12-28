@@ -38,7 +38,6 @@ const filmCopy = { ...copy.ar, whatsapp: "كلّم هشام", whatsappLabel: "ك
 type DockProps = {
   lang: "ar" | "en";
   projectTitle?: string;
-  draftMessage?: string;
   /** «٥:٣٠» only: the message as it stands at this second of the film. */
   filmLines?: string;
   /** The last paper has its own send button, so the dock offers the other ways instead. */
@@ -47,9 +46,9 @@ type DockProps = {
   shortcut?: boolean;
 };
 
-export function ContactDock({ lang, projectTitle, draftMessage, filmLines, sendAbove = false, shortcut = false }: DockProps) {
+export function ContactDock({ lang, projectTitle, filmLines, sendAbove = false, shortcut = false }: DockProps) {
   const t = filmLines ? filmCopy : copy[lang];
-  const message = filmLines ?? draftMessage ?? contactMessage(lang, projectTitle);
+  const message = filmLines ?? contactMessage(lang, projectTitle);
   // Both answers belong to one message. A changed message is neither copied nor opened yet.
   const [copied, setCopied] = useState<{ message: string; result: "copied" | "manual" }>();
   const [opened, setOpened] = useState<string>();
@@ -127,7 +126,7 @@ export function ContactDock({ lang, projectTitle, draftMessage, filmLines, sendA
   );
 
   return (
-    <aside aria-label={t.label} className={styles.dock} data-film-contact-dock={draftMessage ? true : undefined}>
+    <aside aria-label={t.label} className={styles.dock}>
       <div className={styles.inner}>
         {whatsapp(t.whatsapp)}
         <p className={styles.reply} role={filmLines && "status"}>{filmLines && opened === message ? filmReply.opened : t.reply}</p>

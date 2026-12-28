@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     locale: person.locale.en,
     images: [
       {
-        url: "/og-monograph.png",
+        url: "/og-pixel-en.jpg",
         width: 1200,
         height: 630,
         alt: "Hesham Essam — Full-Stack Engineer Portfolio",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: en.meta.ogTitle,
     description: en.meta.ogDescription,
-    images: ["/og-monograph.png"],
+    images: ["/og-pixel-en.jpg"],
   },
   robots: { index: true, follow: true },
 };

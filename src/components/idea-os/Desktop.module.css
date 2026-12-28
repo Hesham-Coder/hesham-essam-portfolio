@@ -14,14 +14,12 @@
   grid-template-rows: 62px minmax(0, 1fr) 66px;
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  height: calc(100dvh - var(--contact-dock-height, 0px));
+  height: calc(100dvh - env(safe-area-inset-bottom, 0px));
   overflow: hidden;
   background: var(--os-desk);
   color: var(--os-ink);
   font: 400 1rem/1.5 var(--os-sans);
 }
-/* The contact bar stays under the films. The desktop has a phone shortcut instead. */
-.shell:not([data-film-shell]) { height: calc(100dvh - env(safe-area-inset-bottom, 0px)); }
 .shell[dir="rtl"] {
   --os-sans: var(--font-plex-arabic), Tahoma, system-ui, sans-serif;
   --os-display: var(--font-alexandria), var(--os-sans);
@@ -552,5 +550,5 @@
 }
 @keyframes goBack { from { translate: 0 115vh; rotate: var(--lean); } }
 
-:global(html[data-film]) .shell:not([data-film-shell]) { display: none; }
+:global(html[data-film]) .shell { display: none; }
 :global(html[data-film] body) { background: #0b080d; }

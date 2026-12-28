@@ -19,7 +19,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
-  const ogImg = p.screenshots?.desktop ?? "/og-monograph.png";
+  const ogImg = p.screenshots?.desktop ?? "/og-pixel-en.jpg";
   return {
     title: `${p.title} — ${en.meta.title}`,
     description: p.summary,

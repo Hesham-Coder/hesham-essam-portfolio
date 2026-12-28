@@ -31,7 +31,7 @@ async function checkDesktop(path, phone) {
     await page.locator('main[data-wallpaper="sage"][data-motion="enhanced"]').waitFor();
     for (const meta of ["og:image", "twitter:image"]) {
       const image = await page.locator(`meta[property="${meta}"],meta[name="${meta}"]`).first().getAttribute("content");
-      assert.match(image, /\/og-monograph\.png$/);
+      assert.match(image, /\/og-pixel-(ar|en)\.jpg$/);
     }
     if (!phone) {
       await page.mouse.move(100, 100);
