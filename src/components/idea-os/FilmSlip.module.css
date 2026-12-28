@@ -1,0 +1,118 @@
+/* The slip lies half behind the taskbar, over whatever is open. Only the paper itself takes a press. */
+.floor { position: absolute; inset: 62px 0 66px; z-index: 1; overflow: hidden; pointer-events: none; }
+.slip, .sheet {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 122px;
+  height: 96px;
+  padding: 0;
+  border: 1.5px solid #4f3b56;
+  border-radius: 3px 12px 3px 3px;
+  background: linear-gradient(to top right, #fff6df 88%, #e6cfa8 88.5%);
+  color: #3d2c47;
+  box-shadow: 0 3px 9px #2c1d3838;
+}
+.slip {
+  position: absolute;
+  inset-inline-end: 128px;
+  bottom: -38px;
+  pointer-events: auto;
+  rotate: -5deg;
+  animation: fall 2.9s both, stir 11s 4s 5;
+  transition: translate .25s ease-out;
+}
+/* It falls once. While it flies over the screen, or comes back, its place here is empty. */
+.slip[data-picked] { animation: stir 11s 4s 5; }
+.slip[data-turn="falling"] { animation: gone .02s 1.76s both; }
+.slip:is([data-turn="cover"], [data-turn="open"], [data-turn="closing"]) { animation: none; opacity: 0; }
+.slip[data-turn="returning"] { animation: come .02s 1.48s both; }
+.slip:hover, .slip:focus-visible { translate: 0 -14px; }
+.slip[data-film-slip="arrived"] { rotate: 0deg; }
+.slip[data-film-slip="arrived"]:not([data-turn]) { animation: none; }
+.slip[data-film-slip="arrived"]::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  inset-inline-start: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d4572f;
+  box-shadow: inset 2px 2px 2px #ffffff80, 0 2px 2px #2c1d3850;
+}
+.face { display: grid; justify-items: center; align-content: start; padding-block-start: 6px; font: 600 .8rem/1.3 var(--font-plex-arabic), Tahoma, sans-serif; white-space: nowrap; }
+.face b { font-size: 1.2rem; font-weight: 800; }
+.face small { min-height: 1.4em; font-size: .72rem; font-weight: 700; color: #a8441f; }
+.slip[data-film-slip="arrived"] small { color: #2a6349; }
+
+/* It swings like paper, wide at first, and lands without a sound. */
+@keyframes fall {
+  0% { transform: translate(150px, -105vh) rotate(24deg); animation-timing-function: ease-in-out; }
+  22% { transform: translate(-50px, -78vh) rotate(-20deg); animation-timing-function: ease-in-out; }
+  44% { transform: translate(64px, -51vh) rotate(16deg); animation-timing-function: ease-in-out; }
+  66% { transform: translate(-28px, -25vh) rotate(-11deg); animation-timing-function: ease-in-out; }
+  86% { transform: translate(12px, -4vh) rotate(6deg); animation-timing-function: ease-out; }
+  100% { transform: none; }
+}
+@keyframes stir {
+  0%, 92%, 100% { transform: none; }
+  94% { transform: rotate(-4deg) translateY(-5px); }
+  96% { transform: rotate(3deg) translateY(-3px); }
+  98% { transform: rotate(-1.5deg); }
+}
+@media (max-width: 820px) { .floor { inset-block: 55px 60px; } .slip { inset-inline-end: 118px; } }
+
+.turn { position: fixed; inset: 0; z-index: 300; overflow: hidden; }
+.dusk { position: absolute; inset: 0; background: linear-gradient(200deg, #ffd9a6, #d98a6e 55%, #6b4668); mix-blend-mode: multiply; opacity: 0; }
+.clock { position: absolute; inset: 0; margin: auto; width: min(46vmin, 330px); height: min(46vmin, 330px); opacity: 0; filter: drop-shadow(0 8px 18px #2c1d3866); }
+.hour { transform: rotate(var(--hour-to)); }
+.minute { transform: rotate(var(--minute-to)); }
+.sheet { position: absolute; left: -61px; top: -48px; opacity: 0; }
+
+/* Falling, 3.1 s in all: the light goes, the clock runs to 5:30, then the slip comes up and fills the screen. */
+.turn[data-film-turning="falling"] .dusk { animation: dusk 1.5s ease-in both; }
+.turn[data-film-turning="falling"] .clock { animation: clock 2.5s both; }
+.turn[data-film-turning="falling"] .hour { animation: hour 1.65s .3s cubic-bezier(.5, 0, .2, 1) both; }
+.turn[data-film-turning="falling"] .minute { animation: minute 1.65s .3s cubic-bezier(.5, 0, .2, 1) both; }
+.turn[data-film-turning="falling"] .sheet { animation: lift 1.35s 1.75s both; }
+.turn[data-film-turning="falling"] .face { animation: gone .3s 2.75s both; }
+@keyframes dusk { to { opacity: .92; } }
+@keyframes clock { 0% { opacity: 0; scale: .8; } 14%, 90% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.04; } }
+@keyframes hour { from { transform: rotate(var(--hour-from)); } }
+@keyframes minute { from { transform: rotate(var(--minute-from)); } }
+@keyframes gone { to { opacity: 0; } }
+@keyframes lift {
+  0% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(-5deg); }
+  1% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(-5deg); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  52% { opacity: 1; transform: translate(50vw, 50vh) rotate(3deg) scale(1.9); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  100% { opacity: 1; transform: translate(50vw, 50vh) scale(var(--fill)); }
+}
+
+.turn { --fill: 32; }
+.turn[data-film-turning="cover"] .sheet, .turn[data-film-turning="open"] .sheet, .turn[data-film-turning="closing"] .sheet {
+  left: 0; top: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: #fff6df; opacity: 1;
+}
+.turn[data-film-turning="cover"] .face, .turn[data-film-turning="open"] .face, .turn[data-film-turning="closing"] .face { display: none; }
+.turn[data-film-turning="open"] { pointer-events: none; }
+.turn[data-film-turning="open"] .sheet { animation: gone .75s ease-out both; }
+.turn[data-film-turning="closing"] .sheet { animation: come .4s ease-out both; }
+@keyframes come { from { opacity: 0; } }
+
+.turn[data-film-turning="returning"] .dusk { animation: dusk 1.7s .2s ease-out reverse both; }
+.turn[data-film-turning="returning"] .sheet { animation: settle 1.5s both; }
+.turn[data-film-turning="returning"] .face { animation: come .4s .5s both; }
+@keyframes settle {
+  0% { opacity: 1; transform: translate(50vw, 50vh) scale(var(--fill)); animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+  48% { opacity: 1; transform: translate(50vw, 50vh) rotate(3deg) scale(1.9); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  99% { opacity: 1; transform: translate(var(--x), var(--y)); }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)); }
+}
+
+/* Less motion: the same paper, only fading. */
+.turn[data-calm] .clock, .turn[data-calm] .dusk { display: none; }
+.turn[data-calm] .face { display: none; }
+.turn[data-calm][data-film-turning] .sheet { left: 0; top: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: #fff6df; opacity: 1; }
+.turn[data-calm][data-film-turning="falling"] .sheet { animation: come .4s both; }
+.turn[data-calm][data-film-turning="returning"] .sheet { animation: gone .4s both; }
+@media (prefers-reduced-motion: reduce) { .slip { transition: none; } }

@@ -526,5 +526,31 @@
   }
 }
 
+/* The last line of a window can always be scrolled clear of the slip. */
+@media (max-width: 820px) { .shell:has([data-film-slip]) .windowBody { padding-block-end: 64px; } }
+
+/* When the slip is picked up everything else comes down like paper, and goes back in its turn after the film. */
+.shell[data-film-turn="falling"] :is(.shortcuts, .languages) { overflow: visible; }
+.shell[data-film-turn="returning"] .shortcuts { overflow: visible; }
+.shell[data-film-turn] :is(.shortcuts > button, .window, .tasks > button, .topBar > *, .launcherButton, .tray, [data-site-contact-shortcut]) { --lean: 13deg; --late: .1s; }
+.shell[data-film-turn] :is(.shortcuts, .tasks, .topBar) > :nth-child(even) { --lean: -17deg; --late: .28s; }
+.shell[data-film-turn] :is(.shortcuts, .tasks) > :nth-child(3n) { --lean: 26deg; --late: .5s; }
+.shell[data-film-turn] .shortcuts > :nth-child(5n) { --lean: -30deg; --late: 0s; }
+.shell[data-film-turn] .window { --lean: -7deg; --late: .35s; }
+.shell[data-film-turn] .window[data-active="false"] { --lean: 9deg; --late: .55s; }
+.shell[data-film-turn] [data-site-contact-shortcut] { --lean: 22deg; --late: .45s; }
+.shell[data-film-turn="falling"] :is(.shortcuts > button, .window, .tasks > button, .topBar > *, .launcherButton, .tray, [data-site-contact-shortcut]) { animation: comeDown 1.35s var(--late) both; }
+.shell[data-film-turn="returning"] :is(.shortcuts > button, .window, .tasks > button, .topBar > *, .launcherButton, .tray, [data-site-contact-shortcut]) { animation: goBack 1.1s calc(.35s + var(--late)) cubic-bezier(.2, .8, .3, 1.04) both; }
+@keyframes comeDown {
+  0%, 100% { animation-timing-function: ease-in-out; }
+  0% { translate: 0 0; rotate: 0deg; }
+  9% { rotate: 1.6deg; }
+  18% { rotate: -1.6deg; }
+  27% { rotate: .9deg; }
+  36% { translate: 0 0; rotate: calc(var(--lean) * .2); animation-timing-function: cubic-bezier(.55, 0, .9, .5); }
+  100% { translate: 0 115vh; rotate: var(--lean); }
+}
+@keyframes goBack { from { translate: 0 115vh; rotate: var(--lean); } }
+
 :global(html[data-film]) .shell:not([data-film-shell]) { display: none; }
 :global(html[data-film] body) { background: #0b080d; }

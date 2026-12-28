@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
+import { memo, useEffect, useEffectEvent, useRef, useState, type PointerEvent } from "react";
 import { ContactDock } from "@/components/ContactDock";
 import { filmMessage } from "@/lib/contact";
 import { withBase } from "@/lib/site";
@@ -33,7 +33,16 @@ function fetchWorks() {
   }
 }
 
-export default function Film530() {
+type Film530Props = {
+  /** When the visitor comes from the desktop: the film starts by itself, with the sound that press allowed. */
+  audio?: AudioContext;
+  onBegin?: () => void;
+  onLeave?: () => void;
+  /** The last paper has reached someone who saw the first one get lost. */
+  onArrive?: () => void;
+};
+
+export default function Film530({ audio, onBegin, onLeave, onArrive }: Film530Props) {
   const [seconds, setSeconds] = useState(0);
   const [status, setStatus] = useState<Status>("ready");
   const pixel = usePixelLive(status !== "ready");
@@ -46,7 +55,7 @@ export default function Film530() {
   const [watched, setWatched] = useState(false);
   const [muted, setMuted] = useState(false);
   const sound = useFilmSound({
-    seconds, muted, answered, watched, moving: status === "playing" || status === "rewinding", ringing: status === "waiting" && gate === 0,
+    seconds, muted, answered, watched, moving: status === "playing" || status === "rewinding", ringing: status === "waiting" && gate === 0, given: audio,
   });
   const clock = useRef(0);
   const passed = useRef(0);
@@ -164,6 +173,21 @@ export default function Film530() {
     setStatus((now) => now === "ready" ? "playing" : now);
   }
 
+  const begin = useEffectEvent(async () => {
+    if (!onBegin) return;
+    await start();
+    onBegin();
+    document.querySelector<HTMLElement>("[data-530-play]")?.focus({ preventScroll: true });
+  });
+  useEffect(() => {
+    const timer = window.setTimeout(begin);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const reached = watched && seconds >= choice530;
+  const arrive = useEffectEvent(() => onArrive?.());
+  useEffect(() => { if (reached) arrive(); }, [reached]);
+
   // Skipping lands on the paper itself, ready for an answer.
   function toLastPaper() {
     seek(choice530);
@@ -238,6 +262,7 @@ export default function Film530() {
     data-film-seconds={seconds.toFixed(3)} data-530-shot={shot} data-530-story={storyClock530(storyMinutes530(shot, motion.time, reduced))}
     data-530-progress={motion.progress.toFixed(3)} data-530-status={status}>
     <div className={styles.heading}><h1>٥:٣٠</h1><span>فيلم تفاعلي بالصوت · أقل من دقيقتين</span></div>
+    {onLeave && <button type="button" className={styles.leave} data-530-leave aria-label="ارجع للموقع" onClick={onLeave}><span>ارجع للموقع</span><Glyph name="close" /></button>}
     <div className={styles.space} data-portrait={portrait}>
       <div className={styles.stage} data-530-stage data-film-530-camera data-camera-key={["01", "12b"].includes(shot) ? "reception" : ["04a", "10b", "11a"].includes(shot) ? "nine" : ["05a", "05b", "12a"].includes(shot) ? "desk" : ["06", "12c"].includes(shot) ? "office" : shot}>
         <Film530Scene shot={shot} format={portrait ? "p" : "d"} motion={{ ...motion, idle, reduced, answered, watched }} answer={answer} begun={!ready} pixel={pixel} />

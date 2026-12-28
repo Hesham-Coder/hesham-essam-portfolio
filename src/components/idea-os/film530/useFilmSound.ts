@@ -20,8 +20,8 @@ const cadence = 1.5;
 type Playing = { gain: GainNode; sources: AudioBufferSourceNode[]; from: number; since: number; heard: Heard };
 
 /** Plays the film's sound at the second the film itself is showing. Without sound the film is unchanged. */
-export function useFilmSound({ seconds, moving, ringing, muted, answered, watched }: Heard & {
-  seconds: number; moving: boolean; ringing: boolean; muted: boolean;
+export function useFilmSound({ seconds, moving, ringing, muted, answered, watched, given }: Heard & {
+  seconds: number; moving: boolean; ringing: boolean; muted: boolean; /** Opened by the press that led here. */ given?: AudioContext;
 }) {
   const audio = useRef<AudioContext>(null);
   const buffers = useRef(new Map<string, AudioBuffer>());
@@ -99,7 +99,7 @@ export function useFilmSound({ seconds, moving, ringing, muted, answered, watche
     /** Call from a press: browsers allow sound only then. Settles when the opening can be heard, or soon after without it. */
     load() {
       if (!window.AudioContext) return Promise.resolve();
-      const context = audio.current ??= new AudioContext();
+      const context = audio.current ??= given && given.state !== "closed" ? given : new AudioContext();
       if (context.state === "suspended") void context.resume().catch(() => undefined);
       first.current ??= (async () => {
         const fetched = files.map(async (file) => {

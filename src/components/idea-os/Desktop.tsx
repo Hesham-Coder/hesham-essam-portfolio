@@ -1,6 +1,7 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState, type ReactNode, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { Project, SiteContent } from "@/content/types";
 import { ContactDock } from "@/components/ContactDock";
 import { filmMessage } from "@/lib/contact";
@@ -8,6 +9,7 @@ import { person, withBase } from "@/lib/site";
 import { copy, type Language } from "./copy";
 import { desktopReducer, initialDesktop } from "./desktop-state";
 import { Glyph, TileIcon, type IconName } from "./icons";
+import { FilmSlip, FilmTurn, turnTime, type FilmTurnPhase, type SlipSpot } from "./FilmSlip";
 import type { ProjectPreviewOrigin } from "./project-transition";
 import Welcome from "./Welcome";
 import { WindowFrame } from "./WindowFrame";
@@ -129,7 +131,11 @@ type DesktopProps = { lang: Language; projects: Project[]; profile: SiteContent[
 
 function subscribeToLocation(change: () => void) {
   window.addEventListener("popstate", change);
-  return () => window.removeEventListener("popstate", change);
+  window.addEventListener("idea-os-film", change);
+  return () => {
+    window.removeEventListener("popstate", change);
+    window.removeEventListener("idea-os-film", change);
+  };
 }
 
 function getFilmQuery() {
@@ -143,20 +149,71 @@ export default function Desktop(props: DesktopProps) {
   const film = useSyncExternalStore(subscribeToLocation, getFilmQuery, staticFilmQuery);
   const is530 = film === "530" && props.lang === "ar";
   const isDraft = film === "draft";
+  // From the slip, the desktop stays as it was left, out of sight, until the film is over.
+  const [picked, setPicked] = useState<{ spot: SlipSpot; from: number; calm: boolean; audio?: AudioContext }>();
+  const [turn, setTurn] = useState<FilmTurnPhase>();
+  const [behind, setBehind] = useState(false);
+  const arrived = useStoredString("idea-os:film-530", "") === "arrived";
+  const phase = behind && !is530 ? "returning" : turn;
+  const calm = Boolean(picked?.calm);
   useEffect(() => {
     if (film) return () => { delete document.documentElement.dataset.film; };
   }, [film]);
+  useEffect(() => {
+    if (phase !== "returning" && phase !== "open") return;
+    const timer = window.setTimeout(() => {
+      setTurn(undefined);
+      if (phase === "returning") setBehind(false);
+    }, calm ? turnTime.calm : turnTime[phase]);
+    return () => window.clearTimeout(timer);
+  }, [phase, calm]);
+
+  async function pick(spot: SlipSpot, still: boolean) {
+    const less = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches, now = new Date();
+    // Sound has to be asked for inside the press itself.
+    const audio = window.AudioContext && new AudioContext();
+    void audio?.resume().catch(() => undefined);
+    setPicked({ spot, from: now.getHours() * 60 + now.getMinutes(), calm: less, audio });
+    setTurn("falling");
+    // What the film needs first comes while the desktop falls.
+    void import("./film530/pixel-live.mjs").catch(() => undefined);
+    void fetch(withBase("/media/film530/1.mp3")).catch(() => undefined);
+    try {
+      await Promise.all([import("./Film530"), new Promise((done) => window.setTimeout(done, less ? turnTime.calm : turnTime.falling))]);
+    } catch {
+      setTurn(undefined);
+      void audio?.close().catch(() => undefined);
+      return;
+    }
+    document.documentElement.dataset.film = "530";
+    window.history.pushState(null, "", "?film=530");
+    flushSync(() => { setBehind(true); setTurn("cover"); });
+    window.dispatchEvent(new Event("idea-os-film"));
+  }
+
+  function leave() {
+    setTurn("closing");
+    window.setTimeout(() => window.history.back(), turnTime.closing);
+  }
+
   return <>
     {/* A film address never paints the desktop underneath, or downloads its artwork. */}
     <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{
       __html: `(function(q){if(q.length===1&&/^(${props.lang === "ar" ? "draft|530" : "draft"})$/.test(q[0]))document.documentElement.dataset.film=q[0]})(new URLSearchParams(location.search).getAll("film"))`,
     }} />
-    {is530 ? <Suspense fallback={<ContactDock lang="ar" filmLines={filmMessage({ watched: false }).join("\n")} />}><Film530 /></Suspense>
-      : isDraft ? <Suspense fallback={null}><FilmDraftPage lang={props.lang} /></Suspense> : <PortfolioDesktop {...props} />}
+    {is530 ? <Suspense fallback={<ContactDock lang="ar" filmLines={filmMessage({ watched: false }).join("\n")} />}>
+      <Film530 audio={behind ? picked?.audio : undefined} onBegin={behind ? () => setTurn("open") : undefined} onLeave={behind ? leave : undefined}
+        onArrive={() => writeStorage("idea-os:film-530", "arrived")} />
+    </Suspense> : isDraft && <Suspense fallback={null}><FilmDraftPage lang={props.lang} /></Suspense>}
+    {(behind || !(is530 || isDraft)) && <PortfolioDesktop key="desktop" {...props} turn={calm ? undefined : phase} busy={Boolean(phase)}
+      slip={props.lang === "ar" && ((still) => <FilmSlip arrived={arrived} phase={phase} onPick={(spot) => void pick(spot, still)} />)} />}
+    {phase && picked && <FilmTurn phase={phase} {...picked} arrived={arrived} />}
   </>;
 }
 
-function PortfolioDesktop({ lang, projects, profile }: DesktopProps) {
+type TurningProps = { turn?: FilmTurnPhase; busy: boolean; slip: false | ((still: boolean) => ReactNode) };
+
+function PortfolioDesktop({ lang, projects, profile, turn, busy, slip }: DesktopProps & TurningProps) {
   const t = copy[lang];
   const d = t.desktop;
   const apps = appLayout.map((app) => {
@@ -315,6 +372,8 @@ function PortfolioDesktop({ lang, projects, profile }: DesktopProps) {
       data-wallpaper={prefs.wallpaper}
       data-motion={prefs.motion}
       data-app-visible={Boolean(active)}
+      data-film-turn={turn}
+      inert={busy}
       onKeyDown={(event) => {
         if (event.key === "Escape" && launcher) {
           setLauncher(false);
@@ -374,6 +433,8 @@ function PortfolioDesktop({ lang, projects, profile }: DesktopProps) {
           })}
         </div>
       </div>
+
+      {slip && slip(prefs.motion === "essential")}
 
       <footer className={styles.taskbar}>
         <button ref={launcherButton} className={styles.launcherButton} aria-expanded={launcher} aria-controls="idea-launcher" onClick={() => setLauncher((shown) => !shown)}>
