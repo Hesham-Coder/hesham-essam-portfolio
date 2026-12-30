@@ -1,3 +1,4 @@
+import { Analytics } from "@/components/Analytics";
 import type { Metadata } from "next";
 import { en } from "@/content/en";
 import { SITE_URL, person } from "@/lib/site";
@@ -94,6 +95,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         {children}
+        <Analytics />
       </body>
     </html>
   );

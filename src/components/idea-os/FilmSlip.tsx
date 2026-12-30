@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { withBase } from "@/lib/site";
+import { count } from "@/lib/count";
 import { soundOn } from "@/lib/ui-sound";
 import styles from "./FilmSlip.module.css";
 
@@ -44,9 +45,11 @@ export function FilmSlip({ arrived, phase, onPick }: { arrived: boolean; phase?:
         const node = event.currentTarget, floor = node.parentElement!.getBoundingClientRect();
         setPicked(true);
         rustle("pick");
+        count("slip-press");
         onPick({ x: floor.x + node.offsetLeft + node.offsetWidth / 2, y: floor.y + node.offsetTop + node.offsetHeight / 2 });
       }}>
       <Face note={arrived ? "وصلت ✓" : waiting ? "لسه مستنية…" : ""} />
+      <span className={styles.play} aria-hidden="true">▶</span>
     </button>}
   </div>;
 }

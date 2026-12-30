@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { contactMessage, whatsappLink } from "@/lib/contact";
+import { count } from "@/lib/count";
 import { person, withBase } from "@/lib/site";
 import { Glyph, type IconName } from "./icons";
 import base from "./Portfolio.module.css";
@@ -169,6 +170,7 @@ export default function Collaborate({
     if (channel === "email") {
       window.location.href = emailLink(subject, message);
     } else {
+      count("contact-whatsapp");
       window.open(whatsappLink(`${subject}\n\n${message}`), "_blank", "noopener,noreferrer");
     }
   }

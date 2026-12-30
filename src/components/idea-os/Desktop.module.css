@@ -536,7 +536,7 @@
 }
 
 /* The last line of a window can always be scrolled clear of the slip. */
-@media (max-width: 820px) { .shell:has([data-film-slip]) .windowBody { padding-block-end: 64px; } }
+@media (max-width: 820px) { .shell:has([data-film-slip]) .windowBody { padding-block-end: 90px; } }
 
 /* When the slip is picked up everything else comes down like paper, and goes back in its turn after the film. */
 .shell[data-film-turn="falling"] :is(.shortcuts, .languages) { overflow: visible; }

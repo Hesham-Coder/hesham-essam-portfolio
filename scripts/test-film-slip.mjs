@@ -27,6 +27,7 @@ async function walk(name, options) {
     assert.ok(box.x >= 0 && box.x + box.width <= width && box.y < height - 60 - 36, "too little of the slip can be seen");
     assert.deepEqual(early, [], "the film is downloaded before anybody asks for it");
     picked = true;
+    const top = await page.locator(slip).evaluate((node) => node.offsetTop);
     const strip = page.locator(slip), grip = { x: box.width / 2, y: 20 };
     await strip.click({ position: grip });
     for (const [wait, step] of [[700, "2-falling"], [900, "3-clock"], [900, "4-paper"]]) { await page.waitForTimeout(wait); await shot(step); }
@@ -43,7 +44,7 @@ async function walk(name, options) {
     assert.equal(new URL(page.url()).search, "");
     assert.equal(await page.locator('[data-window="about"][data-active="true"]').count(), 1, "the visitor's window is gone");
     assert.equal(await page.locator("main[inert]").count(), 0);
-    assert.ok(Math.abs((await page.locator(slip).boundingBox()).y - box.y) < 20, "it falls a second time");
+    assert.ok(Math.abs(await page.locator(slip).evaluate((node) => node.offsetTop) - top) < 3, "it moved from its place");
     assert.equal(await page.locator(slip).getAttribute("data-film-slip") === "arrived", false, "it arrived although nobody watched");
 
     // The second time, to the last paper; back with the browser's own button.

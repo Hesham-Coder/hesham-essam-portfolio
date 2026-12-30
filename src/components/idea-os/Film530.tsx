@@ -3,6 +3,7 @@
 import { memo, useEffect, useEffectEvent, useRef, useState, type PointerEvent } from "react";
 import { ContactDock } from "@/components/ContactDock";
 import { filmMessage } from "@/lib/contact";
+import { count } from "@/lib/count";
 import { withBase } from "@/lib/site";
 import { works } from "./film530/board-rooms.mjs";
 import { AnswerPanel, WorkLinks } from "./film530/Ending";
@@ -110,6 +111,7 @@ export default function Film530({ audio, onBegin, onLeave, onArrive }: Film530Pr
       } else {
         const next = clock.current + passedTime;
         if (next >= 30) fetchWorks();
+        if (clock.current < 30 && next >= 30) count("film-30s");
         if (next >= truth530 && next < ending530) setWatched(true);
         const index = passed.current;
         const cue = gates530[index];
@@ -122,6 +124,7 @@ export default function Film530({ audio, onBegin, onLeave, onArrive }: Film530Pr
         }
         // The last paper has no deadline: it waits for a choice, or for the button under it.
         if (status === "playing" && clock.current < choice530 && next >= choice530) {
+          count("film-end");
           paint(choice530);
           setStatus("waiting");
           return;
@@ -169,6 +172,7 @@ export default function Film530({ audio, onBegin, onLeave, onArrive }: Film530Pr
 
   // The first line comes within a second, so the film waits a moment for its sound, and for Pixel to be ready.
   async function start() {
+    count("film-start");
     await Promise.all([pixel.warm(), muted ? undefined : sound.load()]);
     setStatus((now) => now === "ready" ? "playing" : now);
   }
@@ -298,7 +302,7 @@ export default function Film530({ audio, onBegin, onLeave, onArrive }: Film530Pr
         else setStatus("playing");
       }}>{ready ? "شغّل الفيلم" : status === "ended" ? "شغّل تاني" : playing ? "إيقاف" : "كمّل الفيلم"}</button>
       <button type="button" data-530-replay onClick={startOver} disabled={ready}>من الأول</button>
-      <button type="button" data-530-skip onClick={toLastPaper} disabled={shot === "14"}>تخطّي</button>
+      <button type="button" data-530-skip onClick={() => { count("film-skip"); toLastPaper(); }} disabled={shot === "14"}>تخطّي</button>
       <button type="button" className={styles.sound} data-530-sound aria-label="الصوت" aria-pressed={!muted} title={muted ? "شغّل الصوت" : "اكتم الصوت"} onClick={() => {
         if (muted) void sound.load();
         setMuted(!muted);
